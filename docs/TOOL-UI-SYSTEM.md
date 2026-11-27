@@ -1,4 +1,6 @@
-# Tool UI System — v2 (D52.studio)
+# Tool UI System — v2.1 (D52.studio)
+
+> v2.1: Signal changed from `#FF4F00` to Burnt `#E8480C` — less neon, black text 4.8:1, 3.4:1 on Paper.
 
 > Shared UI/UX for every D52 tool. Supersedes v1. Visual language is taken from the D52.studio Framer project.
 > Structure (layout, behaviour) was learned from the cutting-mat reference; the look is D52.
@@ -69,7 +71,7 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
 | **Export bar** | `[Format ▾ 96px][DOWNLOAD — primary, flex][⧉ 36×36]`, 8px gap, 36px height. Primary = Signal fill, Ink text, Mono uppercase. |
 | **Project bar** | `[OPEN] [SAVE]` ghost buttons + save state (`● SAVED` / `○ UNSAVED`). |
 | **Buttons** | Primary (Signal), Ghost (transparent, hover Surface), Icon (36×36 ghost). All radius 0. |
-| **Focus** | `2px` ring, `2px` offset. Signal on Ink; **Ink on Paper** (Signal fails 3:1 on Paper). |
+| **Focus** | `2px` ring, `2px` offset. Signal on both themes (≥3:1 on Ink and Paper). |
 | **Footer** | `D52.STUDIO` Mono 11px muted + optional Japanese sub-label. |
 
 ---
@@ -115,7 +117,7 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
 
   /* brand (fixed) */
-  --signal: #FF4F00;
+  --signal: #E8480C;
   --ink: #111210;
   --paper: #F1EFE9;
 }
@@ -129,10 +131,10 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
   --tick: rgba(241, 239, 233, 0.40);
   --muted: rgba(241, 239, 233, 0.60);     /* ≈6.6:1 */
   --foreground: #F1EFE9;
-  --accent: #FF4F00;                       /* ≈5.7:1 on Ink — OK for text */
+  --accent: #E8480C;                       /* ≈4.8:1 on Ink — OK for text */
   --accent-foreground: #111210;
   --accent-soft: #7A2A0A;
-  --ring: #FF4F00;
+  --ring: #E8480C;
 }
 
 /* PAPER — light */
@@ -144,10 +146,10 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
   --tick: rgba(17, 18, 16, 0.40);
   --muted: rgba(17, 18, 16, 0.62);        /* ≈5:1 */
   --foreground: #111210;
-  --accent: #FF4F00;                       /* ≈2.9:1 — fills & large type only, never small text */
+  --accent: #E8480C;                       /* ≈3.4:1 — fills, rules, focus ring, large type; never small text */
   --accent-foreground: #111210;
   --accent-soft: #FFB08A;
-  --ring: #111210;
+  --ring: #E8480C;  /* ≥3:1, passes for focus */
 }
 ```
 
@@ -166,7 +168,7 @@ From the site's case-study themes: Sage `#1F282A / #EEF0E8 / #BDC8A9` · Teal `#
 - [ ] Labels are Mono uppercase +0.04em; values show units.
 - [ ] No rounded corners except circular icons.
 - [ ] Ink and Paper both correct; system default respected; toggle remembered.
-- [ ] No Signal-coloured small text on Paper. Clickable text ≥ 4.5:1. Visible focus ring everywhere.
+- [ ] No Signal-coloured small text on Paper (3.4:1). Clickable text ≥ 4.5:1. Visible focus ring everywhere.
 - [ ] Open / Save project file works; reload restores autosave; undo/redo works.
 - [ ] Export bar identical in structure to other tools; Copy shows inline ✓.
 - [ ] No hard-coded colours, sizes or fonts outside tokens.

@@ -14,17 +14,17 @@
   --text-2xs:11px;--text-xs:12px;--text-sm:14px;--text-md:15px;--text-lg:16px;
   --label-tracking:.04em;--radius:0px;--control-h:36px;--sidebar-w:384px;
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;
-  --signal:#FF4F00;--ink:#111210;--paper:#F1EFE9;
+  --signal:#E8480C;--ink:#111210;--paper:#F1EFE9;
 }
 [data-theme="ink"]{
   --background:#111210;--canvas:#111210;--surface:#1A1B19;
   --line:rgba(241,239,233,.18);--tick:rgba(241,239,233,.40);--muted:rgba(241,239,233,.60);
-  --foreground:#F1EFE9;--accent:#FF4F00;--accent-foreground:#111210;--accent-soft:#7A2A0A;--ring:#FF4F00;
+  --foreground:#F1EFE9;--accent:#E8480C;--accent-foreground:#111210;--accent-soft:#7A2A0A;--ring:#E8480C;
 }
 [data-theme="paper"]{
   --background:#F1EFE9;--canvas:#F1EFE9;--surface:#E6E3DA;
   --line:rgba(17,18,16,.18);--tick:rgba(17,18,16,.40);--muted:rgba(17,18,16,.62);
-  --foreground:#111210;--accent:#FF4F00;--accent-foreground:#111210;--accent-soft:#FFB08A;--ring:#111210;
+  --foreground:#111210;--accent:#E8480C;--accent-foreground:#111210;--accent-soft:#F6B596;--ring:#E8480C;
 }
 *{box-sizing:border-box;margin:0;padding:0;border-radius:var(--radius)}
 html,body{height:100%}
@@ -117,7 +117,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 <div class="app">
   <aside class="side">
     <div class="head">
-      <div class="meta mono muted"><div><span>Tool 01</span><span>v0.1</span><span>レゴ</span></div>
+      <div class="meta mono muted"><div><span>Tool 01</span><span>v0.1</span><span>ブロック</span></div>
         <button class="icon-btn" id="theme" aria-label="Toggle theme">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5v11" /><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
         </button></div>
@@ -245,7 +245,7 @@ function rulers(){
 /* controls */
 const pc=document.getElementById("palettes");
 Object.entries(PALETTES).forEach(([name,cols])=>{const b=document.createElement("button");b.className="pchip mono";b.setAttribute("aria-pressed",name===state.palette);
-  b.innerHTML=`<span class="sw">${(cols||["#FF4F00","#111210","#F1EFE9"]).slice(0,4).map(c=>`<b style="background:${c}"></b>`).join("")}</span>${name}`;
+  b.innerHTML=`<span class="sw">${(cols||["#E8480C","#111210","#F1EFE9"]).slice(0,4).map(c=>`<b style="background:${c}"></b>`).join("")}</span>${name}`;
   b.onclick=()=>{if(!cols)return;state.palette=name;[...pc.children].forEach(c=>c.setAttribute("aria-pressed",c===b));render()};pc.appendChild(b)});
 document.querySelectorAll(".switch[id]").forEach(s=>s.onclick=()=>{const v=s.getAttribute("aria-checked")!=="true";s.setAttribute("aria-checked",v);state[s.id]=v;render()});
 str.oninput=e=>{state.strength=+e.target.value;strv.textContent=e.target.value+"%";render()};

@@ -4,7 +4,7 @@
 
 | # | Decision | Choice | Date |
 |---|---|---|---|
-| D1 | Visual language | D52.studio Framer project: Ink `#111210` / Paper `#F1EFE9` / Signal `#FF4F00`, Inter + JetBrains Mono, square corners. Spec: `TOOL-UI-SYSTEM.md` v2 | 2026-11-27 |
+| D1 | Visual language | D52.studio Framer project: Ink `#111210` / Paper `#F1EFE9` / Signal `#E8480C` (Burnt; changed from `#FF4F00` for contrast and a less neon feel), Inter + JetBrains Mono, square corners. Spec: `TOOL-UI-SYSTEM.md` v2 | 2026-11-27 |
 | D2 | Token source of truth | `packages/tokens/tokens.json` in the repo. Framer values ported once; afterwards the repo wins | 2026-11-27 |
 | D3 | Stack | Vite + React + TypeScript, Tailwind v4, shadcn/ui (owned, restyled), pnpm + Turborepo | 2026-11-27 |
 | D4 | Data model | No accounts, no server. Project file (open/save) + IndexedDB autosave + undo | 2026-11-27 |
