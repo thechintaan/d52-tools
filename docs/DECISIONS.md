@@ -1,0 +1,16 @@
+# Decisions
+
+> Frozen choices. Changing one is a deliberate act: edit the line, bump the date, note why. Never changed as a side effect of tool work.
+
+| # | Decision | Choice | Date |
+|---|---|---|---|
+| D1 | Visual language | D52.studio Framer project: Ink `#111210` / Paper `#F1EFE9` / Signal `#FF4F00`, Inter + JetBrains Mono, square corners. Spec: `TOOL-UI-SYSTEM.md` v2 | 2026-11-27 |
+| D2 | Token source of truth | `packages/tokens/tokens.json` in the repo. Framer values ported once; afterwards the repo wins | 2026-11-27 |
+| D3 | Stack | Vite + React + TypeScript, Tailwind v4, shadcn/ui (owned, restyled), pnpm + Turborepo | 2026-11-27 |
+| D4 | Data model | No accounts, no server. Project file (open/save) + IndexedDB autosave + undo | 2026-11-27 |
+| D5 | AI features | Bring-your-own API key, stored locally, called from the browser | 2026-11-27 |
+| D6 | Hosting | `d52.studio/tools/<tool>`. Static deploy (e.g. Vercel), served under the Framer site via a Multi-Site Rewrite `/tools/*` → deploy URL | 2026-11-27 |
+| D7 | License | AGPL-3.0 (keeps the door open for a paid hosted version) | 2026-11-27 |
+| D8 | v1 scope | Brick Mosaic, Brick Studio, Pookie Memo. Later: EstimateOS, Heuristic Review. Out: see PLAN §2 | 2026-11-27 |
+| D9 | Pilot | Brick Mosaic (pure generator shell). Brick Studio second (editor shell) | 2026-11-27 — pending your OK |
+| D10 | Visual lock | Locked when you approve the Phase 0 mock | pending |
