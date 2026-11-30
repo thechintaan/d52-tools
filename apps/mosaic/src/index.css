@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@d52/tokens/tokens.css";
+@import "@d52/ui/theme.css";
+@source "../../../packages/ui/src";
+@source "../../../packages/kit/src";
+
+/* 3D tilt glare: a soft highlight that follows the pointer (preview only) */
+.glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light; transition: opacity .2s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .38), rgb(255 255 255 / 0) 48%); }
+[data-tilt="on"][data-hover="1"] .glare { opacity: 1; }
