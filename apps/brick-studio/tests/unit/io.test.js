@@ -99,11 +99,9 @@ test('INT-IO-7 BOM counts only visible tiles', { skip: 'BUG §9-4: bom() counts 
   assert.strictEqual(total, 1, 'hidden tile excluded from BOM');
 });
 
-// INT-IO-8 — PNG caption states the true output resolution.
-// Caption shows studs×64 but the export renders at studs×80 (cell 40 × scale 2). BUG (AS-BUILT §9-3).
-test('INT-IO-8 PNG caption resolution matches the actual export size', { skip: 'BUG §9-3: caption claims studs×64 and "transparent background available"; export is studs×80 and always opaque. See TEST-TRIAGE.md' }, () => {
+// INT-IO-8 — the image caption states the true output resolution (fixed: §9-3).
+test('INT-IO-8 PNG caption resolution matches the actual export size', () => {
   const { inst } = newEditor({ studs: 16 });
-  const captionSide = inst.state.studs * 64;   // what the caption advertises
-  const actualSide = inst.state.studs * inst.CELL * 2; // what doExportPNG produces
-  assert.strictEqual(captionSide, actualSide);
+  const actualSide = inst.state.studs * inst.CELL * 2; // what renderExportCanvas produces
+  assert.strictEqual(inst.exportSide(), actualSide);
 });
