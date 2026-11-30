@@ -57,7 +57,15 @@ button:disabled{opacity:.35;cursor:default}
 .link{background:none;border:none;color:var(--foreground);text-decoration:underline;text-underline-offset:3px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .ratio{display:inline-block;border:1px solid currentColor;flex:none}
-#out.pan{cursor:grab;touch-action:none}#out.pan:active{cursor:grabbing}
+#out.pan{cursor:grab;touch-action:none}
+.frame{perspective:1400px}
+.tiltwrap{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .14s ease-out}
+.tiltwrap.on{box-shadow:0 40px 80px -24px rgba(0,0,0,.6),0 16px 32px -14px rgba(0,0,0,.4)}
+.glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.38),rgba(255,255,255,0) 48%);mix-blend-mode:soft-light;opacity:0;transition:opacity .2s}
+.tiltwrap.on.hover .glare{opacity:1}
+.camrow{display:flex;gap:var(--space-2);margin-top:var(--space-3)}.camrow .primary{flex:1}
+.fsw{width:12px;height:12px;border:1px solid var(--line);flex:none}
+.fsw.none{background:linear-gradient(135deg,transparent 45%,var(--muted) 45% 55%,transparent 55%)}#out.pan:active{cursor:grabbing}
 .pchip{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--line);background:none;color:var(--muted)}
 .pchip .sw{display:flex}.pchip .sw b{width:6px;height:12px;display:block}
 .pchip[aria-pressed="true"]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
@@ -113,7 +121,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
   .export{position:sticky;bottom:0;background:var(--background);z-index:3}
   .tag,.caption,.hint{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.tiltwrap{transform:none!important}}
 </style>
 </head>
 <body>
@@ -142,6 +150,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
         <div class="drop"><canvas id="thumb" width="112" height="112"></canvas>
           <div><div class="name" id="srcName">sunset-sample</div>
             <div class="mono muted" style="margin-top:4px"><span id="srcDims">1600 × 1200</span> · <button class="link mono" id="replaceBtn">Replace</button></div></div></div>
+        <div class="camrow"><button class="btn mono" id="camBtn">● Use camera</button><button class="primary mono" id="snapBtn" hidden>Take photo</button><button class="btn mono" id="camStop" hidden>Cancel</button></div>
+        <video id="cam" playsinline muted hidden></video>
         <p class="note mono" id="srcNote" hidden></p>
       </section>
 
@@ -160,9 +170,12 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
       <section class="card">
         <div class="card-h"><span class="mono idx">03</span><h3>Look</h3></div>
         <div class="seam"></div>
-        <div class="row"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
+        <div class="row"><span class="mono muted">Brick frame</span></div>
+        <div class="chips" id="frames"></div><input type="color" id="frameColor" hidden>
+        <div class="row" style="margin-top:var(--space-2)"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
         <span hidden><button id="dither"></button><span id="ditherNest"></span><input id="str"><span id="strv"></span></span>
         <div class="row"><span class="mono muted">Grid lines</span><button class="switch" id="grid" role="switch" aria-label="Grid lines"></button></div>
+        <div class="row"><span class="mono muted">3D tilt <span class="muted" style="text-transform:none;letter-spacing:0">· preview only</span></span><button class="switch" id="tilt" role="switch" aria-label="3D tilt preview"></button></div>
       </section>
 
       <button class="reset mono" id="resetBtn">↺ Reset settings</button>
@@ -183,7 +196,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
     <canvas class="ruler-x" id="rx"></canvas><canvas class="ruler-y" id="ry"></canvas>
     <div class="hint mono muted" id="hint">Drop an image or .brick file anywhere</div>
     <div class="tag mono muted"><div id="tagSize"></div><div id="tagParts"></div></div>
-    <div class="frame"><span class="cross c1"></span><span class="cross c2"></span><span class="cross c3"></span><span class="cross c4"></span><canvas id="out"></canvas></div>
+    <div class="frame"><span class="cross c1"></span><span class="cross c2"></span><span class="cross c3"></span><span class="cross c4"></span><div class="tiltwrap" id="tiltwrap"><canvas id="out"></canvas><div class="glare"></div></div></div>
     <div class="caption mono muted"><span id="fig">Fig. 01 — Sample</span><span class="coords">21.44° N · 69.62° E</span></div>
     <div class="overlay mono" id="dropOverlay" hidden>Drop image or .brick file</div>
     <div class="busy mono muted" id="busy" hidden>Reading image…</div>
@@ -211,7 +224,11 @@ const PALETTES = {
   Pastel:["#3F3691","#E1D5ED","#F6D7B3","#C2DAB8","#ADC3C0","#FF879C","#FFF03A","#FFFFFF"]
 };
 const FORMATS = [["original","Original",null],["1:1","1:1",1],["4:5","4:5",4/5],["3:4","3:4",3/4],["9:16","9:16",9/16],["16:9","16:9",16/9]];
-const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Real",custom:null,studs:true,dither:false,strength:0,grid:false};
+const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Real",custom:null,studs:true,dither:false,strength:0,grid:false,frame:"red",frameCustom:"#E8480C",tilt:true};
+const FRAMES=[["none","None",null],["red","Red","#E3000B"],["yellow","Yellow","#FFD500"],["blue","Blue","#006CB7"],["green","Green","#00A651"],["black","Black","#0A0D12"],["white","White","#F5F5F5"],["custom","Custom",null]];
+const frameHex=()=>S.frame==="custom"?S.frameCustom:(FRAMES.find(f=>f[0]===S.frame)||[])[2]||null;
+const FB=2; // frame width in studs
+const shade=(rgb,a)=>rgb.map(v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a)))));
 const DETAILS=[32,64,96,128];
 const STUD_CM = 0.8, MAX_COLOURS = 16;
 let S = {...DEFAULTS};
@@ -221,8 +238,9 @@ let savedSnap = null, isSample = true, fileHandle = null, lastCounts = [];
 
 /* ---------- frame maths ---------- */
 function dims(){
-  const r = S.format==="original" ? src.w/src.h : FORMATS.find(f=>f[0]===S.format)[2];
-  const L = S.detail;
+  let r = S.format==="original" ? src.w/src.h : FORMATS.find(f=>f[0]===S.format)[2];
+  if(!isFinite(r)||r<=0)r=src.canvas.width/src.canvas.height||1;
+  const L = S.detail||64;
   return r>=1 ? {w:L, h:Math.max(8,Math.round(L/r))} : {w:Math.max(8,Math.round(L*r)), h:L};
 }
 // placement of the source image inside the frame, in stud units
@@ -250,6 +268,7 @@ function setSource(name,w,h,canvas,note){
   showNote("srcNote",note);
 }
 function loadImageFile(file){
+  if(live){stopStream();live=null}
   if(!file.type.startsWith("image/")) return fail(`“${file.name}” isn’t an image. Try a JPG, PNG or WebP.`);
   $("busy").hidden=false;
   const url=URL.createObjectURL(file),img=new Image();
@@ -271,11 +290,11 @@ function imageFromDataURL(name,w,h,dataURL){
 }
 
 /* ---------- state, history, persistence ---------- */
-const normal=o=>({...o,palette:"Real",dither:false,detail:DETAILS.reduce((a,b)=>Math.abs(b-o.detail)<Math.abs(a-o.detail)?b:a)});
+const normal=o=>({frame:"red",frameCustom:"#E8480C",tilt:true,...o,palette:"Real",dither:false,detail:DETAILS.reduce((a,b)=>Math.abs(b-o.detail)<Math.abs(a-o.detail)?b:a)});
 const snap=()=>JSON.stringify({S,img:src&&{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL},isSample});
 function pushHistory(prev){past.push(prev);if(past.length>100)past.shift();future=[];changed()}
 function commit(patch){const prev=snap();S={...S,...patch};pushHistory(prev);sync();render()}
-async function restore(json){const o=JSON.parse(json);S={...DEFAULTS,...o.S};isSample=o.isSample;if(o.img&&o.img.dataURL!==src?.dataURL)await imageFromDataURL(o.img.name,o.img.w,o.img.h,o.img.dataURL);sync();render()}
+async function restore(json){const o=JSON.parse(json);S={...DEFAULTS,...o.S};isSample=o.isSample;if(o.img&&o.img.dataURL&&o.img.dataURL!==src?.dataURL)await imageFromDataURL(o.img.name,o.img.w,o.img.h,o.img.dataURL);sync();render()}
 async function undo(){if(!past.length)return;future.push(snap());await restore(past.pop());changed()}
 async function redo(){if(!future.length)return;past.push(snap());await restore(future.pop());changed()}
 function changed(){
@@ -283,7 +302,7 @@ function changed(){
   const dirty=savedSnap!==snap();const st=$("saveState");
   st.classList.toggle("dirty",dirty&&!isSample);
   st.lastChild.textContent=isSample&&!past.length?"Sample":dirty?"Unsaved":"Saved";
-  try{localStorage.setItem("d52.brick-mosaic.autosave",snap())}catch(e){}
+  if(!live)try{localStorage.setItem("d52.brick-mosaic.autosave",snap())}catch(e){}
 }
 function project(){return {tool:"brick-mosaic",version:1,savedAt:new Date().toISOString(),state:S,assets:{source:{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL}}}}
 async function openProjectFile(file){
@@ -296,6 +315,7 @@ async function openProjectFile(file){
 
 /* ---------- files: open, save, export ---------- */
 async function saveProject(){
+  if(live)return fail("Take a photo first, then save the project.");
   const data=JSON.stringify(project());const name=src.name+".brick";
   const ok=await writeFile(name,new Blob([data],{type:"application/json"}),[{description:"Brick Mosaic project",accept:{"application/json":[".brick"]}}],true,data.slice(0,400)+"…");
   if(ok){savedSnap=snap();isSample=false;changed()}
@@ -387,24 +407,33 @@ function compute(){
   const counts=new Array(P.length).fill(0);idx.forEach(v=>counts[v]++);lastCounts=counts;
 }
 function drawMosaic(cv,s,dpr){
-  const {w,h,idx,P}=grid;cv.width=w*s*dpr;cv.height=h*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+  const {w,h,idx,P}=grid,fh=frameHex(),B=fh?FB:0;cv.width=(w+2*B)*s*dpr;cv.height=(h+2*B)*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+  if(fh){const c=hex2rgb(fh),W=w+2*B,H=h+2*B;
+    x.fillStyle=fh;x.fillRect(0,0,W*s,H*s);
+    for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){if(xx>=B&&xx<W-B&&yy>=B&&yy<H-B)continue;
+      x.fillStyle=`rgba(0,0,0,.10)`;x.fillRect(xx*s,yy*s+s-Math.max(1,s*.06),s,Math.max(1,s*.06));
+      const cx=xx*s+s/2,cy=yy*s+s/2,r=s*.32;x.fillStyle=`rgb(${shade(c,-.28)})`;x.beginPath();x.arc(cx+s*.05,cy+s*.07,r,0,7);x.fill();
+      const g=x.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,`rgb(${shade(c,.35)})`);g.addColorStop(1,`rgb(${c})`);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+    x.fillStyle="rgba(0,0,0,.35)";x.fillRect(B*s-1,B*s-1,w*s+2,h*s+2);
+    x.translate(B*s,B*s)}
   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const p=P[idx[yy*w+xx]];x.fillStyle=`rgb(${p})`;x.fillRect(xx*s,yy*s,s,s);
     if(S.studs&&s>=4){const cx=xx*s+s/2,cy=yy*s+s/2,r=s*.32;x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.arc(cx+s*.05,cy+s*.06,r,0,7);x.fill();
       x.fillStyle=`rgb(${p.map(v=>Math.min(255,v+22))})`;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
     if(S.grid){x.strokeStyle="rgba(0,0,0,.28)";x.lineWidth=.5;x.strokeRect(xx*s,yy*s,s,s)}}
   return cv;
 }
-function svgText(){const {w,h,idx,hex}=grid;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`}
+function svgText(){const {w,h,idx,hex}=grid,fh=frameHex(),B=fh?FB:0;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x+B}" y="${y+B}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
+  let f="";if(fh){f=`<rect width="${w+2*B}" height="${h+2*B}" fill="${fh}"/>`;for(let y=0;y<h+2*B;y++)for(let x=0;x<w+2*B;x++)if(x<B||x>=w+B||y<B||y>=h+B)f+=`<circle cx="${x+.5}" cy="${y+.5}" r=".32" fill="${fh}" stroke="rgba(0,0,0,.18)" stroke-width=".04"/>`}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w+2*B} ${h+2*B}" shape-rendering="crispEdges">${f}${r}</svg>`}
 function csvText(){const m=new Map();grid.idx.forEach(i=>{const h=grid.hex[i];m.set(h,(m.get(h)||0)+1)});return "colour,hex,count\n"+[...m].sort((a,b)=>b[1]-a[1]).map(([h,n],i)=>[i+1,h,n].join(",")).join("\n")}
 let raf=0,scale=1;
 function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
   compute();const st=$("stage");const mobile=innerWidth<768;const {w,h}=grid;
   const maxW=st.clientWidth-(mobile?72:120),maxH=st.clientHeight-(mobile?72:150);
-  scale=Math.max(2,Math.min(maxW/w,maxH/h));drawMosaic($("out"),scale,2);$("out").style.width=w*scale+"px";$("out").style.height=h*scale+"px";
+  const B=frameHex()?FB:0;scale=Math.max(2,Math.min(maxW/(w+2*B),maxH/(h+2*B)));drawMosaic($("out"),scale,2);$("out").style.width=(w+2*B)*scale+"px";$("out").style.height=(h+2*B)*scale+"px";
   const used=new Set(Array.from(grid.idx,i=>grid.hex[i])).size, pl=place(w,h), pan=S.fill&&(pl.canPanX||pl.canPanY);
   $("out").classList.toggle("pan",pan);
-  $("hint").textContent=pan?"Drag the mosaic to reposition":"Drop an image or .brick file anywhere";
+  $("hint").textContent=live?"● Live — press Take photo to keep a frame":pan?"Drag the mosaic to reposition":"Drop an image or .brick file anywhere";
   $("tagSize").textContent=`${w} × ${h} studs · ${(w*STUD_CM).toFixed(1)} × ${(h*STUD_CM).toFixed(1)} cm`;
   $("tagParts").textContent=`${(w*h).toLocaleString()} bricks · true colour`;
   showNote("sizeNote",`${w} × ${h} studs · ${(w*h).toLocaleString()} bricks`);
@@ -444,7 +473,9 @@ function showNote(id,text,err){const n=$(id);n.hidden=!text;n.textContent=text||
 let toastT;function fail(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000)}
 function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").textContent=body;$("sheetPre").textContent=pre||"";$("sheet").hidden=false}
 function sync(){
-  for(const k of["fill","studs","dither","grid"])$(k).setAttribute("aria-checked",S[k]);
+  for(const k of["fill","studs","dither","grid","tilt"])$(k).setAttribute("aria-checked",S[k]);
+  $("tiltwrap").classList.toggle("on",!!S.tilt);if(!S.tilt)resetTilt();
+  [...$("frames").children].forEach(b=>{b.setAttribute("aria-pressed",b.dataset.fr===S.frame);if(b.dataset.fr==="custom")b.firstChild.style.background=S.frameCustom});
   [...$("details").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.detail));
   $("ditherNest").classList.toggle("off",!S.dither);$("str").value=S.strength;$("strv").textContent=S.strength+"%";
   [...$("palettes").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.name===S.palette));
@@ -473,7 +504,45 @@ $("customBox").addEventListener("click",e=>{
   if(e.target.classList.contains("x")){if(S.custom.length<=2)return fail("A palette needs at least two colours.");commit({custom:S.custom.filter((_,i)=>i!==+e.target.dataset.i)})}
   if(e.target.id==="addColour")commit({custom:[...S.custom,"#808080"]});
 });
-for(const k of["fill","studs","grid"])$(k).onclick=()=>commit({[k]:!S[k]});
+for(const k of["fill","studs","grid","tilt"])$(k).onclick=()=>commit({[k]:!S[k]});
+$("frames").innerHTML=FRAMES.map(([id,l,h])=>`<button class="pchip mono" data-fr="${id}"><span class="fsw${id==="none"?" none":""}" style="${h?"background:"+h:""}"></span>${l}</button>`).join("");
+$("frames").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const id=b.dataset.fr;
+  if(id==="custom"){const i=$("frameColor");i.value=S.frameCustom.toLowerCase();i.click();if(S.frame!=="custom")commit({frame:"custom"});return}
+  if(id!==S.frame)commit({frame:id})};
+$("frameColor").onchange=e=>commit({frame:"custom",frameCustom:e.target.value.toUpperCase()});
+/* 3D tilt + glare (preview only) */
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+function resetTilt(){const t=$("tiltwrap");t.style.setProperty("--rx","0deg");t.style.setProperty("--ry","0deg");t.classList.remove("hover")}
+$("stage").addEventListener("pointermove",e=>{
+  if(!S.tilt||reduce.matches||e.pointerType==="touch")return;const t=$("tiltwrap"),r=t.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height,cx=Math.max(-.5,Math.min(1.5,px)),cy=Math.max(-.5,Math.min(1.5,py));
+  t.style.setProperty("--rx",((.5-cy)*10).toFixed(2)+"deg");t.style.setProperty("--ry",((cx-.5)*14).toFixed(2)+"deg");
+  t.style.setProperty("--gx",(cx*100).toFixed(1)+"%");t.style.setProperty("--gy",(cy*100).toFixed(1)+"%");t.classList.add("hover")});
+$("stage").addEventListener("pointerleave",resetTilt);
+/* live camera */
+let live=null;
+async function startCam(){
+  if(live)return;
+  if(!navigator.mediaDevices?.getUserMedia)return fail("No camera is available in this browser.");
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false})}
+  catch(e){return fail(e&&e.name==="NotAllowedError"?"Camera permission was declined. You can allow it in your browser’s site settings.":"Couldn’t start a camera here. Try another browser, or use a photo.")}
+  const v=$("cam");v.srcObject=stream;try{await v.play()}catch(_){}
+  live={stream,prevSrc:src,prev:snap(),t:0,c:document.createElement("canvas")};
+  $("camBtn").hidden=true;$("snapBtn").hidden=false;$("camStop").hidden=false;$("srcName").textContent="Live camera";$("srcDims").textContent="mirrored";$("fig").textContent="Fig. 01 — Live camera";
+  (function tick(now){if(!live)return;requestAnimationFrame(tick);if(now-live.t<80||!v.videoWidth)return;live.t=now;
+    const k=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight)),c=live.c;c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+    const x=c.getContext("2d");x.setTransform(-1,0,0,1,c.width,0);x.drawImage(v,0,0,c.width,c.height);
+    src={name:"Live camera",w:v.videoWidth,h:v.videoHeight,canvas:c,dataURL:null,pix:x.getImageData(0,0,c.width,c.height).data};
+    const t=$("thumb").getContext("2d"),q=Math.max(112/c.width,112/c.height);t.drawImage(c,(112-c.width*q)/2,(112-c.height*q)/2,c.width*q,c.height*q);render()})(0);
+}
+function stopStream(){if(!live)return;live.stream.getTracks().forEach(t=>t.stop());$("cam").srcObject=null;$("camBtn").hidden=false;$("snapBtn").hidden=true;$("camStop").hidden=true}
+$("camBtn").onclick=startCam;
+$("camStop").onclick=()=>{if(!live)return;const p=live.prevSrc;stopStream();live=null;setSource(p.name,p.w,p.h,p.canvas,"");render()};
+$("snapBtn").onclick=()=>{if(!live)return;const v=$("cam"),k=Math.min(1,1200/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const x=c.getContext("2d");x.setTransform(-1,0,0,1,c.width,0);x.drawImage(v,0,0,c.width,c.height);
+  const prev=live.prev,d=new Date();stopStream();live=null;
+  setSource(`camera-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}`,v.videoWidth,v.videoHeight,c,"");
+  isSample=false;S.fx=.5;S.fy=.5;pushHistory(prev);sync();render()};
 function liveRange(id,key,fmt){let prev=null;
   $(id).oninput=e=>{if(prev===null)prev=snap();S[key]=+e.target.value;$(id+"v").textContent=fmt(S[key]);render()};
   $(id).onchange=()=>{if(prev){pushHistory(prev);prev=null}}}
