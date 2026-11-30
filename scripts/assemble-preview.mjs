@@ -20,4 +20,7 @@ mkdirSync("preview/bricks", { recursive: true });
 for (const f of ["index.html", "Brick Studio.dc.html", "support.js", "tokens.css", "vendor"]) cpSync(`apps/brick-studio/${f}`, `preview/bricks/${f}`, { recursive: true });
 cpSync("apps/memo", "preview/memo", { recursive: true, filter: f => !/(package\.json|README\.md|node_modules)$/.test(f) });
 cpSync("apps/working-order/dist", "preview/order", { recursive: true });
+mkdirSync("preview/order-machines", { recursive: true });
+cpSync("docs/mock/working-order-machines.html", "preview/order-machines/index.html");
+cpSync("docs/mock/fonts", "preview/order-machines/fonts", { recursive: true });
 console.log("preview/ assembled");
