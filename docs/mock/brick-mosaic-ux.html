@@ -135,7 +135,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
         <button class="icon-btn" id="themeBtn" aria-label="Switch Ink / Paper">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button></div>
       <span class="chip">Brick Mosaic</span>
-      <p class="desc">Turn any image into a brick mosaic in its true colours. Pick a size and a frame, then download.</p>
+      <p class="desc">Turn any image into a brick mosaic in its true colours.<br>Pick a size and a frame, then download.</p>
       <div class="projbar">
         <button class="btn mono" id="openBtn" title="Open project (⌘O)">Open</button>
         <button class="btn mono" id="saveBtn" title="Save project (⌘S)">Save</button>
@@ -160,7 +160,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 
       <section class="card">
         <div class="card-h"><span class="mono idx">02</span><h3>Size</h3></div>
-        <p class="helper">Pick a shape and how many bricks run along the long side.</p>
+        <p class="helper">Pick a shape for your mosaic.<br>Bricks sets how many run along the long side.</p>
         <div class="seam"></div>
         <div class="group"><span class="mono muted glabel">Shape</span><div class="chips" id="formats"></div></div>
         <div class="group"><span class="mono muted glabel">Bricks</span><div class="chips" id="details"></div></div>
@@ -170,7 +170,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 
       <section class="card">
         <div class="card-h"><span class="mono idx">03</span><h3>Frame</h3></div>
-        <p class="helper">A brick border around your mosaic. Included in downloads.</p>
+        <p class="helper">A brick border around your mosaic.<br>Turn off Include frame to download without it.</p>
         <div class="seam"></div>
         <div class="group"><span class="mono muted glabel">Colour</span><div class="chips" id="frames"></div><input type="color" id="frameColor" hidden></div>
         <div id="frameOpts">
@@ -182,7 +182,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 
       <section class="card">
         <div class="card-h"><span class="mono idx">04</span><h3>Look</h3></div>
-        <p class="helper">3D tilt changes the preview only. Downloads stay flat.</p>
+        <p class="helper">Finishing touches for the bricks.<br>3D tilt changes the preview only.</p>
         <div class="seam"></div>
         <div class="row"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
         <div class="row"><span class="mono muted">Grid lines</span><button class="switch" id="grid" role="switch" aria-label="Grid lines"></button></div>
@@ -195,6 +195,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
     </div>
 
     <div class="export">
+      <div class="row" id="exFrameRow" style="margin-bottom:var(--space-2)"><span class="mono muted">Include frame</span><button class="switch" id="exFrame" role="switch" aria-checked="true" aria-label="Include frame in download"></button></div>
       <div class="ebar">
         <select class="input mono" id="fmt" aria-label="Export format"><option>PNG</option><option>SVG</option></select>
         <button class="primary mono" id="dlBtn" title="Export (⌘E)">Download</button>
@@ -350,10 +351,13 @@ async function saveProject(){
   const ok=await writeFile(name,new Blob([data],{type:"application/json"}),[{description:"Brick Mosaic project",accept:{"application/json":[".brick"]}}],true,data.slice(0,400)+"…");
   if(ok){savedSnap=snap();isSample=false;changed()}
 }
+let exFrame=true;try{exFrame=localStorage.getItem("d52.brick-mosaic.exFrame")!=="0"}catch(_){}
+// run an export with or without the frame (and its mat) without touching the project state
+function asExported(fn){const keep=S.frame;if(!exFrame)S.frame="none";try{return fn()}finally{S.frame=keep}}
 async function exportFile(){
-  const f=$("fmt").value,base=src.name+"-mosaic";
-  if(f==="PNG"){const c=drawMosaic(document.createElement("canvas"),20,1);const b=await new Promise(r=>c.toBlob(r));return writeFile(base+".png",b,[{description:"PNG image",accept:{"image/png":[".png"]}}],false,`${c.width} × ${c.height} px PNG`)}
-  if(f==="SVG"){const t=svgText();return writeFile(base+".svg",new Blob([t],{type:"image/svg+xml"}),[{description:"SVG",accept:{"image/svg+xml":[".svg"]}}],false,t.slice(0,600)+"…")}
+  const f=$("fmt").value,base=src.name+"-mosaic"+(frameHex()&&!exFrame?"-no-frame":"");
+  if(f==="PNG"){const c=asExported(()=>drawMosaic(document.createElement("canvas"),20,1));const b=await new Promise(r=>c.toBlob(r));return writeFile(base+".png",b,[{description:"PNG image",accept:{"image/png":[".png"]}}],false,`${c.width} × ${c.height} px PNG`)}
+  if(f==="SVG"){const t=asExported(svgText);return writeFile(base+".svg",new Blob([t],{type:"image/svg+xml"}),[{description:"SVG",accept:{"image/svg+xml":[".svg"]}}],false,t.slice(0,600)+"…")}
   const t=csvText();return writeFile(base+"-parts.csv",new Blob([t],{type:"text/csv"}),[{description:"CSV",accept:{"text/csv":[".csv"]}}],false,t);
 }
 async function writeFile(name,blob,types,isProject,previewText){
@@ -372,8 +376,8 @@ async function writeFile(name,blob,types,isProject,previewText){
 async function copyOut(){
   const f=$("fmt").value;
   try{
-    if(f==="PNG"){const c=drawMosaic(document.createElement("canvas"),20,1);const b=await new Promise(r=>c.toBlob(r));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}
-    else await navigator.clipboard.writeText(f==="SVG"?svgText():csvText());
+    if(f==="PNG"){const c=asExported(()=>drawMosaic(document.createElement("canvas"),20,1));const b=await new Promise(r=>c.toBlob(r));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}
+    else await navigator.clipboard.writeText(f==="SVG"?asExported(svgText):csvText());
     const ic=$("copyIcon");const old=ic.innerHTML;ic.innerHTML='<path d="M2 7.5 5.5 11 12 3.5"/>';setTimeout(()=>ic.innerHTML=old,1500);
   }catch(e){fail("Couldn’t copy here. Use Download instead.")}
 }
@@ -515,7 +519,7 @@ function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").
 function sync(){
   for(const k of["fill","studs","dither","grid","tilt"])$(k).setAttribute("aria-checked",S[k]);
   $("tiltwrap").classList.toggle("on",!!S.tilt);if(!S.tilt)resetTilt();
-  $("frameOpts").hidden=S.frame==="none";$("mat").setAttribute("aria-checked",!!S.mat);
+  $("frameOpts").hidden=S.frame==="none";$("exFrameRow").hidden=S.frame==="none";$("exFrame").setAttribute("aria-checked",exFrame);$("mat").setAttribute("aria-checked",!!S.mat);
   [...$("frameStyles").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.fs===(S.frameStyle||"tiles")));[...$("frameWs").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.fw===S.frameW));
   [...$("frames").children].forEach(b=>{b.setAttribute("aria-pressed",b.dataset.fr===S.frame);if(b.dataset.fr==="custom")b.firstChild.style.background=S.frameCustom});
   [...$("details").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.detail));
@@ -554,6 +558,7 @@ $("frames").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const id
 $("frameStyles").innerHTML=[["tiles","Tiles"],["bricks","Bricks"],["classic","Classic"]].map(([id,l])=>`<button class="pchip mono" data-fs="${id}">${l}</button>`).join("");
 $("frameStyles").onclick=e=>{const b=e.target.closest(".pchip");if(b&&b.dataset.fs!==S.frameStyle)commit({frameStyle:b.dataset.fs})};
 $("mat").onclick=()=>commit({mat:!S.mat});
+$("exFrame").onclick=()=>{exFrame=!exFrame;try{localStorage.setItem("d52.brick-mosaic.exFrame",exFrame?"1":"0")}catch(_){}sync()};
 $("frameWs").innerHTML=[1,2,3,4].map(n=>`<button class="pchip mono" data-fw="${n}">${n}</button>`).join("");
 $("frameWs").onclick=e=>{const b=e.target.closest(".pchip");if(b&&+b.dataset.fw!==S.frameW)commit({frameW:+b.dataset.fw})};
 $("frameColor").onchange=e=>commit({frame:"custom",frameCustom:e.target.value.toUpperCase()});

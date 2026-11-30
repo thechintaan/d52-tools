@@ -79,7 +79,7 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
 ### 3.1 Copy rules
 - Card titles are one plain noun for what the user is deciding (Source, Size, Frame, Look). Never reuse a card title as a control label elsewhere.
 - One word per concept across the tool: if the unit is "bricks", it is never also "studs" or "pieces".
-- Helper text is one sentence that says what the card does; hints about gestures belong on the canvas, not in helpers.
+- Helper text is at most two short sentences, each on its own line: what the card does, then the one thing worth knowing. Same for the tool description. Hints about gestures belong on the canvas, not in helpers.
 - Switch labels describe the "on" state ("Crop to fill", "White mat").
 
 ## 4. Behaviour
