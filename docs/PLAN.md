@@ -38,16 +38,16 @@ Each gets one line in `DECISIONS.md` with a date. Changing one later is a delibe
 
 | Tool | From repo(s) | Shell | Effort | Notes |
 |---|---|---|---|---|
-| **Brick Mosaic** | brick-mosaic-studio + lego-mosaic-maker | Generator | M | Image or live camera → true-colour brick mosaic. Size (shape + bricks), Frame (tiles/bricks/classic, colours, thickness, mat), Look (studs, grid, 3D tilt). Download PNG/JPEG/SVG with or without frame. Locked by prototype (D11). **Pilot A** |
-| **Brick Studio** | Brick-Studio | Editor | L | Build with LEGO tiles (place, rotate, group). Has a characterization test suite (`INTENDED.md`, `TEST-TRIAGE.md`) — port it to guard behaviour. **Pilot B** |
+| **Mosaic** | brick-mosaic-studio + lego-mosaic-maker | Generator | M | Image or live camera → true-colour brick mosaic. Size (shape + bricks), Frame (tiles/bricks/classic, colours, thickness, mat), Look (studs, grid, 3D tilt). Download PNG/JPEG/SVG with or without frame. Locked by prototype (D11). **Pilot A** |
+| **Bricks** | Brick-Studio | Editor | L | Build with LEGO tiles (place, rotate, group). Has a characterization test suite (`INTENDED.md`, `TEST-TRIAGE.md`) — port it to guard behaviour. **Pilot B** |
 | **Pookie Memo** | pookie-memo | Extension | M | Chrome MV3: new-tab memory wall + side-panel clipper. Already local-only (IndexedDB). Absorbs OneStamp's stamp ideas |
 | EstimateOS | EstimateOs + estimateos-builder | Workspace | L | Later. Move off Postgres |
 | Heuristic Review | heuristic-tool + heuristic-codex | Workspace | M | Later. BYO key |
 | — | reflect, RFMS, Tracker, Stamp-App, ds-eval, usability-report-card, skills repos | — | — | Out of v1 |
 
 ### Shells this needs
-- **Generator** — controls left, live output right (Brick Mosaic).
-- **Editor** — same chrome, but the canvas is directly manipulated: tool palette, selection, inspector in the sidebar (Brick Studio).
+- **Generator** — controls left, live output right (Mosaic).
+- **Editor** — same chrome, but the canvas is directly manipulated: tool palette, selection, inspector in the sidebar (Bricks).
 - **Extension** — the same tokens and components inside a Chrome new tab and side panel; no sidebar shell, a wall layout instead (Pookie Memo). Built from `packages/ui` + `packages/tokens` only.
 - **Workspace** — deferred until EstimateOS.
 
@@ -87,7 +87,7 @@ d52-tools/                      one repo, AGPL-3.0
 export default defineTool({
   id: "brick-studio",
   number: "02",
-  name: "Brick Studio",
+  name: "Bricks",
   description: "Turn any image into a brick mosaic.",
   shell: "generator",
   file: { extension: ".brick", version: 1, migrate },   // project file
@@ -130,11 +130,11 @@ The tool owns: its controls, its renderer, its export formats. Nothing else.
 ### Phase 1.5 — Design System page (after Phase 2)
 - Turn Tool 00 (Kit Demo) into a living D52 design-system reference: tokens, type, every component and state, patterns, both themes. Internal.
 
-### Phase 2 — Pilot A: Brick Mosaic (generator)
+### Phase 2 — Pilot A: Mosaic (generator)
 - Proves: image input, heavy canvas, project file with assets, IndexedDB.
 - **Gate:** checklist passes. Short retro → kit changes allowed here, in their own PRs.
 
-### Phase 3 — Pilot B: Brick Studio (editor)
+### Phase 3 — Pilot B: Bricks (editor)
 - Proves: direct-manipulation canvas, tool palette, inspector, undo on a real document.
 - Port the existing characterization tests first, then migrate; tests must stay green.
 - **Gate:** checklist passes. **Kit is tagged v1.0 and frozen.** From here kit changes need a reason written in `DECISIONS.md`.

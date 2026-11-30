@@ -2,7 +2,7 @@
   "name": "@d52/brick-studio",
   "private": true,
   "version": "0.1.0",
-  "description": "Brick Studio \u2014 brick-tile mosaic editor. Static app (no build step) reskinned to D52; rebuild on the kit is planned (D13).",
+  "description": "Bricks \u2014 brick-tile mosaic editor. Static app (no build step) reskinned to D52; rebuild on the kit is planned (D13).",
   "scripts": {
     "build": "node -e \"require('fs').copyFileSync('../../packages/tokens/dist/tokens.css','tokens.css')\"",
     "test": "node --test tests/unit/*.test.js",

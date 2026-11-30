@@ -1,4 +1,4 @@
-// Builds the preview site (Vercel): tools index at /, kit demo at /demo/, Brick Mosaic prototype at /prototype/, Brick Studio at /bricks/.
+// Builds the preview site (Vercel): tools index at /, kit demo at /demo/, Mosaic prototype at /prototype/, Bricks at /bricks/.
 import { execSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 

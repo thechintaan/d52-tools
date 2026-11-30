@@ -1,4 +1,4 @@
-# Brick Studio — characterization tests
+# Bricks — characterization tests
 
 Two layers, both driving the **real** app (the `class Component` inside
 `Brick Studio.dc.html`) with **zero changes to app code**.

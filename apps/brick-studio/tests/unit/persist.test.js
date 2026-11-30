@@ -28,7 +28,7 @@ test('INT-PERSIST-3 create/duplicate/rename project semantics', () => {
   inst._projects = [];
   inst.createProject();
   assert.strictEqual(inst._projects.length, 1);
-  assert.strictEqual(inst._projects[0].name, 'Untitled mosaic');
+  assert.match(inst._projects[0].name, /^brick-[a-z]+-[a-z]+$/); // new projects get a playful name, not "Untitled"
   const id = inst._projects[0].id;
   inst.duplicateProject(id);
   assert.strictEqual(inst._projects.length, 2);
