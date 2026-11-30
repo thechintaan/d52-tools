@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick Mosaic UX Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Tokens: TOOL-UI-SYSTEM v2.1 §5 */
+:root{--font-display:"Inter",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;--text-2xs:11px;--text-xs:12px;--text-sm:14px;--text-md:15px;--text-lg:16px;--label-tracking:.04em;--radius:0px;--control-h:36px;--sidebar-w:384px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px}
+[data-theme="ink"],[data-theme="dark"],:root:not([data-theme]){--background:#111210;--canvas:#111210;--surface:#1A1B19;--line:rgba(241,239,233,.18);--tick:rgba(241,239,233,.40);--muted:rgba(241,239,233,.60);--foreground:#F1EFE9;--accent:#E8480C;--accent-foreground:#111210;--accent-soft:#7A2A0A;--ring:#E8480C;--idx:#E8480C}
+[data-theme="paper"],[data-theme="light"]{--background:#F1EFE9;--canvas:#F1EFE9;--surface:#E6E3DA;--line:rgba(17,18,16,.18);--tick:rgba(17,18,16,.40);--muted:rgba(17,18,16,.62);--foreground:#111210;--accent:#E8480C;--accent-foreground:#111210;--accent-soft:#F6B596;--ring:#E8480C;--idx:#111210}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:var(--radius);min-width:0}
+html,body{height:100%;background:var(--background)}
+body{color:var(--foreground);font-family:var(--font-display);font-size:var(--text-sm);-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--font-mono);font-weight:500;text-transform:uppercase;letter-spacing:var(--label-tracking);font-size:var(--text-2xs)}
+.muted{color:var(--muted)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);height:100%}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.head{padding:var(--space-4) var(--space-6);border-bottom:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-4)}
+.meta span+span{margin-left:var(--space-3)}
+.icon-btn{width:28px;height:28px;display:grid;place-items:center;background:none;border:1px solid var(--line)}
+.chip{display:inline-block;background:var(--accent);color:var(--accent-foreground);font-weight:700;font-size:var(--text-lg);letter-spacing:-.03em;padding:2px 6px}
+.desc{margin-top:var(--space-2);color:var(--muted);font-size:var(--text-xs);line-height:1.5}
+.projbar{display:flex;gap:var(--space-2);align-items:center;margin-top:var(--space-4);flex-wrap:wrap}
+.btn{height:var(--control-h);padding:0 var(--space-3);border:1px solid var(--line);background:none}
+.btn:hover:not(:disabled){background:var(--surface)}
+.sq{width:var(--control-h);padding:0;display:grid;place-items:center}
+.state{margin-left:auto;white-space:nowrap}
+.state i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px;border:1px solid var(--muted)}
+.state.dirty i{background:var(--accent);border-color:var(--accent)}
+.cards{flex:1;overflow:auto;padding:var(--space-4) var(--space-6);display:flex;flex-direction:column;gap:var(--space-4)}
+.card{background:var(--surface);border:1px solid var(--line);padding:var(--space-4)}
+.card-h{display:flex;gap:var(--space-2);align-items:baseline}
+.card-h .idx{color:var(--idx)}
+.card-h h3{font-size:var(--text-md);font-weight:600;letter-spacing:-.02em}
+.helper{margin-top:var(--space-1);color:var(--muted);font-size:var(--text-xs);line-height:1.5}
+.seam{height:1px;background:var(--line);margin:var(--space-4) 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--control-h)}
+.row+.row{margin-top:var(--space-2)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.field label{display:block;margin-bottom:6px}
+.input{height:var(--control-h);width:100%;border:1px solid var(--line);background:transparent;padding:0 var(--space-3);font-size:var(--text-sm);appearance:none}
+.input:disabled{color:var(--muted)}
+.note{margin-top:var(--space-2);color:var(--muted)}
+.note.err{color:var(--foreground)}
+.note.err::before{content:"■ ";color:var(--accent)}
+.drop{display:flex;gap:var(--space-3);align-items:center;border:1px dashed var(--line);padding:var(--space-3)}
+.drop canvas{width:56px;height:56px;display:block;flex:none}
+.drop .name{overflow-wrap:anywhere}
+.link{background:none;border:none;color:var(--foreground);text-decoration:underline;text-underline-offset:3px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--line);background:none;color:var(--muted)}
+.pchip .sw{display:flex}.pchip .sw b{width:6px;height:12px;display:block}
+.pchip[aria-pressed="true"]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.custom{margin-top:var(--space-3);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.swatch{position:relative;width:32px;height:32px;border:1px solid var(--line)}
+.swatch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.swatch .x{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border:1px solid var(--line);background:var(--surface);font-size:10px;line-height:1;display:none}
+.swatch:hover .x,.swatch:focus-within .x{display:block}
+.add{width:32px;height:32px;border:1px dashed var(--line);background:none}
+.switch{width:32px;height:18px;border:1px solid var(--line);background:none;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--muted);transition:left .18s ease-out}
+.switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.switch[aria-checked="true"]::after{left:16px;background:var(--accent-foreground)}
+.nest{margin:var(--space-2) 0 0 var(--space-4);padding-left:var(--space-3);border-left:1px solid var(--line);overflow:hidden;transition:max-height .18s ease-out,opacity .18s ease-out;max-height:60px}
+.nest.off{max-height:0;opacity:0}
+.slider{display:flex;align-items:center;gap:var(--space-3);flex:1;max-width:210px}
+input[type=range]{flex:1;appearance:none;height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;background:var(--accent)}
+.val{min-width:38px;text-align:right}
+.reset{background:none;border:none;color:var(--muted);text-align:left;padding:var(--space-1) 0}
+.export{border-top:1px solid var(--line);padding:var(--space-4) var(--space-6)}
+.ebar{display:flex;gap:var(--space-2)}
+.ebar select{width:96px}
+.primary{flex:1;height:var(--control-h);border:none;background:var(--accent);color:var(--accent-foreground)}
+.foot{display:flex;justify-content:space-between;margin-top:var(--space-3)}
+.stage{position:relative;background:var(--canvas);overflow:hidden;display:grid;place-items:center;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px;min-height:0}
+.ruler-x,.ruler-y{position:absolute;pointer-events:none}
+.ruler-x{top:0;left:24px;width:calc(100% - 24px);height:24px;border-bottom:1px solid var(--line);background:var(--canvas)}
+.ruler-y{top:24px;left:0;height:calc(100% - 24px);width:24px;border-right:1px solid var(--line);background:var(--canvas)}
+.corner{position:absolute;top:0;left:0;width:24px;height:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--canvas)}
+.frame{position:relative;padding:var(--space-6)}
+.frame canvas{display:block;box-shadow:0 0 0 1px var(--line);max-width:100%}
+.cross{position:absolute;width:14px;height:14px;color:var(--tick)}
+.cross::before,.cross::after{content:"";position:absolute;background:currentColor}
+.cross::before{left:6px;top:0;width:1px;height:14px}.cross::after{top:6px;left:0;height:1px;width:14px}
+.c1{top:5px;left:5px}.c2{top:5px;right:5px}.c3{bottom:5px;left:5px}.c4{bottom:5px;right:5px}
+.caption{position:absolute;left:40px;bottom:16px;right:24px;display:flex;justify-content:space-between;gap:var(--space-3)}
+.tag{position:absolute;top:40px;right:24px;text-align:right}
+.hint{position:absolute;top:40px;left:40px}
+.overlay{position:absolute;inset:24px 0 0 24px;display:grid;place-items:center;background:color-mix(in srgb,var(--canvas) 86%,transparent);border:1.5px dashed var(--accent);z-index:5}
+.busy{position:absolute;inset:24px 0 0 24px;display:grid;place-items:center;background:color-mix(in srgb,var(--canvas) 70%,transparent);z-index:4}
+.toast{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);background:var(--foreground);color:var(--background);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:6;max-width:calc(100% - 48px)}
+.toast::before{content:"";width:8px;height:8px;background:var(--accent);flex:none}
+.sheet{position:absolute;right:24px;bottom:48px;background:var(--surface);border:1px solid var(--line);padding:var(--space-4);z-index:6;max-width:320px}
+.sheet pre{margin-top:var(--space-2);max-height:120px;overflow:auto;font:11px/1.5 var(--font-mono);color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (max-width:767px){
+  .app{grid-template-columns:1fr;grid-template-rows:45vh auto;height:auto;min-height:100%}
+  .stage{position:sticky;top:0;z-index:2;order:-1;border-bottom:1px solid var(--line);height:45vh}
+  .side{border-right:none}
+  .head,.cards,.export{padding-left:16px;padding-right:16px}
+  .cards{overflow:visible}
+  .export{position:sticky;bottom:0;background:var(--background);z-index:3}
+  .tag,.caption .coords,.hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="head">
+      <div class="meta mono muted"><div><span>Tool 01</span><span>v0.1</span><span>ブロック</span></div>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch Ink / Paper">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button></div>
+      <span class="chip">Brick Mosaic</span>
+      <p class="desc">Turn any image into a buildable brick mosaic. Pick a plate size and palette, then export the picture or the parts list.</p>
+      <div class="projbar">
+        <button class="btn mono" id="openBtn" title="Open project (⌘O)">Open</button>
+        <button class="btn mono" id="saveBtn" title="Save project (⌘S)">Save</button>
+        <button class="btn sq" id="undoBtn" title="Undo (⌘Z)" aria-label="Undo"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M4 3 1.5 5.5 4 8"/><path d="M1.5 5.5h7a3.5 3.5 0 0 1 0 7H6"/></svg></button>
+        <button class="btn sq" id="redoBtn" title="Redo (⇧⌘Z)" aria-label="Redo"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M10 3l2.5 2.5L10 8"/><path d="M12.5 5.5h-7a3.5 3.5 0 0 0 0 7H8"/></svg></button>
+        <span class="state mono muted" id="saveState"><i></i><span>Sample</span></span>
+      </div>
+    </div>
+
+    <div class="cards">
+      <section class="card">
+        <div class="card-h"><span class="mono idx">01</span><h3>Source</h3></div>
+        <p class="helper">Drop an image anywhere on the canvas, or replace the sample.</p>
+        <div class="seam"></div>
+        <div class="drop"><canvas id="thumb" width="112" height="112"></canvas>
+          <div><div class="name" id="srcName">sunset-sample</div>
+            <div class="mono muted" style="margin-top:4px"><span id="srcDims">1600 × 1200</span> · <button class="link mono" id="replaceBtn">Replace</button></div></div></div>
+        <p class="note mono" id="srcNote" hidden></p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="mono idx">02</span><h3>Plate size</h3></div>
+        <p class="helper">One stud is one brick. 16 to 128 studs wide.</p>
+        <div class="seam"></div>
+        <div class="grid3">
+          <div class="field"><label class="mono muted" for="unit">Unit</label><select class="input" id="unit"><option value="studs">Studs</option><option value="cm">cm</option></select></div>
+          <div class="field"><label class="mono muted" for="w">Width</label><input class="input" id="w" inputmode="numeric"></div>
+          <div class="field"><label class="mono muted" for="h">Height</label><input class="input" id="h" inputmode="numeric"></div>
+        </div>
+        <p class="note mono" id="sizeNote" hidden></p>
+        <div class="row"><span class="mono muted">Match image ratio</span><button class="switch" id="lock" role="switch" aria-label="Match image ratio"></button></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="mono idx">03</span><h3>Palette</h3></div>
+        <p class="helper">Real brick colours. Custom opens with the current set.</p>
+        <div class="seam"></div>
+        <div class="chips" id="palettes"></div>
+        <div class="custom" id="customBox" hidden></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="mono idx">04</span><h3>Look</h3></div>
+        <div class="seam"></div>
+        <div class="row"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
+        <div class="row"><span class="mono muted">Dithering</span><button class="switch" id="dither" role="switch" aria-label="Dithering"></button></div>
+        <div class="nest" id="ditherNest"><div class="row"><label class="mono muted" for="str">Strength</label>
+          <div class="slider"><input type="range" id="str" min="0" max="100"><span class="mono muted val" id="strv"></span></div></div></div>
+        <div class="row"><span class="mono muted">Grid lines</span><button class="switch" id="grid" role="switch" aria-label="Grid lines"></button></div>
+      </section>
+
+      <button class="reset mono" id="resetBtn">↺ Reset settings</button>
+    </div>
+
+    <div class="export">
+      <div class="ebar">
+        <select class="input mono" id="fmt" aria-label="Export format"><option>PNG</option><option>SVG</option><option>CSV</option></select>
+        <button class="primary mono" id="dlBtn" title="Export (⌘E)">Download</button>
+        <button class="btn sq" id="copyBtn" aria-label="Copy"><svg id="copyIcon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><rect x="4" y="4" width="8.5" height="8.5"/><path d="M10 4V1.5H1.5V10H4"/></svg></button>
+      </div>
+      <div class="foot mono muted"><span>D52.Studio</span><span>作品 · AGPL</span></div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="corner"></div>
+    <canvas class="ruler-x" id="rx"></canvas><canvas class="ruler-y" id="ry"></canvas>
+    <div class="hint mono muted" id="hint">Drop an image or .brick file anywhere</div>
+    <div class="tag mono muted"><div id="tagSize"></div><div id="tagParts"></div></div>
+    <div class="frame"><span class="cross c1"></span><span class="cross c2"></span><span class="cross c3"></span><span class="cross c4"></span><canvas id="out"></canvas></div>
+    <div class="caption mono muted"><span id="fig">Fig. 01 — Sample</span><span class="coords">21.44° N · 69.62° E</span></div>
+    <div class="overlay mono" id="dropOverlay" hidden>Drop image or .brick file</div>
+    <div class="busy mono muted" id="busy" hidden>Reading image…</div>
+    <div class="toast" id="toast" role="alert" hidden></div>
+    <div class="sheet" id="sheet" hidden><div class="mono" id="sheetTitle"></div><p class="helper" id="sheetBody"></p><pre id="sheetPre"></pre>
+      <button class="btn mono" id="sheetClose" style="margin-top:var(--space-3)">Close</button></div>
+  </main>
+</div>
+<input type="file" id="fileProject" accept=".brick,application/json" hidden>
+<input type="file" id="fileImage" accept="image/*" hidden>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const PREVIEW = !!window.PREVIEW;
+const PALETTES = {
+  Classic:["#05131D","#FFFFFF","#C91A09","#F2CD37","#0055BF","#237841","#FE8A18","#A0A5A9","#582A12"],
+  Sunset:["#05131D","#352100","#582A12","#720E0F","#C91A09","#FE8A18","#F2CD37","#FFF03A","#FF698F","#E4ADC8","#3F3691","#1B2A34","#4C61DB"],
+  Monochrome:["#05131D","#6C6E68","#A0A5A9","#E4E4DA","#FFFFFF"],
+  Pastel:["#3F3691","#E1D5ED","#F6D7B3","#C2DAB8","#ADC3C0","#FF879C","#FFF03A","#FFFFFF"]
+};
+const DEFAULTS = {w:48,h:36,lock:true,unit:"studs",palette:"Sunset",custom:null,studs:true,dither:true,strength:30,grid:false};
+const STUD_CM = 0.8, MIN = 16, MAX = 128, MAX_COLOURS = 16;
+let S = {...DEFAULTS};
+let src = null;                  // {name, w, h, canvas, dataURL}
+let past = [], future = [];
+let savedSnap = null, isSample = true, fileHandle = null, lastCounts = [];
+
+/* ---------- source image ---------- */
+function sampleCanvas(){
+  const w=800,h=600,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2b2d6e");g.addColorStop(.45,"#e0566b");g.addColorStop(.7,"#ffb347");g.addColorStop(1,"#ffd27a");
+  x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#fff2b0";x.beginPath();x.arc(w*.62,h*.62,h*.18,0,7);x.fill();
+  x.fillStyle="#3a1f2b";x.beginPath();x.moveTo(0,h*.72);x.lineTo(w*.18,h*.55);x.lineTo(w*.34,h*.7);x.lineTo(w*.5,h*.5);x.lineTo(w*.72,h*.74);x.lineTo(w*.88,h*.6);x.lineTo(w,h*.7);x.lineTo(w,h);x.lineTo(0,h);x.fill();
+  x.fillStyle="#1b1020";x.fillRect(0,h*.86,w,h*.14);return c;
+}
+function setSource(name,w,h,canvas,note){
+  src={name,w,h,canvas,dataURL:canvas.toDataURL("image/jpeg",.85)};
+  $("srcName").textContent=name;$("srcDims").textContent=`${w} × ${h}`;
+  $("fig").textContent="Fig. 01 — "+name;
+  const t=$("thumb").getContext("2d");t.clearRect(0,0,112,112);const s=Math.max(112/canvas.width,112/canvas.height);
+  t.drawImage(canvas,(112-canvas.width*s)/2,(112-canvas.height*s)/2,canvas.width*s,canvas.height*s);
+  showNote("srcNote",note);
+}
+function loadImageFile(file){
+  if(!file.type.startsWith("image/")) return fail(`“${file.name}” isn’t an image. Try a JPG, PNG or WebP.`);
+  $("busy").hidden=false;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const big=Math.max(img.width,img.height)>4000, k=Math.min(1,800/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    const prev=snap();
+    setSource(file.name.replace(/\.[^.]+$/,""),img.width,img.height,c,big?"Large image — scaled down for speed. Your mosaic is unaffected.":"");
+    isSample=false;
+    if(S.lock) fitRatio();
+    pushHistory(prev);$("busy").hidden=true;sync();render();
+  };
+  img.onerror=()=>{$("busy").hidden=true;URL.revokeObjectURL(url);fail(`Couldn’t read “${file.name}”. It may be damaged or an unsupported format.`)};
+  img.src=url;
+}
+function imageFromDataURL(name,w,h,dataURL){
+  return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);setSource(name,w,h,c,"");res()};img.onerror=rej;img.src=dataURL});
+}
+
+/* ---------- state, history, persistence ---------- */
+const snap=()=>JSON.stringify({S,img:src&&{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL},isSample});
+function pushHistory(prev){past.push(prev);if(past.length>100)past.shift();future=[];changed()}
+function commit(patch){const prev=snap();S={...S,...patch};if(S.lock&&("w" in patch||"lock" in patch))fitRatio();pushHistory(prev);sync();render()}
+async function restore(json){showNote("sizeNote","");const o=JSON.parse(json);S=o.S;isSample=o.isSample;if(o.img&&o.img.dataURL!==src?.dataURL)await imageFromDataURL(o.img.name,o.img.w,o.img.h,o.img.dataURL);sync();render()}
+async function undo(){if(!past.length)return;future.push(snap());await restore(past.pop());changed()}
+async function redo(){if(!future.length)return;past.push(snap());await restore(future.pop());changed()}
+function changed(){
+  $("undoBtn").disabled=!past.length;$("redoBtn").disabled=!future.length;
+  const dirty=savedSnap!==snap();const st=$("saveState");
+  st.classList.toggle("dirty",dirty&&!isSample);
+  st.lastChild.textContent=isSample&&!past.length?"Sample":dirty?"Unsaved":"Saved";
+  try{localStorage.setItem("d52.brick-mosaic.autosave",snap())}catch(e){}
+}
+const ratioH=w=>Math.max(MIN,Math.min(MAX,Math.round(w*src.h/src.w)));
+function fitRatio(){const h=Math.round(S.w*src.h/src.w);
+  if(h>MAX){S.h=MAX;S.w=Math.max(MIN,Math.round(MAX*src.w/src.h));showNote("sizeNote",`Tall image: width set to ${S.w} to keep the ratio within ${MAX} studs.`)}
+  else S.h=Math.max(MIN,h)}
+function project(){return {tool:"brick-mosaic",version:1,savedAt:new Date().toISOString(),state:S,assets:{source:{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL}}}}
+async function openProjectFile(file){
+  let p;try{p=JSON.parse(await file.text())}catch(e){return fail(`“${file.name}” isn’t a Brick Mosaic project.`)}
+  if(p.tool!=="brick-mosaic")return fail(`“${file.name}” belongs to ${p.tool?`another tool (${p.tool})`:"no D52 tool"}.`);
+  if(p.version>1)return fail("This project was saved by a newer version of Brick Mosaic.");
+  const prev=snap();const a=p.assets.source;await imageFromDataURL(a.name,a.w,a.h,a.dataURL);
+  S={...DEFAULTS,...p.state};isSample=false;fileHandle=null;pushHistory(prev);savedSnap=snap();sync();render();changed();
+}
+
+/* ---------- files: open, save, export ---------- */
+async function saveProject(){
+  const data=JSON.stringify(project());const name=(isSample?"sunset-sample":src.name)+".brick";
+  const ok=await writeFile(name,new Blob([data],{type:"application/json"}),[{description:"Brick Mosaic project",accept:{"application/json":[".brick"]}}],true,data);
+  if(ok){savedSnap=snap();isSample=false;changed()}
+}
+async function exportFile(){
+  const f=$("fmt").value,base=src.name+"-mosaic";
+  if(f==="PNG"){const c=drawMosaic(document.createElement("canvas"),20,1);const b=await new Promise(r=>c.toBlob(r));return writeFile(base+".png",b,[{description:"PNG image",accept:{"image/png":[".png"]}}],false,`${c.width} × ${c.height} px PNG`)}
+  if(f==="SVG"){const t=svgText();return writeFile(base+".svg",new Blob([t],{type:"image/svg+xml"}),[{description:"SVG",accept:{"image/svg+xml":[".svg"]}}],false,t.slice(0,600)+"…")}
+  const t=csvText();return writeFile(base+"-parts.csv",new Blob([t],{type:"text/csv"}),[{description:"CSV",accept:{"text/csv":[".csv"]}}],false,t);
+}
+async function writeFile(name,blob,types,isProject,previewText){
+  if(PREVIEW){sheet(`Would save ${name}`,`${(blob.size/1024).toFixed(1)} KB. This preview viewer blocks downloads; in the real tool the file lands in your Downloads folder${isProject?" and can be opened again with Open":""}.`,previewText);return true}
+  try{
+    if(window.showSaveFilePicker&&!new URLSearchParams(location.search).has("nopicker")){
+      let h=isProject&&fileHandle?fileHandle:await showSaveFilePicker({suggestedName:name,types});
+      const w=await h.createWritable();await w.write(blob);await w.close();if(isProject)fileHandle=h;return true}
+  }catch(e){if(e.name==="AbortError")return false}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true;
+}
+async function copyOut(){
+  const f=$("fmt").value;
+  try{
+    if(f==="PNG"){const c=drawMosaic(document.createElement("canvas"),20,1);const b=await new Promise(r=>c.toBlob(r));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}
+    else await navigator.clipboard.writeText(f==="SVG"?svgText():csvText());
+    const ic=$("copyIcon");const old=ic.innerHTML;ic.innerHTML='<path d="M2 7.5 5.5 11 12 3.5"/>';setTimeout(()=>ic.innerHTML=old,1500);
+  }catch(e){fail("Couldn’t copy here. Use Download instead.")}
+}
+
+/* ---------- mosaic ---------- */
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const pal=()=>S.palette==="Custom"&&S.custom?S.custom:PALETTES[S.palette];
+let grid=null;
+function compute(){
+  const {w,h}=S,P=pal().map(hex2rgb);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  const s=Math.max(w/src.canvas.width,h/src.canvas.height);x.imageSmoothingQuality="high";
+  x.drawImage(src.canvas,(w-src.canvas.width*s)/2,(h-src.canvas.height*s)/2,src.canvas.width*s,src.canvas.height*s);
+  const buf=Float32Array.from(x.getImageData(0,0,w,h).data),idx=new Uint8Array(w*h),k=S.dither?S.strength/100:0;
+  for(let y=0;y<h;y++)for(let i0=0;i0<w;i0++){const i=(y*w+i0)*4;let best=0,bd=1e12;
+    for(let p=0;p<P.length;p++){const d=(P[p][0]-buf[i])**2*.3+(P[p][1]-buf[i+1])**2*.59+(P[p][2]-buf[i+2])**2*.11;if(d<bd){bd=d;best=p}}
+    idx[y*w+i0]=best;if(!k)continue;const e=[0,1,2].map(c=>(buf[i+c]-P[best][c])*k);
+    for(const [dx,dy,f] of [[1,0,7],[-1,1,3],[0,1,5],[1,1,1]]){const xx=i0+dx,yy=y+dy;if(xx<0||xx>=w||yy>=h)continue;const j=(yy*w+xx)*4;for(let c2=0;c2<3;c2++)buf[j+c2]+=e[c2]*f/16}}
+  grid={idx,P,hex:pal()};
+  const counts=new Array(P.length).fill(0);idx.forEach(v=>counts[v]++);lastCounts=counts;
+}
+function drawMosaic(cv,s,dpr){
+  const {w,h}=S,{idx,P}=grid;cv.width=w*s*dpr;cv.height=h*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const p=P[idx[yy*w+xx]];x.fillStyle=`rgb(${p})`;x.fillRect(xx*s,yy*s,s,s);
+    if(S.studs&&s>=4){const cx=xx*s+s/2,cy=yy*s+s/2,r=s*.32;x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.arc(cx+s*.05,cy+s*.06,r,0,7);x.fill();
+      x.fillStyle=`rgb(${p.map(v=>Math.min(255,v+22))})`;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+    if(S.grid){x.strokeStyle="rgba(0,0,0,.28)";x.lineWidth=.5;x.strokeRect(xx*s,yy*s,s,s)}}
+  return cv;
+}
+function svgText(){const {w,h}=S,{idx,hex}=grid;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`}
+function csvText(){return "colour,hex,count\n"+grid.hex.map((h,i)=>[i+1,h,lastCounts[i]]).filter(r=>r[2]).map(r=>r.join(",")).join("\n")}
+let raf=0;
+function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+  compute();const st=$("stage");const mobile=innerWidth<768;
+  const maxW=st.clientWidth-(mobile?72:120),maxH=st.clientHeight-(mobile?72:150);
+  const s=Math.max(2,Math.min(maxW/S.w,maxH/S.h));drawMosaic($("out"),s,2);$("out").style.width=S.w*s+"px";$("out").style.height=S.h*s+"px";
+  const used=lastCounts.filter(Boolean).length;
+  $("tagSize").textContent=`${S.w} × ${S.h} studs · ${(S.w*STUD_CM).toFixed(1)} × ${(S.h*STUD_CM).toFixed(1)} cm`;
+  $("tagParts").textContent=`${(S.w*S.h).toLocaleString()} pcs · ${used} colours`;
+  rulers();
+})}
+function rulers(){
+  const cs=getComputedStyle(document.body),tick=cs.getPropertyValue("--tick"),mut=cs.getPropertyValue("--muted");
+  for(const [id,hz] of [["rx",1],["ry",0]]){const c=$(id),r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext("2d");x.scale(2,2);
+    x.strokeStyle=tick;x.fillStyle=mut;x.font="500 9px JetBrains Mono";const len=hz?r.width:r.height;
+    for(let i=0;i<len;i+=8){const big=i%80===0,L=big?12:i%40===0?8:4;x.beginPath();if(hz){x.moveTo(i+.5,24);x.lineTo(i+.5,24-L)}else{x.moveTo(24,i+.5);x.lineTo(24-L,i+.5)}x.stroke();
+      if(big&&i>0){if(hz)x.fillText(i/8,i+3,10);else{x.save();x.translate(9,i+3);x.rotate(-Math.PI/2);x.fillText(i/8,0,0);x.restore()}}}}
+}
+
+/* ---------- UI sync ---------- */
+function showNote(id,text,err){const n=$(id);n.hidden=!text;n.textContent=text||"";n.classList.toggle("err",!!err)}
+let toastT;function fail(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000)}
+function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").textContent=body;$("sheetPre").textContent=pre||"";$("sheet").hidden=false}
+const fmtSize=v=>S.unit==="cm"?(v*STUD_CM).toFixed(1):String(v);
+function sync(){
+  $("w").value=fmtSize(S.w);$("h").value=fmtSize(S.h);$("h").disabled=S.lock;$("unit").value=S.unit;
+  for(const k of["lock","studs","dither","grid"])$(k).setAttribute("aria-checked",S[k]);
+  $("ditherNest").classList.toggle("off",!S.dither);$("str").value=S.strength;$("strv").textContent=S.strength+"%";
+  [...$("palettes").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.name===S.palette));
+  const cb=$("customBox");cb.hidden=S.palette!=="Custom";
+  if(!cb.hidden){cb.innerHTML=S.custom.map((h,i)=>`<span class="swatch" style="background:${h}"><input type="color" value="${h.toLowerCase()}" data-i="${i}" aria-label="Colour ${i+1}"><button class="x" data-i="${i}" aria-label="Remove colour ${i+1}">×</button></span>`).join("")+(S.custom.length<MAX_COLOURS?`<button class="add mono" id="addColour" aria-label="Add colour">+</button>`:"");}
+}
+function buildChips(){
+  $("palettes").innerHTML=[...Object.keys(PALETTES),"Custom"].map(n=>{const cols=PALETTES[n]||["#E8480C","#111210","#F1EFE9","#A0A5A9"];
+    return `<button class="pchip mono" data-name="${n}"><span class="sw">${cols.slice(0,4).map(c=>`<b style="background:${c}"></b>`).join("")}</span>${n}</button>`}).join("");
+}
+function readSize(id){
+  const raw=parseFloat($(id).value);if(isNaN(raw)){sync();return showNote("sizeNote","Enter a number.",true)}
+  let v=Math.round(S.unit==="cm"?raw/STUD_CM:raw);const c=Math.max(MIN,Math.min(MAX,v));
+  showNote("sizeNote",c!==v?`Kept within ${MIN}–${MAX} studs.`:"");
+  if(c!==S[id])commit({[id]:c});else sync();
+}
+
+/* ---------- events ---------- */
+buildChips();
+$("palettes").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const n=b.dataset.name;if(n===S.palette)return;
+  commit(n==="Custom"?{palette:"Custom",custom:S.custom||[...pal()]}:{palette:n})};
+$("customBox").addEventListener("change",e=>{if(e.target.type!=="color")return;const c=[...S.custom];c[+e.target.dataset.i]=e.target.value.toUpperCase();commit({custom:c})});
+$("customBox").addEventListener("click",e=>{
+  if(e.target.classList.contains("x")){if(S.custom.length<=2)return fail("A palette needs at least two colours.");commit({custom:S.custom.filter((_,i)=>i!==+e.target.dataset.i)})}
+  if(e.target.id==="addColour")commit({custom:[...S.custom,"#808080"]});
+});
+for(const k of["lock","studs","dither","grid"])$(k).onclick=()=>commit({[k]:!S[k]});
+let strPrev=null;$("str").oninput=e=>{if(strPrev===null)strPrev=snap();S.strength=+e.target.value;$("strv").textContent=S.strength+"%";render()};
+$("str").onchange=()=>{if(strPrev){pushHistory(strPrev);strPrev=null}};
+let tw;for(const id of["w","h"]){$(id).oninput=()=>{clearTimeout(tw);tw=setTimeout(()=>readSize(id),600)};$(id).onchange=()=>{clearTimeout(tw);readSize(id)};
+  $(id).onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();commit({[id]:Math.max(MIN,Math.min(MAX,S[id]+(e.key==="ArrowUp"?1:-1)*(e.shiftKey?8:1)))})}}}
+$("unit").onchange=e=>commit({unit:e.target.value});
+$("resetBtn").onclick=()=>{const keep={w:S.w};commit({...DEFAULTS,w:DEFAULTS.w,custom:null});showNote("sizeNote","")};
+$("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
+$("openBtn").onclick=()=>$("fileProject").click();$("replaceBtn").onclick=()=>$("fileImage").click();
+$("fileProject").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)routeFile(f)};
+$("fileImage").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)loadImageFile(f)};
+$("saveBtn").onclick=saveProject;$("dlBtn").onclick=exportFile;$("copyBtn").onclick=copyOut;
+$("sheetClose").onclick=()=>$("sheet").hidden=true;
+$("fmt").onchange=e=>{try{localStorage.setItem("d52.brick-mosaic.fmt",e.target.value)}catch(_){}};
+$("themeBtn").onclick=()=>{const d=document.documentElement,p=["paper","light"].includes(d.dataset.theme);d.dataset.theme=p?"ink":"paper";try{localStorage.setItem("d52.theme",d.dataset.theme)}catch(_){}render()};
+function routeFile(f){if(/\.brick$/i.test(f.name)||f.type==="application/json")openProjectFile(f);else loadImageFile(f)}
+let dragN=0;
+addEventListener("dragenter",e=>{e.preventDefault();dragN++;$("dropOverlay").hidden=false});
+addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("dropOverlay").hidden=true}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dragN=0;$("dropOverlay").hidden=true;const f=e.dataTransfer.files[0];if(f)routeFile(f)});
+addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey,inText=e.target.matches("input[type=text],input:not([type]),input[inputmode]");
+  if(!m)return;const k=e.key.toLowerCase();
+  if(k==="z"&&!inText){e.preventDefault();e.shiftKey?redo():undo()}
+  else if(k==="s"){e.preventDefault();saveProject()}
+  else if(k==="e"){e.preventDefault();exportFile()}
+  else if(k==="o"){e.preventDefault();$("fileProject").click()}});
+addEventListener("beforeunload",e=>{if(!isSample&&savedSnap!==snap()&&!PREVIEW){e.preventDefault();e.returnValue=""}});
+addEventListener("resize",render);
+
+/* ---------- boot ---------- */
+(async()=>{
+  try{const t=localStorage.getItem("d52.theme");if(t&&!document.documentElement.dataset.themeLocked)document.documentElement.dataset.theme=t}catch(_){}
+  const q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.dataset.theme=q.get("theme");
+  try{const f=localStorage.getItem("d52.brick-mosaic.fmt");if(f)$("fmt").value=f}catch(_){}
+  setSource("sunset-sample",1600,1200,sampleCanvas(),"");S.h=ratioH(S.w);
+  let restored=false;
+  try{const a=localStorage.getItem("d52.brick-mosaic.autosave");if(a&&!q.has("fresh")&&a!==snap()){await restore(a);restored=true}}catch(_){}
+  savedSnap=restored?null:snap();sync();await document.fonts.ready;render();changed();
+  if(restored){const st=$("saveState");st.lastChild.textContent="Restored";}
+})();
+}
+</script>
+</body>
+</html>

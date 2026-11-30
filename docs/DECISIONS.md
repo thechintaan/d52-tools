@@ -12,5 +12,6 @@
 | D6 | Hosting | `d52.studio/tools/<tool>`. Static deploy (e.g. Vercel), served under the Framer site via a Multi-Site Rewrite `/tools/*` → deploy URL | 2026-11-27 |
 | D7 | License | AGPL-3.0 (keeps the door open for a paid hosted version) | 2026-11-27 |
 | D8 | v1 scope | Brick Mosaic, Brick Studio, Pookie Memo. Later: EstimateOS, Heuristic Review. Out: see PLAN §2 | 2026-11-27 |
-| D9 | Pilot | Brick Mosaic (pure generator shell). Brick Studio second (editor shell) | 2026-11-27 — pending your OK |
-| D10 | Visual lock | Locked when you approve the Phase 0 mock | pending |
+| D9 | Pilot | Brick Mosaic (pure generator shell). Brick Studio second (editor shell) | 2026-11-30 |
+| D10 | UI lock | Approved. Reference: `docs/mock/brick-mosaic.html`, spec v2.1 | 2026-11-30 |
+| D11 | UX lock | Locked when the clickable prototype `docs/mock/brick-mosaic-ux.html` is approved after a laptop + phone walkthrough | pending |

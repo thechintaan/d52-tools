@@ -118,8 +118,8 @@ The tool owns: its controls, its renderer, its export formats. Nothing else.
 
 ### Phase 0 — Freeze (1–2 days)
 - Write `DECISIONS.md` (D1–D8), `TOOL-UI-SYSTEM.md` v2.
-- One static mock: generator screen, Ink + Paper side by side.
-- **Gate:** you approve the mock. After this, visual changes only via a spec version bump.
+- **UI gate:** static mock of the generator screen, Ink + Paper. Approved 2026-11-30 (D10).
+- **UX gate:** clickable prototype running the six shared journeys — first open, own image, explore (undo/redo/reset/custom palette), save + reopen + autosave, export + copy, mobile. You walk it on a laptop and a phone. Approval locks behaviour (D11); it becomes the reference for `packages/kit`.
 
 ### Phase 1 — Foundation (~1 week)
 - Monorepo, tokens, `ui`, `kit`, hub, CI (typecheck, lint, Playwright screenshots).
