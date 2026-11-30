@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="./tokens.css">
 <script>try{var t=localStorage.getItem("d52.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+(function(){
+  function draw(c){var o=c.dataset.ruler,r=c.getBoundingClientRect();if(!r.width||!r.height)return;var d=2,x=c.getContext('2d');
+    c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);var cs=getComputedStyle(c);
+    x.strokeStyle=cs.getPropertyValue('--tick');x.fillStyle=cs.getPropertyValue('--muted');x.font='500 9px "JetBrains Mono"';x.lineWidth=1;
+    var len=o==='x'?r.width:r.height;
+    for(var i=0;i<len;i+=8){var big=i%80===0,L=big?12:(i%40===0?8:4);x.beginPath();
+      if(o==='x'){x.moveTo(i+.5,24);x.lineTo(i+.5,24-L);}else{x.moveTo(24,i+.5);x.lineTo(24-L,i+.5);}x.stroke();
+      if(big&&i>0){if(o==='x')x.fillText(String(i/8),i+3,10);else{x.save();x.translate(9,i+3);x.rotate(-Math.PI/2);x.fillText(String(i/8),0,0);x.restore();}}}}
+  var ro=new ResizeObserver(function(es){es.forEach(function(e){draw(e.target)})});
+  function scan(){document.querySelectorAll('canvas[data-ruler]:not([data-on])').forEach(function(c){c.setAttribute('data-on','1');ro.observe(c);draw(c);});}
+  function all(){document.querySelectorAll('canvas[data-ruler]').forEach(draw);}
+  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+  new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+  if(document.fonts)document.fonts.ready.then(all);
+})();
+</script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -16,6 +34,11 @@
 html,body{margin:0;padding:0;height:100%;}
 body{font-family:var(--font-display);color:var(--foreground);background:var(--canvas);-webkit-font-smoothing:antialiased;overflow:hidden;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;background:transparent;color:inherit;}
+.x-mark{position:absolute;width:14px;height:14px;pointer-events:none;color:var(--tick);}
+.x-mark::before{content:'';position:absolute;left:6px;top:0;width:1px;height:14px;background:currentColor;}
+.x-mark::after{content:'';position:absolute;left:0;top:6px;width:14px;height:1px;background:currentColor;}
+@media (max-width:900px){.d52-wide{display:none!important;}}
 ::-webkit-scrollbar{width:10px;height:10px;}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:0;border:2px solid transparent;background-clip:padding-box;}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:padding-box;}
@@ -39,7 +62,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <span style="display:inline-block;background:var(--accent);color:var(--accent-foreground);font-weight:700;font-size:16px;letter-spacing:-.03em;padding:2px 6px;">Brick Studio</span><span style="font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-family:var(--font-mono);font-weight:500;letter-spacing:.04em;color:var(--muted);">Tool 02</span>
       </button>
       <div style="width:1px;height:20px;background:var(--line);"></div>
-      <button onClick="{{ backToGallery }}" title="Back to projects" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 9px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:12.5px;font-weight:600;color:var(--muted);">
+      <button onClick="{{ backToGallery }}" title="Back to projects" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 9px;border-radius:0;border:1px solid var(--line);background:transparent;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;color:var(--muted);">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Projects
       </button>
     </div>
@@ -117,10 +140,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
     <!-- ░░░ CENTER — CANVAS ░░░ -->
     <div style="flex:1;position:relative;min-width:0;display:flex;">
-      <div ref="{{ canvasRef }}" data-canvas="1" style="flex:1;position:relative;overflow:auto;min-width:0;background:var(--canvas);background-image:radial-gradient(circle, var(--line) 1px, transparent 1px);background-size:22px 22px;">
+      <canvas data-ruler="x" aria-hidden="true" style="position:absolute;left:24px;top:0;width:calc(100% - 24px);height:24px;border-bottom:1px solid var(--line);background:var(--canvas);pointer-events:none;z-index:5;"></canvas>
+      <canvas data-ruler="y" aria-hidden="true" style="position:absolute;left:0;top:24px;width:24px;height:calc(100% - 24px);border-right:1px solid var(--line);background:var(--canvas);pointer-events:none;z-index:5;"></canvas>
+      <div aria-hidden="true" style="position:absolute;left:0;top:0;width:24px;height:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--canvas);z-index:6;"></div>
+      <div class="d52-wide" style="position:absolute;right:16px;top:36px;z-index:4;pointer-events:none;text-align:right;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11px;color:var(--muted);line-height:1.6;"><div>{{ plateLabel }}</div><div>{{ totalTiles }} tiles</div></div>
+      <div class="d52-wide" style="position:absolute;left:40px;bottom:28px;z-index:4;pointer-events:none;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11px;color:var(--muted);">Fig. 02 — {{ projTitle }}</div>
+      <div ref="{{ canvasRef }}" data-canvas="1" style="flex:1;position:relative;overflow:auto;min-width:0;margin:24px 0 0 24px;background:var(--canvas);background-image:radial-gradient(circle, var(--line) 1px, transparent 1px);background-size:22px 22px;">
         <div onMouseDown="{{ onCanvasBgDown }}" style="min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;padding:64px;">
           <div ref="{{ plateRef }}" data-plate="1" onMouseDown="{{ onPlateDown }}" onContextMenu="{{ onPlateCtx }}" style="{{ plateStyle }}">
 
+            <span class="x-mark" style="left:-22px;top:-22px;"></span><span class="x-mark" style="right:-22px;top:-22px;"></span><span class="x-mark" style="left:-22px;bottom:-22px;"></span><span class="x-mark" style="right:-22px;bottom:-22px;"></span>
             <div style="{{ tilesLayerStyle }}">
               <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="0">
                 <div key="{{ t.id }}" style="{{ t.style }}"></div>
@@ -274,52 +303,52 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
         <!-- TILE -->
         <sc-if value="{{ isTileSel }}" hint-placeholder-val="{{ false }}">
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">SHAPE</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">SHAPE</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;">
             <sc-for list="{{ partChips }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.onPick }}" style="{{ p.chipStyle }}"><div style="{{ p.glyphStyle }}"></div><span style="font-size:11.5px;font-weight:600;">{{ p.label }}</span></button></sc-for>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">COLOR</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">COLOR</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:18px;">
             <sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
             <label title="Add custom color" style="position:relative;width:100%;aspect-ratio:1;border-radius:0;border:1.5px dashed var(--line);display:grid;place-items:center;cursor:pointer;color:var(--muted);" style-hover="border-color:var(--accent);color:var(--accent);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="color" onChange="{{ addBrickColor }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;border:0;padding:0;"></label>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">ROTATION</div>
-          <div style="display:flex;background:var(--surface);border-radius:0;padding:3px;gap:2px;margin-bottom:8px;">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">ROTATION</div>
+          <div style="display:flex;border:1px solid var(--line);border-radius:0;padding:2px;gap:2px;margin-bottom:8px;">
             <sc-for list="{{ rotChips }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.onPick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:18px;">
-            <button onClick="{{ flipH }}" style="flex:1;height:32px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:12px;font-weight:600;color:var(--foreground);display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>Flip H</button>
-            <button onClick="{{ flipV }}" style="flex:1;height:32px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:12px;font-weight:600;color:var(--foreground);display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M7 8l5-4 5 4M7 16l5 4 5-4"/></svg>Flip V</button>
+            <button onClick="{{ flipH }}" style="flex:1;height:32px;border-radius:0;border:1px solid var(--line);background:transparent;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;color:var(--foreground);display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>Flip H</button>
+            <button onClick="{{ flipV }}" style="flex:1;height:32px;border-radius:0;border:1px solid var(--line);background:transparent;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;color:var(--foreground);display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M7 8l5-4 5 4M7 16l5 4 5-4"/></svg>Flip V</button>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">POSITION (STUD)</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">POSITION (STUD)</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;">
             <div style="display:flex;align-items:center;border:1px solid var(--line);border-radius:0;overflow:hidden;height:34px;"><span style="width:26px;text-align:center;font-size:11px;color:var(--muted);font-weight:700;">X</span><span style="flex:1;text-align:center;font-size:13px;font-weight:600;">{{ selX }}</span><div style="display:flex;flex-direction:column;border-left:1px solid var(--surface);"><button onClick="{{ incX }}" style="width:24px;height:17px;display:grid;place-items:center;color:var(--muted);"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button onClick="{{ decX }}" style="width:24px;height:17px;display:grid;place-items:center;color:var(--muted);border-top:1px solid var(--surface);"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
             <div style="display:flex;align-items:center;border:1px solid var(--line);border-radius:0;overflow:hidden;height:34px;"><span style="width:26px;text-align:center;font-size:11px;color:var(--muted);font-weight:700;">Y</span><span style="flex:1;text-align:center;font-size:13px;font-weight:600;">{{ selY }}</span><div style="display:flex;flex-direction:column;border-left:1px solid var(--surface);"><button onClick="{{ incY }}" style="width:24px;height:17px;display:grid;place-items:center;color:var(--muted);"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button onClick="{{ decY }}" style="width:24px;height:17px;display:grid;place-items:center;color:var(--muted);border-top:1px solid var(--surface);"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">LAYER</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">LAYER</div>
           <div style="display:flex;flex-direction:column;gap:5px;">
-            <sc-for list="{{ layerPick }}" as="g" hint-placeholder-count="2"><button onClick="{{ g.onPick }}" style="{{ g.style }}"><div style="{{ g.chip }}"></div><span style="flex:1;text-align:left;">{{ g.name }}</span><sc-if value="{{ g.current }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if></button></sc-for>
+            <sc-for list="{{ layerPick }}" as="g" hint-placeholder-count="2"><button onClick="{{ g.onPick }}" style="{{ g.style }}"><div style="{{ g.chip }}"></div><span style="flex:1;text-align:left;">{{ g.name }}</span><sc-if value="{{ g.current }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--foreground)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if></button></sc-for>
           </div>
         </sc-if>
 
         <!-- MULTI -->
         <sc-if value="{{ isMultiSel }}" hint-placeholder-val="{{ false }}">
           <div style="font-size:12px;color:var(--muted);margin-bottom:16px;"><b style="color:var(--foreground);font-weight:700;">{{ multiCount }}</b> tiles selected · {{ multiColors }} colors</div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">SET SHAPE FOR ALL</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">SET SHAPE FOR ALL</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;">
             <sc-for list="{{ partChips }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.onPick }}" style="{{ p.chipStyle }}"><div style="{{ p.glyphStyle }}"></div><span style="font-size:11.5px;font-weight:600;">{{ p.label }}</span></button></sc-for>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">SET COLOR FOR ALL</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">SET COLOR FOR ALL</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:18px;">
             <sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
             <label title="Add custom color" style="position:relative;width:100%;aspect-ratio:1;border-radius:0;border:1.5px dashed var(--line);display:grid;place-items:center;cursor:pointer;color:var(--muted);" style-hover="border-color:var(--accent);color:var(--accent);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="color" onChange="{{ addBrickColor }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;border:0;padding:0;"></label>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">ROTATION</div>
-          <div style="display:flex;background:var(--surface);border-radius:0;padding:3px;gap:2px;margin-bottom:18px;">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">ROTATION</div>
+          <div style="display:flex;border:1px solid var(--line);border-radius:0;padding:2px;gap:2px;margin-bottom:18px;">
             <sc-for list="{{ rotChips }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.onPick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button onClick="{{ groupSel }}" style="height:38px;border-radius:0;background:var(--accent);color:var(--accent-foreground);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 6h5a1 1 0 011 1v4M11 18H6a1 1 0 01-1-1v-4" stroke-dasharray="2 2"/></svg>Group {{ multiCount }} tiles</button>
+            <button onClick="{{ groupSel }}" style="height:38px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--foreground);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;display:flex;align-items:center;justify-content:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 6h5a1 1 0 011 1v4M11 18H6a1 1 0 01-1-1v-4" stroke-dasharray="2 2"/></svg>Group {{ multiCount }} tiles</button>
             <button onClick="{{ dupSel }}" style="height:38px;border-radius:0;border:1px solid var(--line);background:var(--background);color:var(--foreground);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>Duplicate</button>
             <button onClick="{{ delSel }}" style="height:38px;border-radius:0;border:1px solid #FEE4E2;background:var(--background);color:#D92D20;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/></svg>Delete {{ multiCount }} tiles</button>
           </div>
@@ -327,24 +356,24 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
         <!-- GROUP -->
         <sc-if value="{{ isGroupSel }}" hint-placeholder-val="{{ false }}">
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">GROUP NAME</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">GROUP NAME</div>
           <div style="height:36px;border:1px solid var(--line);border-radius:0;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;margin-bottom:8px;">{{ groupName }}</div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">{{ groupCount }} tiles · {{ groupColors }} colors</div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
             <button onClick="{{ rotateGroup }}" style="height:38px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:13px;font-weight:600;color:var(--foreground);display:flex;align-items:center;gap:9px;padding:0 12px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v5h-5"/></svg>Rotate group 90°</button>
             <button onClick="{{ ungroupSel }}" style="height:38px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:13px;font-weight:600;color:var(--foreground);display:flex;align-items:center;gap:9px;padding:0 12px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Ungroup</button>
           </div>
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">REPLACE COLOR ACROSS GROUP</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">REPLACE COLOR ACROSS GROUP</div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
             <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;flex:1;"><sc-for list="{{ replFromChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" style="{{ c.style }}"></button></sc-for></div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;flex:1;"><sc-for list="{{ replToChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" style="{{ c.style }}"></button></sc-for></div></div>
-          <button onClick="{{ applyReplace }}" style="width:100%;height:36px;border-radius:0;background:var(--accent);color:var(--accent-foreground);font-size:13px;font-weight:600;">Apply replacement</button>
+          <button onClick="{{ applyReplace }}" style="width:100%;height:36px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--foreground);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;">Apply replacement</button>
         </sc-if>
 
         <!-- DOCUMENT / BASEPLATE -->
         <sc-if value="{{ isDocSel }}" hint-placeholder-val="{{ true }}">
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">PLATE SIZE</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">PLATE SIZE</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;">
             <sc-for list="{{ sizePresets }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.onPick }}" style="{{ p.style }}">{{ p.label }}</button></sc-for>
           </div>
@@ -353,10 +382,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               <input type="number" min="4" max="64" placeholder="Custom size" onInput="{{ onCustomSize }}" onKeyDown="{{ onCustomSizeKey }}" style="border:none;outline:none;width:100%;min-width:0;font-family:inherit;font-size:13px;font-weight:600;color:var(--foreground);background:transparent;">
               <span style="font-size:11px;color:var(--muted);font-weight:600;flex:none;padding-right:4px;">studs²</span>
             </div>
-            <button onClick="{{ applyCustomSize }}" style="height:34px;padding:0 14px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:12.5px;font-weight:600;color:var(--foreground);flex:none;">Apply</button>
+            <button onClick="{{ applyCustomSize }}" style="height:34px;padding:0 14px;border-radius:0;border:1px solid var(--line);background:transparent;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;color:var(--foreground);flex:none;">Apply</button>
           </div>
 
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">PLATE COLOR</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">PLATE COLOR</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:8px;">
             <sc-for list="{{ plateChips }}" as="c" hint-placeholder-count="9">
               <div style="position:relative;">
@@ -369,13 +398,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <button onClick="{{ openPickerPlate }}" title="Open color picker" style="{{ pickerSwatchStyle }}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));pointer-events:none;"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <button onClick="{{ saveCustomColor }}" style="flex:1;height:34px;border-radius:0;border:1px solid var(--line);background:var(--background);font-size:12.5px;font-weight:600;color:var(--foreground);display:flex;align-items:center;justify-content:center;gap:7px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save current color</button>
+            <button onClick="{{ saveCustomColor }}" style="flex:1;height:34px;border-radius:0;border:1px solid var(--line);background:transparent;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;color:var(--foreground);display:flex;align-items:center;justify-content:center;gap:7px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save current color</button>
           </div>
 
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:8px;">SAVED DESIGNS</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">SAVED DESIGNS</div>
           <div style="display:flex;gap:6px;margin-bottom:10px;">
             <input value="{{ newTemplateName }}" onInput="{{ onTemplateName }}" placeholder="Design name" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:0;height:34px;padding:0 10px;font-family:inherit;font-size:13px;font-weight:500;color:var(--foreground);outline:none;">
-            <button onClick="{{ saveTemplate }}" style="height:34px;padding:0 14px;border-radius:0;background:var(--accent);color:var(--accent-foreground);font-size:12.5px;font-weight:600;flex:none;display:flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Save</button>
+            <button onClick="{{ saveTemplate }}" style="height:34px;padding:0 14px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--foreground);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;flex:none;display:flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Save</button>
           </div>
           <sc-if value="{{ hasTemplates }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px;">
@@ -395,10 +424,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <div style="margin-bottom:18px;padding:12px;border:1px dashed var(--line);border-radius:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5;text-wrap:pretty;">No saved designs yet. Name your current mosaic and hit Save to keep a copy you can reopen anytime.</div>
           </sc-if>
 
-          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:4px;">DISPLAY</div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;">DISPLAY</div>
           <div style="display:flex;flex-direction:column;gap:2px;">
-            <button onClick="{{ toggleStuds }}" style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:13px;font-weight:500;color:var(--foreground);"><span>Show studs</span><div style="{{ studsToggle }}"><div style="{{ studsKnob }}"></div></div></button>
-            <button onClick="{{ toggleGrid }}" style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:13px;font-weight:500;color:var(--foreground);"><span>Show stud grid</span><div style="{{ gridToggle }}"><div style="{{ gridKnob }}"></div></div></button>
+            <button onClick="{{ toggleStuds }}" style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;color:var(--foreground);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;"><span>Show studs</span><div style="{{ studsToggle }}"><div style="{{ studsKnob }}"></div></div></button>
+            <button onClick="{{ toggleGrid }}" style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;color:var(--foreground);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;"><span>Show stud grid</span><div style="{{ gridToggle }}"><div style="{{ gridKnob }}"></div></div></button>
           </div>
         </sc-if>
       </div>
@@ -458,7 +487,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                 <button onClick="{{ c.onPick }}" style="{{ c.rowStyle }}">
                   <span style="{{ c.swatch }}"></span>
                   <span style="{{ c.nameStyle }}">{{ c.label }}</span>
-                  <sc-if value="{{ c.active }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if>
+                  <sc-if value="{{ c.active }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--foreground)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if>
                 </button>
               </sc-if>
             </sc-for>
@@ -471,7 +500,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <sc-if value="{{ newLibOpen }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;gap:7px;padding:10px 14px 14px;border-top:1px solid var(--surface);">
             <input value="{{ newLibName }}" onInput="{{ onNewLibName }}" placeholder="Library name" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:0;height:34px;padding:0 10px;font-family:inherit;font-size:12.5px;color:var(--foreground);outline:none;">
-            <button onClick="{{ createLibrary }}" style="height:34px;padding:0 14px;border-radius:0;background:var(--accent);color:var(--accent-foreground);font-size:12.5px;font-weight:600;border:none;cursor:pointer;flex:none;">Create</button>
+            <button onClick="{{ createLibrary }}" style="height:34px;padding:0 14px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--foreground);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-weight:500;font-size:11.5px;cursor:pointer;flex:none;">Create</button>
           </div>
         </sc-if>
 
@@ -496,7 +525,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               <div style="font-size:17px;font-weight:700;margin-bottom:4px;">PNG render</div>
               <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">A flat top-down render of your mosaic, ready to share or print.</div>
               <div style="background:var(--canvas);border:1px solid var(--line);border-radius:0;padding:24px;display:grid;place-items:center;margin-bottom:18px;">{{ exportPreviewEl }}</div>
-              <div style="display:flex;gap:8px;align-items:center;"><button onClick="{{ doExportPNG }}" style="height:40px;padding:0 18px;border-radius:0;background:var(--foreground);color:var(--background);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download PNG</button><span style="font-size:12px;color:var(--muted);">{{ exportRes }} · transparent background available</span></div>
+              <div style="display:flex;gap:8px;align-items:center;"><button onClick="{{ doExportPNG }}" style="height:40px;padding:0 18px;border-radius:0;background:var(--accent);color:var(--accent-foreground);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download PNG</button><span style="font-size:12px;color:var(--muted);">{{ exportRes }}</span></div>
             </sc-if>
 
             <sc-if value="{{ tabBom }}" hint-placeholder-val="{{ false }}">
@@ -516,7 +545,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               <div style="font-size:17px;font-weight:700;margin-bottom:4px;">Build guide</div>
               <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">Step-by-step assembly.</div>
               <div style="display:flex;flex-direction:column;gap:2px;">
-                <sc-for list="{{ buildSteps }}" as="s" hint-placeholder-count="3"><div style="display:flex;gap:14px;padding:12px 4px;border-bottom:1px solid var(--surface);"><div style="width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:grid;place-items:center;flex:none;">{{ s.n }}</div><div style="font-size:13.5px;line-height:1.5;color:var(--foreground);padding-top:2px;">{{ s.t }}</div></div></sc-for>
+                <sc-for list="{{ buildSteps }}" as="s" hint-placeholder-count="3"><div style="display:flex;gap:14px;padding:12px 4px;border-bottom:1px solid var(--surface);"><div style="width:26px;height:26px;border-radius:0;border:1px solid var(--line);color:var(--foreground);font-family:var(--font-mono);font-size:11.5px;font-weight:500;display:grid;place-items:center;flex:none;">{{ s.n }}</div><div style="font-size:13.5px;line-height:1.5;color:var(--foreground);padding-top:2px;">{{ s.t }}</div></div></sc-for>
               </div>
             </sc-if>
 
@@ -570,7 +599,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <p style="font-size:14px;color:var(--muted);margin:0 0 28px;">Pick up where you left off, or start a new build. Mosaics save automatically in this browser — use <strong style="color:var(--foreground);font-weight:600;">Back up all</strong> to save a copy to your computer you can restore anytime.</p>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:20px;">
             <button onClick="{{ createProject }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;min-height:286px;border:2px dashed var(--line);border-radius:0;background:var(--background);color:var(--muted);transition:border-color .15s,background .15s;" style-hover="border-color:var(--accent);background:var(--surface);">
-              <div style="width:48px;height:48px;border-radius:0;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+              <div style="width:48px;height:48px;border-radius:0;border:1px solid var(--line);display:grid;place-items:center;color:var(--foreground);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
               <div style="font-size:14px;font-weight:600;">New project</div>
               <div style="font-size:12px;color:var(--muted);">Start a blank baseplate</div>
             </button>
@@ -726,7 +755,7 @@ class Component extends DCLogic {
       this.persist('brickwork.libraries', userLibs);
     }
     const libraries=[this.LEGO_LIBRARY, ...userLibs];
-    this.setState({ customColors, libraries, templates, projects, view:'gallery' });
+    this.setState({ customColors, libraries, templates, projects, view:'gallery' }); if(!projects.length) this.createProject();
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('resize', this.fit);
   }
@@ -817,7 +846,7 @@ class Component extends DCLogic {
   }
 
   canvasRef = (el)=>{ if(el){ this.canvasEl=el; setTimeout(this.fit,60); } };
-  fit = ()=>{ const el=this.canvasEl||document.querySelector('[data-canvas]'); if(!el) return; const r=el.getBoundingClientRect(); if(r.width<40){ setTimeout(this.fit,80); return; } const sz=this.state.studs*this.CELL; const z=Math.max(0.3, Math.min(1.4, (Math.min(r.width,r.height)-80)/sz)); if(Math.abs(z-this.state.zoom)>0.01) this.setState({zoom:+z.toFixed(2)}); };
+  fit = ()=>{ const el=this.canvasEl||document.querySelector('[data-canvas]'); if(!el) return; const r=el.getBoundingClientRect(); if(r.width<40){ setTimeout(this.fit,80); return; } const sz=this.state.studs*this.CELL; const z=Math.max(0.3, Math.min(1.4, (Math.min(r.width-160,r.height-190))/sz)); if(Math.abs(z-this.state.zoom)>0.01) this.setState({zoom:+z.toFixed(2)}); };
 
   /* ---------- helpers ---------- */
   // find a color inside a loaded library by library id + color id
@@ -1185,16 +1214,16 @@ class Component extends DCLogic {
 
   /* ---------- style helpers ---------- */
   toolBtn(active){ return {width:'36px',height:'36px',borderRadius:'0',display:'grid',placeItems:'center', background: active?'var(--foreground)':'transparent', color: active?'var(--background)':'var(--muted)', boxShadow: active?'0 1px 2px rgba(16,24,40,.2)':'none', transition:'background .12s'}; }
-  segBtn(active){ return {flex:1,height:'26px',padding:'0 11px',borderRadius:'0',fontSize:'12px',fontWeight:600, background:active?'var(--background)':'transparent', color:active?'var(--foreground)':'var(--muted)', boxShadow:active?'0 1px 2px rgba(16,24,40,.1)':'none'}; }
+  segBtn(active){ return {flex:1,height:'26px',padding:'0 11px',borderRadius:'0',fontFamily:'var(--font-mono)',fontSize:'11.5px',fontWeight:500,letterSpacing:'.04em', background:active?'var(--foreground)':'transparent', color:active?'var(--background)':'var(--muted)', boxShadow:'none'}; }
   miniShape(shape,size,color){ const s={width:size+'px',height:size+'px',background:color,flex:'none',display:'inline-block'}; if(shape==='round') s.borderRadius='50%'; else if(shape==='square') s.borderRadius='3px'; else if(shape==='quarter'){ s.clipPath='circle(99% at 100% 100%)'; s.borderRadius='3px'; } else if(shape==='half'){ s.borderRadius='999px 999px 0 0'; s.height=(size*0.62)+'px'; } else if(shape==='stadium'){ s.borderRadius='999px'; s.height=(size*0.58)+'px'; } else if(shape==='corner'){ const mk='radial-gradient(circle '+size+'px at 0% 100%, transparent 0 '+(size*0.5)+'px, #000 '+(size*0.5)+'px '+size+'px, transparent '+size+'px)'; s.WebkitMaskImage=mk; s.maskImage=mk; s.borderRadius='3px'; } return s; }
 
-  plateStyle(){ const cell=this.CELL,n=this.state.studs,z=this.state.zoom,plate=this.colorHex(this.state.plateColor); return { position:'relative', width:(n*cell*z)+'px', height:(n*cell*z)+'px', flex:'none', backgroundColor:plate, borderRadius:'0', overflow:'visible', boxShadow:'inset 0 1px 0 rgba(255,255,255,.7), 0 18px 50px -18px rgba(20,24,40,.45), 0 0 0 6px var(--background), 0 0 0 7px var(--line)', cursor: this.state.dragging?'grabbing':(this.state.tool==='place'?'crosshair':(this.state.tool==='eraser'?'cell':'default')) }; }
+  plateStyle(){ const cell=this.CELL,n=this.state.studs,z=this.state.zoom,plate=this.colorHex(this.state.plateColor); return { position:'relative', width:(n*cell*z)+'px', height:(n*cell*z)+'px', flex:'none', backgroundColor:plate, borderRadius:'0', overflow:'visible', boxShadow:'0 0 0 1px var(--line)', cursor: this.state.dragging?'grabbing':(this.state.tool==='place'?'crosshair':(this.state.tool==='eraser'?'cell':'default')) }; }
   tilesLayerStyle(){ const cell=this.CELL,n=this.state.studs,z=this.state.zoom,plate=this.colorHex(this.state.plateColor); const layers=[]; if(this.state.showStuds) layers.push(`radial-gradient(circle at 50% 44%, ${this.shade(plate,0.16)} 0 14%, ${this.shade(plate,-0.04)} 15% 29%, rgba(0,0,0,.10) 30% 34%, rgba(0,0,0,0) 35%)`); if(this.state.showGrid) layers.push('linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px)','linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px)'); return { position:'absolute', top:0, left:0, width:(n*cell)+'px', height:(n*cell)+'px', backgroundColor:plate, backgroundImage:layers.length?layers.join(', '):'none', backgroundSize:`${cell}px ${cell}px`, borderRadius:(8/z)+'px', transform:`scale(${z})`, transformOrigin:'top left' }; }
 
   buildLayerRows(){
     const st=this.state, SEL='var(--accent)', sel=this.selTile(), selSet=new Set(st.selIds);
     const rows=[]; const indent=(d)=>({width:(d*16)+'px',flex:'none'});
-    const baseRow=(active,contains)=>({display:'flex',alignItems:'center',gap:'3px',height:'32px',padding:'0 4px',borderRadius:'0',cursor:'pointer', background: active?'var(--accent-soft)':(contains?'var(--surface)':'transparent'), boxShadow: active?`inset 2px 0 0 ${SEL}`:'none'});
+    const baseRow=(active,contains)=>({display:'flex',alignItems:'center',gap:'3px',height:'32px',padding:'0 4px',borderRadius:'0',cursor:'pointer', background: active?'var(--surface)':(contains?'var(--surface)':'transparent'), boxShadow: active?'inset 2px 0 0 var(--foreground)':'none'});
     const nameStyle=(active,bold)=>({flex:1,fontSize:'12.5px',fontWeight:active?600:(bold?600:500),color:active?'var(--foreground)':(bold?'var(--foreground)':'var(--foreground)'),whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'});
     const noop=(e)=>e&&e.stopPropagation&&e.stopPropagation();
     rows.push({id:'plate',rowStyle:baseRow(false,false),indentStyle:indent(0),hasChildren:false,noCaret:true,glyphFolder:false,glyphPlate:true,glyphChip:false,name:'Baseplate',nameStyle:{flex:1,fontSize:'12.5px',fontWeight:500,color:'var(--muted)'},showCount:false,count:'',showActions:true,hidden:false,visible:true,locked:true,unlocked:false,onSelect:()=>this.setState({selIds:[],selGroup:null,ctxOpen:false}),toggleEye:noop,toggleLock:noop,toggleExpand:noop,caretStyle:{}});
@@ -1258,13 +1287,13 @@ class Component extends DCLogic {
     const ctxItems=[ ci('Duplicate','⌘D',()=>{this.dupSel();}), multi?ci('Group','⌘G',()=>{this.groupSel();}):ci('Copy','⌘C',()=>{this.setState({ctxOpen:false});}), dv, ci('Bring forward','',()=>{const ids=new Set(st.selIds); const keep=st.tiles.filter(t=>!ids.has(t.id)); const move=st.tiles.filter(t=>ids.has(t.id)); this.setState({tiles:[...keep,...move],ctxOpen:false});}), ci('Send backward','',()=>{const ids=new Set(st.selIds); const keep=st.tiles.filter(t=>!ids.has(t.id)); const move=st.tiles.filter(t=>ids.has(t.id)); this.setState({tiles:[...move,...keep],ctxOpen:false});}), dv, ci('Lock','',()=>{this.mapSel(()=>({locked:true}));this.setState({ctxOpen:false});}), ci('Hide','',()=>{this.mapSel(()=>({hidden:true}));this.setState({ctxOpen:false,selIds:[]});}), dv, ci(multi?'Delete tiles':'Delete','⌫',()=>{this.delSel();}) ];
 
     // properties — chips
-    const mkSwatch=(active,onPick,name,hex,sz)=>({name,onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();onPick();},style:{width:'100%',aspectRatio:'1',borderRadius:sz||'8px',background:hex,cursor:'pointer',boxShadow: active?`0 0 0 2px var(--background),0 0 0 4px ${SEL}`:'inset 0 0 0 1px rgba(0,0,0,.1)'}});
+    const mkSwatch=(active,onPick,name,hex,sz)=>({name,onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();onPick();},style:{width:'100%',aspectRatio:'1',borderRadius:'0',background:hex,cursor:'pointer',boxShadow: active?'0 0 0 2px var(--background),0 0 0 3px var(--foreground)':'inset 0 0 0 1px rgba(0,0,0,.1)'}});
     const brickPalette=[...this.COLORS.map(c=>({val:c.id,hex:c.hex,name:c.name})), ...(st.customColors||[]).map((c,i)=>({val:c.hex,hex:c.hex,name:c.name||('Custom '+(i+1))}))];
     const brickActive=(c)=> head && (head.color===c.val || head.color===c.hex);
     const colorChips=brickPalette.map(c=>mkSwatch(brickActive(c),()=>this.setColorSel(c.val),c.name,c.hex));
     const swatchSel=brickPalette.map(c=>({name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'0',background:c.hex,cursor:'pointer',boxShadow:brickActive(c)?'0 0 0 2px var(--brand-ink),0 0 0 4px var(--background)':'inset 0 0 0 1px rgba(255,255,255,.12)'}}));
     const barSwatches=brickPalette.map(c=>({name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'0',background:c.hex,cursor:'pointer',boxShadow:(st.placeColor===c.val)?'0 0 0 2px var(--brand-ink),0 0 0 4px var(--background)':'inset 0 0 0 1px rgba(255,255,255,.12)'}}));
-    const partChips=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const a=head&&head.part===k; return {label:p.label,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,18,a?'var(--accent)':'var(--muted)'),chipStyle:{display:'flex',alignItems:'center',gap:'7px',height:'40px',padding:'0 10px',borderRadius:'0',border:`1px solid ${a?'var(--accent)':'var(--line)'}`,background:a?'var(--surface)':'var(--background)',color:a?'var(--foreground)':'var(--foreground)',cursor:'pointer'}};});
+    const partChips=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const a=head&&head.part===k; return {label:p.label,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,18,a?'var(--background)':'var(--muted)'),chipStyle:{display:'flex',alignItems:'center',gap:'7px',height:'40px',padding:'0 10px',borderRadius:'0',border:`1px solid ${a?'var(--foreground)':'var(--line)'}`,background:a?'var(--foreground)':'transparent',color:a?'var(--background)':'var(--foreground)',cursor:'pointer',fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'.04em',fontSize:'11px',fontWeight:500}};});
     const swapList=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=head&&head.part===k; return {label:p.label,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'var(--line)'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'0',background:cur?'color-mix(in srgb, var(--accent) 14%, transparent)':'transparent',cursor:'pointer'}};});
     const barParts=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=st.placePart===k; return {label:p.label,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'var(--line)'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'0',background:cur?'color-mix(in srgb, var(--accent) 14%, transparent)':'transparent',cursor:'pointer'}};});
     const rotChips=[0,90,180,270].map(d=>({label:d+'°',onPick:(e)=>{e.stopPropagation();this.setRotSel(d);},style:this.segBtn(head&&head.rot===d)}));
@@ -1278,10 +1307,10 @@ class Component extends DCLogic {
 
     // doc props
     // doc / baseplate props
-    const sizeChip=(active)=>({display:'flex',alignItems:'center',justifyContent:'center',height:'34px',borderRadius:'0',border:`1px solid ${active?'var(--accent)':'var(--line)'}`,background:active?'var(--surface)':'var(--background)',color:active?'var(--foreground)':'var(--foreground)',fontSize:'12.5px',fontWeight:600,cursor:'pointer'});
+    const sizeChip=(active)=>({display:'flex',alignItems:'center',justifyContent:'center',height:'34px',borderRadius:'0',border:`1px solid ${active?'var(--foreground)':'var(--line)'}`,background:active?'var(--foreground)':'transparent',color:active?'var(--background)':'var(--foreground)',fontFamily:'var(--font-mono)',fontSize:'11.5px',fontWeight:500,letterSpacing:'.04em',textTransform:'uppercase',cursor:'pointer'});
     const sizePresets=[8,16,24,32,48].map(nn=>({label:nn+'×'+nn, onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.setSize(nn);}, style:sizeChip(st.studs===nn)}));
     const swatchDefs=[...this.COLORS.map(c=>({val:c.id,hex:c.hex,name:c.name,custom:false})), ...(st.customColors||[]).map(c=>({val:c.hex,hex:c.hex,name:c.name||'Custom color',custom:true}))];
-    const plateChips=swatchDefs.map(c=>({name:c.name, custom:c.custom, onPick:(e)=>{e.stopPropagation();this.setPlate(c.val);}, onRemove:(e)=>{e.stopPropagation();this.removeCustomColor(c.hex);}, style:{width:'100%',aspectRatio:'1',borderRadius:'0',background:c.hex,cursor:'pointer',boxShadow:st.plateColor===c.val?`0 0 0 2px var(--background),0 0 0 4px ${SEL}`:'inset 0 0 0 1px rgba(0,0,0,.12)'}}));
+    const plateChips=swatchDefs.map(c=>({name:c.name, custom:c.custom, onPick:(e)=>{e.stopPropagation();this.setPlate(c.val);}, onRemove:(e)=>{e.stopPropagation();this.removeCustomColor(c.hex);}, style:{width:'100%',aspectRatio:'1',borderRadius:'0',background:c.hex,cursor:'pointer',boxShadow:st.plateColor===c.val?'0 0 0 2px var(--background),0 0 0 3px var(--foreground)':'inset 0 0 0 1px rgba(0,0,0,.12)'}}));
     const pickerValue=(st.pickerHex&&st.pickerHex[0]==='#')?st.pickerHex:this.colorHex(st.plateColor);
     const pickerSwatchStyle={position:'relative',width:'34px',height:'34px',borderRadius:'0',border:'1px solid var(--line)',overflow:'hidden',flex:'none',cursor:'pointer',display:'grid',placeItems:'center',background:pickerValue,color:'#fff'};
     // --- Phase 2 color picker props ---
@@ -1315,8 +1344,8 @@ class Component extends DCLogic {
     const hueThumb={position:'absolute',left:(st.pkH/360*100)+'%',top:'50%',width:'12px',height:'16px',borderRadius:'0',border:'2px solid #fff',boxShadow:'0 0 0 1px rgba(0,0,0,.35)',transform:'translate(-50%,-50%)',pointerEvents:'none'};
     const curSwatchStyle={width:'34px',height:'34px',borderRadius:'0',flex:'none',background:pkCurHex,boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'};
     const templateRows=(st.templates||[]).map(t=>({name:t.name, meta:(t.doc.studs+'×'+t.doc.studs+' · '+((t.doc.tiles||[]).length)+' tiles'), swatch:{width:'26px',height:'26px',borderRadius:'0',flex:'none',background:this.colorHex(t.doc.plateColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.1)'}, onApply:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.applyTemplate(t.id);}, onDelete:(e)=>{e.stopPropagation();this.deleteTemplate(t.id);}}));
-    const toggleOn=(on)=>({width:'38px',height:'22px',borderRadius:'0',background:on?SEL:'var(--line)',position:'relative',transition:'background .15s',flex:'none'});
-    const toggleKnob=(on)=>({position:'absolute',top:'2px',left:on?'18px':'2px',width:'18px',height:'18px',borderRadius:'50%',background:'var(--background)',transition:'left .15s',boxShadow:'0 1px 2px rgba(0,0,0,.2)'});
+    const toggleOn=(on)=>({width:'34px',height:'18px',borderRadius:'0',background:on?'var(--foreground)':'transparent',border:'1px solid '+(on?'var(--foreground)':'var(--line)'),position:'relative',transition:'background .15s',flex:'none'});
+    const toggleKnob=(on)=>({position:'absolute',top:'2px',left:on?'18px':'2px',width:'12px',height:'12px',borderRadius:'0',background:on?'var(--background)':'var(--muted)',transition:'left .15s'});
 
     // export
     const bomData=this.bom();
