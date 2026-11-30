@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Clip to Pookie Memo</title>
+  <link rel="stylesheet" href="css/wall.css?v=16" />
+  <link rel="stylesheet" href="css/panel.css?v=3" />
+</head>
+<body>
+  <div class="clip">
+    <div class="clip-head">
+      <div class="clip-title">Pookie Memo</div>
+      <div class="clip-sub" id="clipSub">Scanning the page…</div>
+    </div>
+    <div class="clip-toolbar">
+      <button class="clip-selectall" id="clipRescan" title="Scan the tab you're currently looking at">↻ Rescan this tab</button>
+      <button class="clip-selectall" id="clipSelectAll">Select all</button>
+    </div>
+    <div class="clip-grid-scroll">
+      <div class="clip-grid" id="clipGrid"></div>
+    </div>
+    <div class="clip-footer">
+      <select class="col-field" id="clipCol"></select>
+      <button class="jmodal-x" id="clipSave" disabled>Save</button>
+    </div>
+  </div>
+  <script src="js/storage.js?v=16"></script>
+  <script src="js/panel.js?v=3"></script>
+</body>
+</html>

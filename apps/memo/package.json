@@ -1,0 +1,12 @@
+{
+  "name": "@d52/memo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pookie Memo — a memory wall of photo stamps. Static app (no build step beyond copying tokens). Themes: D52 Paper/Ink (default) and Pookie (original). Website first (D15).",
+  "scripts": {
+    "build": "node -e \"require('fs').copyFileSync('../../packages/tokens/dist/tokens.css','tokens.css')\""
+  },
+  "dependencies": {
+    "@d52/tokens": "workspace:*"
+  }
+}

@@ -67,6 +67,12 @@ importers:
         specifier: 8.4.0
         version: 8.4.0(@types/node@22.19.3)(jiti@2.7.0)
 
+  apps/memo:
+    dependencies:
+      '@d52/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+
   apps/mosaic:
     dependencies:
       '@d52/kit':
