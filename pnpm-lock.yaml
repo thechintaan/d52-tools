@@ -118,6 +118,15 @@ importers:
 
   apps/working-order:
     dependencies:
+      '@d52/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource/jetbrains-mono':
+        specifier: 5.3.0
+        version: 5.3.0
       lucide-react:
         specifier: ^0.460.0
         version: 0.460.0(react@18.3.1)

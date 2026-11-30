@@ -168,3 +168,66 @@ body {
     background: transparent;
 }
 
+
+
+/* =====================================================================
+   D52 layer (decision D16). The page and the interface follow D52 Paper / Ink.
+   The machine, receipts and archive box are objects: they keep their own design and casing finishes.
+   The machine sets its colours (--case, --paper, --ink, --accent, ...) on the app root, and some of those
+   names are also D52 token names. So D52 values are captured here at :root, under --d52-*, before the
+   machine can shadow them.
+   ===================================================================== */
+:root {
+  --d52-bg: var(--background);
+  --d52-canvas: var(--canvas);
+  --d52-surface: var(--surface);
+  --d52-line: var(--line);
+  --d52-tick: var(--tick);
+  --d52-muted: var(--muted);
+  --d52-fg: var(--foreground);
+  --d52-accent: var(--accent);
+  --d52-accent-fg: var(--accent-foreground);
+  --d52-ring: var(--ring);
+}
+
+/* page: the D52 canvas with its dot grid */
+.wo-page {
+  background-color: var(--d52-canvas) !important;
+  background-image: radial-gradient(var(--d52-line) 1px, transparent 1px) !important;
+  background-size: 16px 16px;
+}
+.wo-page :focus-visible { outline: 2px solid var(--d52-ring); outline-offset: 2px; }
+
+/* interface panels: D52 colours, Inter + JetBrains Mono, label tracking, square corners.
+   Re-pointing the machine names here means the existing markup picks up D52 without rewrites. */
+.d52-ui {
+  --case: var(--d52-bg);
+  --case-2: var(--d52-surface);
+  --stroke: var(--d52-line);
+  --paper: var(--d52-bg);
+  --paper-edge: var(--d52-line);
+  --ink: var(--d52-fg);
+  --faded: var(--d52-muted);
+  --rule: var(--d52-line);
+  --label: var(--d52-muted);
+  --pen: var(--d52-fg);
+  --accent: var(--d52-accent);
+  --accent-ink: var(--d52-accent-fg);
+  color: var(--d52-fg);
+  font-family: var(--font-display);
+}
+.d52-ui :is(.font-sans, .font-serif):not(.wo-object, .wo-object *) { font-family: var(--font-display); }
+.d52-ui .font-mono:not(.wo-object *) { font-family: var(--font-mono); }
+.d52-ui .uppercase:not(.wo-object *) { letter-spacing: var(--tracking-label); font-weight: 500; }
+.d52-ui, .d52-ui *:not(.wo-object, .wo-object *) { border-radius: 0 !important; }
+.d52-panel { background: var(--d52-bg); border: 1px solid var(--d52-line); }
+
+/* objects shown inside a panel (read-only receipts, casing swatches) get the machine's own colours back */
+.d52-ui .wo-object {
+  --paper: var(--wo-paper); --paper-edge: var(--wo-paper-edge); --ink: var(--wo-ink); --faded: var(--wo-faded);
+  --rule: var(--wo-rule); --pen: var(--wo-pen); --accent: var(--wo-accent); --label: var(--wo-label);
+  color: var(--wo-ink);
+}
+
+/* D52 primary action inside panels */
+.d52-primary { background: var(--d52-accent) !important; color: var(--d52-accent-fg) !important; border: 0 !important; }

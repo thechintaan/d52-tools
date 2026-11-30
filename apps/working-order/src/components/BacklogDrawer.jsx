@@ -14,7 +14,7 @@ export const BacklogDrawer = ({ open, onClose, backlog, onPrint, onRemove }) => 
         data-testid="backlog-backdrop"
       />
       <div
-        className="relative w-full max-w-md rounded-t-2xl p-5 pb-7"
+        className="d52-ui relative w-full max-w-md p-5 pb-7"
         style={{
           background: "var(--case)",
           borderTop: "1px solid var(--stroke)",
@@ -34,7 +34,7 @@ export const BacklogDrawer = ({ open, onClose, backlog, onPrint, onRemove }) => 
         </div>
 
         {backlog.length === 0 ? (
-          <p className="py-8 text-center font-mono text-[11px] uppercase tracking-widest text-[#8C867A]">
+          <p className="py-8 text-center font-mono text-[11px] uppercase tracking-widest text-[color:var(--d52-muted)]">
             nothing owed. clean slate.
           </p>
         ) : (
@@ -60,7 +60,7 @@ export const BacklogDrawer = ({ open, onClose, backlog, onPrint, onRemove }) => 
                     sound.print(1);
                     onPrint([b]);
                   }}
-                  className="text-[#4A463D] hover:text-[#D94E34]"
+                  className="text-[color:var(--d52-fg)] hover:text-[color:var(--d52-accent)]"
                   style={{ transition: "color 150ms ease" }}
                 >
                   <Printer size={15} />
@@ -70,7 +70,7 @@ export const BacklogDrawer = ({ open, onClose, backlog, onPrint, onRemove }) => 
                   aria-label="drop item"
                   data-testid={`backlog-drop-${i}`}
                   onClick={() => onRemove([b.id])}
-                  className="text-[#A39C8C] hover:text-[#C83B2B]"
+                  className="text-[color:var(--d52-muted)] hover:text-[color:var(--d52-fg)]"
                   style={{ transition: "color 150ms ease" }}
                 >
                   <Trash2 size={14} />

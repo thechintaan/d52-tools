@@ -38,7 +38,7 @@ export const ReceiptPaper = ({
   return (
     <div
       data-testid="receipt-paper-container"
-      className="relative w-full px-5 pb-6 pt-5"
+      className="wo-object relative w-full px-5 pb-6 pt-5"
       style={{
         background: "var(--paper)",
         color: "var(--ink)",

@@ -20,9 +20,9 @@ export const SettingsPanel = ({ open, onClose, settings, onChange }) => {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/70 px-6" data-testid="settings-panel">
-      <div className="w-full max-w-sm p-5" style={{ background: "var(--paper)", color: "var(--ink)" }}>
+      <div className="d52-ui d52-panel w-full max-w-sm p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-sans text-[11px] font-extrabold uppercase tracking-[0.28em]">settings</h2>
+          <h2 className="font-sans text-[15px] font-semibold tracking-[-0.02em]">settings</h2>
           <button type="button" onClick={onClose} data-testid="settings-close" aria-label="close settings">
             <X size={16} style={{ color: "var(--faded)" }} />
           </button>
@@ -41,7 +41,7 @@ export const SettingsPanel = ({ open, onClose, settings, onChange }) => {
                   className="flex w-full items-start gap-2 px-2 py-2 text-left"
                   style={{
                     border: `1px solid ${on ? "var(--pen)" : "var(--rule)"}`,
-                    background: on ? "rgba(0,0,0,0.04)" : "transparent",
+                    background: on ? "var(--d52-surface)" : "transparent",
                     transition: "border-color 150ms ease, background-color 150ms ease",
                   }}
                 >
@@ -122,8 +122,7 @@ export const SettingsPanel = ({ open, onClose, settings, onChange }) => {
           type="button"
           data-testid="settings-done"
           onClick={onClose}
-          className="mt-1 w-full py-2 font-mono text-[10px] uppercase tracking-[0.25em]"
-          style={{ border: "1px solid var(--rule)" }}
+          className="d52-primary mt-1 w-full py-2 font-mono text-[11px] uppercase"
         >
           done
         </button>

@@ -4,8 +4,6 @@ import { ReceiptPaper } from "./ReceiptPaper";
 import { prettyDate, shortDate, clockTime } from "../lib/dates";
 import { sound } from "../lib/sound";
 
-const CRUMPLE_BG =
-  "radial-gradient(circle at 20% 30%, rgba(255,255,255,0.55) 0 12%, transparent 40%), radial-gradient(circle at 70% 65%, rgba(0,0,0,0.07) 0 18%, transparent 45%), repeating-linear-gradient(58deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 7px), repeating-linear-gradient(-33deg, rgba(0,0,0,0.045) 0 1px, transparent 1px 6px)";
 
 export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump }) => {
   const [active, setActive] = useState(null);
@@ -67,25 +65,25 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
             data-testid="archive-backdrop"
           />
           <div
-            className="relative w-full max-w-md rounded-t-2xl p-5 pb-7"
+            className="d52-ui relative w-full max-w-md p-5 pb-7"
             style={{
-              background: "#C89A63",
-              borderTop: "1px solid #9C7546",
+              background: "var(--d52-bg)",
+              border: "1px solid var(--d52-line)",
               animation: "slideUp 320ms cubic-bezier(0.22,1,0.36,1)",
             }}
           >
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#8F6C3C]" />
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[color:var(--d52-line)]" />
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-sans text-[11px] font-extrabold uppercase tracking-[0.28em] text-[#2A211A]">
+              <h2 className="font-sans text-[11px] font-extrabold uppercase tracking-[0.28em] text-[color:var(--d52-fg)]">
                 archive · {archive.length} sheet{archive.length === 1 ? "" : "s"}
               </h2>
               <button type="button" onClick={onClose} data-testid="archive-close" aria-label="close">
-                <X size={16} className="text-[#2A211A]" />
+                <X size={16} className="text-[color:var(--d52-fg)]" />
               </button>
             </div>
 
             {archive.length === 0 ? (
-              <p className="py-10 text-center font-mono text-[11px] uppercase tracking-widest text-[#5C4B32]">
+              <p className="py-10 text-center font-mono text-[11px] uppercase tracking-widest text-[color:var(--d52-muted)]">
                 empty box. print something first.
               </p>
             ) : (
@@ -94,7 +92,7 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
                   .sort((a, b) => (a < b ? 1 : -1))
                   .map((date) => (
                     <div key={date}>
-                      <p className="mb-1 font-sans text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#3A2A18]">
+                      <p className="mb-1 font-sans text-[9px] font-extrabold uppercase tracking-[0.2em] text-[color:var(--d52-muted)]">
                         {prettyDate(date)}
                       </p>
                       <ul className="space-y-[6px]">
@@ -110,19 +108,15 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
                                   setActive(r);
                                 }}
                                 className="flex w-full items-center gap-3 px-3 py-2 text-left"
-                                style={{
-                                  background: "#EDE6D6",
-                                  backgroundImage: CRUMPLE_BG,
-                                  boxShadow: "0 2px 0 rgba(0,0,0,0.18)",
-                                }}
+                                style={{ background: "var(--d52-surface)", border: "1px solid var(--d52-line)" }}
                               >
-                                <span className="font-mono text-[9px] uppercase tracking-widest text-[#6B5942]">
+                                <span className="font-mono text-[9px] uppercase tracking-widest text-[color:var(--d52-muted)]">
                                   {clockTime(r.archivedAt)}
                                 </span>
-                                <span className="flex-1 truncate font-serif text-[16px] leading-tight text-[#241F19]">
+                                <span className="flex-1 truncate font-serif text-[16px] leading-tight text-[color:var(--d52-fg)]">
                                   {r.items.map((x) => x.text).join(" · ")}
                                 </span>
-                                <span className="font-mono text-[9px] text-[#6B5942]">
+                                <span className="font-mono text-[9px] text-[color:var(--d52-muted)]">
                                   {done}/{r.items.length}
                                 </span>
                               </button>
@@ -146,7 +140,7 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
             if (e.target === e.currentTarget) setActive(null);
           }}
         >
-          <div className="w-full max-w-sm">
+          <div className="d52-ui w-full max-w-sm">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#C9C2B2]">
                 {shortDate(active.date)} · {clockTime(active.archivedAt)}
@@ -170,7 +164,7 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
                 onClose();
                 onReprint(texts);
               }}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-md py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em]"
+              className="d52-primary mt-4 flex w-full items-center justify-center gap-2 py-3 font-mono text-[11px] uppercase"
               style={{ background: "var(--case)", color: "var(--label)", border: "1px solid var(--stroke)" }}
             >
               <Printer size={14} /> reprint unfinished onto today

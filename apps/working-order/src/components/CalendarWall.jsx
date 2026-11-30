@@ -20,10 +20,11 @@ const MONTHS = [
 ];
 const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
-const KRAFT = "#C8A16B";
-const KRAFT_DARK = "#A8814B";
-const BOARD_INK = "#2A211A";
-const RED = "#D8402C";
+const KRAFT = "var(--d52-bg)";
+const KRAFT_DARK = "var(--d52-line)";
+const BOARD_INK = "var(--d52-fg)";
+const RED = "var(--d52-fg)";
+const SIGNAL = "var(--d52-accent)"; // large type only
 
 export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
   const now = new Date();
@@ -56,19 +57,18 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
   const todayK = dayKey();
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111010]/95 px-4 py-8" data-testid="calendar-wall">
+    <div className="d52-ui wo-page fixed inset-0 z-50 overflow-y-auto px-4 py-8" data-testid="calendar-wall">
       <div className="mx-auto w-full max-w-2xl">
         <div
           className="relative rounded-[4px] px-5 pb-5 pt-4"
           style={{
             background: KRAFT,
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E\")",
-            boxShadow: "0 30px 60px -20px rgba(0,0,0,0.8)",
+            border: "1px solid var(--d52-line)",
+            boxShadow: "none",
           }}
         >
           <span
-            className="absolute left-1/2 top-[9px] h-[9px] w-[9px] -translate-x-1/2 rounded-full"
+            className="absolute left-1/2 top-[9px] hidden h-[9px] w-[9px] -translate-x-1/2 rounded-full"
             style={{ background: "#8F6C3C", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)" }}
           />
 
@@ -100,7 +100,7 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
               </button>
               <h2
                 className="font-sans text-[54px] font-extrabold leading-none tracking-[-0.02em]"
-                style={{ color: RED }}
+                style={{ color: SIGNAL }}
                 data-testid="wall-year"
               >
                 {view.y}
@@ -143,14 +143,14 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
             </span>
           </div>
 
-          <div className="bg-[#F7F5EF] px-3 pb-3 pt-3" style={{ boxShadow: "inset 0 1px 4px rgba(0,0,0,0.18)" }}>
+          <div className="border border-[color:var(--d52-line)] px-3 pb-3 pt-3">
             <div className="flex items-baseline justify-between px-1">
               <span className="font-sans text-[13px] font-bold" style={{ color: RED }}>
                 {view.y}
               </span>
               <h3
                 className="font-sans text-[26px] font-extrabold uppercase leading-none"
-                style={{ color: RED }}
+                style={{ color: SIGNAL }}
                 data-testid="wall-month-label"
               >
                 {MONTHS[view.m]}
@@ -170,7 +170,7 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
 
             <div className="grid grid-cols-7">
               {cells.map((d, i) => {
-                if (!d) return <span key={`e${i}`} className="h-[60px] border-b border-r border-[#E2DDCD]" />;
+                if (!d) return <span key={`e${i}`} className="h-[60px] border-b border-r border-[color:var(--d52-line)]" />;
                 const key = `${view.y}-${`${view.m + 1}`.padStart(2, "0")}-${`${d}`.padStart(2, "0")}`;
                 const recs = byDate[key];
                 const count = recs ? recs.length : 0;
@@ -190,8 +190,8 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
                       setActiveDate(key);
                       setActiveIdx(0);
                     }}
-                    className="relative h-[60px] border-b border-r border-[#E2DDCD] px-1 pt-1 text-left"
-                    style={{ background: weekend ? "#EDEAE0" : "transparent", cursor: count ? "pointer" : "default" }}
+                    className="relative h-[60px] border-b border-r border-[color:var(--d52-line)] px-1 pt-1 text-left"
+                    style={{ background: weekend ? "var(--d52-surface)" : "transparent", cursor: count ? "pointer" : "default" }}
                   >
                     <span
                       className="font-sans text-[17px] font-bold leading-none"
@@ -253,7 +253,7 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
             if (e.target === e.currentTarget) setActiveDate(null);
           }}
         >
-          <div className="w-full max-w-sm">
+          <div className="d52-ui w-full max-w-sm">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#C9C2B2]">
                 {prettyDate(activeDate)} · {dayReceipts.length} sheet{dayReceipts.length === 1 ? "" : "s"}
@@ -278,7 +278,7 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
                     onClick={() => setActiveIdx(i)}
                     className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em]"
                     style={{
-                      border: `1px solid ${i === activeIdx ? RED : "rgba(255,255,255,0.2)"}`,
+                      border: `1px solid ${i === activeIdx ? "#FDFBF7" : "rgba(255,255,255,0.2)"}`, /* on the dark scrim */
                       color: i === activeIdx ? "#FDFBF7" : "#9A9488",
                     }}
                   >
@@ -299,7 +299,7 @@ export const CalendarWall = ({ open, onClose, byDate, mode, onReprint }) => {
                 onClose();
                 onReprint(texts);
               }}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-md py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em]"
+              className="d52-primary mt-4 flex w-full items-center justify-center gap-2 py-3 font-mono text-[11px] uppercase"
               style={{ background: "var(--case)", color: "var(--label)", border: "1px solid var(--stroke)" }}
             >
               <Printer size={14} /> reprint unfinished onto today

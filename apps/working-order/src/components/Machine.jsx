@@ -213,17 +213,19 @@ export default function Machine() {
 
   return (
     <div
-      className="relative flex min-h-screen w-full flex-col overflow-x-hidden px-4 pb-16"
+      className="wo-page relative flex min-h-screen w-full flex-col overflow-x-hidden px-4 pb-16"
       style={{
         ...theme.vars,
         ...paperVars(m.settings.paper),
+        // a copy of the machine colours, so receipts shown inside D52 panels can get them back (.wo-object)
+        ...Object.fromEntries(Object.entries({ ...theme.vars, ...paperVars(m.settings.paper) }).map(([k, v]) => ["--wo-" + k.slice(2), v])),
         background: "var(--backdrop)",
         transition: "background 400ms ease",
       }}
       data-testid="machine-screen"
     >
       <div
-        className="pointer-events-none fixed inset-0 opacity-[0.05]"
+        className="pointer-events-none fixed inset-0 hidden opacity-[0.05]"
         style={{
           backgroundImage:
             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E\")",
@@ -365,11 +367,11 @@ export default function Machine() {
           {!hasReceipt && !crumpling ? (
             <div
               className="mx-auto mt-7 w-full max-w-md border border-dashed px-5 py-10 text-center"
-              style={{ borderColor: "rgba(255,255,255,0.14)" }}
+              style={{ borderColor: "var(--d52-line)" }}
               data-testid="empty-state"
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#7C766A]">machine loaded</p>
-              <p className="mt-3 font-serif text-[27px] leading-tight text-[#CFC9BA]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[color:var(--d52-muted)]" style={{ fontFamily: "var(--font-mono)" }}>machine loaded</p>
+              <p className="mt-3 text-[27px] font-semibold leading-tight tracking-[-0.02em] text-[color:var(--d52-fg)]" style={{ fontFamily: "var(--font-display)" }}>
                 type a task, hit print<span className="blink">.</span>
               </p>
             </div>
@@ -419,8 +421,8 @@ export default function Machine() {
                   type="button"
                   data-testid="clear-receipt-button"
                   onClick={handleArchive}
-                  className="mt-6 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.28em] text-[#7C766A] hover:text-[#E7E2D6]"
-                  style={{ transition: "color 160ms ease" }}
+                  className="mt-6 flex items-center gap-2 text-[11px] uppercase tracking-[0.04em] text-[color:var(--d52-muted)] hover:text-[color:var(--d52-fg)]"
+                  style={{ transition: "color 160ms ease", fontFamily: "var(--font-mono)" }}
                 >
                   <Archive size={12} /> archive sheet · {done}/{total} crossed
                 </button>
@@ -454,8 +456,8 @@ export default function Machine() {
 
       {showHelp ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6" data-testid="help-panel">
-          <div className="w-full max-w-sm p-5" style={{ background: "var(--paper)", color: "var(--ink)" }}>
-            <p className="mb-3 font-sans text-[11px] font-extrabold uppercase tracking-[0.28em]">
+          <div className="d52-ui d52-panel w-full max-w-sm p-5">
+            <p className="mb-3 font-sans text-[15px] font-semibold tracking-[-0.02em]">
               how the machine works
             </p>
             {HELP_LINES.map((l) => (
