@@ -18,7 +18,14 @@
   --mono:"JetBrains Mono",monospace;--sans:"Inter",sans-serif;--type:"Special Elite","Courier Prime",monospace;--crt:"Departure Mono","VT323",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg) radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px;color:var(--fg);font-family:var(--sans);overflow:hidden}
+body{background:var(--bg) radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px;color:var(--fg);font-family:var(--sans);overflow:hidden;transition:background-color .3s,color .3s}
+/* Paper = typewriter, Ink = computer: the machine sets the D52 theme */
+body[data-mode="cli"]{--bg:#111210;--line:rgba(241,239,233,.18);--tick:rgba(241,239,233,.4);--muted:rgba(241,239,233,.6);--fg:#F1EFE9}
+.x{position:absolute;width:14px;height:14px;color:var(--tick);pointer-events:none}
+.x::before,.x::after{content:"";position:absolute;background:currentColor}.x::before{left:6px;top:0;width:1px;height:14px}.x::after{left:0;top:6px;width:14px;height:1px}
+.x.tl{left:-30px;top:-30px}.x.tr{right:-30px;top:-30px}.x.bl{left:-30px;bottom:-30px}.x.br{right:-30px;bottom:-30px}
+.snd{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer}
+.snd .off{display:none}body.muted .snd .on{display:none}body.muted .snd .off{display:block}
 .corner,.rx,.ry{position:fixed;background:var(--bg);z-index:5}
 .corner{left:0;top:0;width:24px;height:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);z-index:6}
 .rx{left:24px;top:0;right:0;height:24px;border-bottom:1px solid var(--line);background:var(--bg) repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 8px) 0 100%/100% 5px no-repeat}
@@ -88,25 +95,25 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 .k.down{transform:translateY(3px);box-shadow:0 1px 0 var(--tb-key-lo),0 2px 3px rgba(0,0,0,.35),inset 0 2px 3px rgba(0,0,0,.12)}
 
 /* ================= COMPUTER (CLI) ================= */
-#computer{--cb:#E3DAC5;--cb-hi:#F0E9D8;--cb-lo:#C9BEA4;--cb-line:#B5A98D;width:860px;position:relative}
-.pc{position:relative;height:380px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
+#computer{--cb:#E3DAC5;--cb-hi:#F0E9D8;--cb-lo:#C9BEA4;--cb-line:#B5A98D;width:1080px;position:relative}
+.pc{position:relative;height:480px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
   box-shadow:0 34px 60px -24px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.12);padding:24px}
-.pc .slot{position:absolute;right:120px;top:0;width:240px;height:10px;border-radius:0 0 4px 4px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.8)}
-.pc .slot-l{position:absolute;right:120px;top:12px;width:240px;text-align:center;font:600 8px/1 var(--mono);letter-spacing:.2em;color:#7C735F}
+.pc .slot{position:absolute;right:110px;top:0;width:240px;z-index:3;height:10px;border-radius:0 0 4px 4px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.8)}
+.pc .slot-l{position:absolute;right:110px;top:12px;width:240px;text-align:center;font:600 8px/1 var(--mono);letter-spacing:.2em;color:#7C735F}
 /* raised screen housing */
-.pc .hood{position:absolute;left:24px;top:24px;width:418px;height:332px;border-radius:14px;background:linear-gradient(var(--cb-hi),var(--cb-lo));
+.pc .hood{position:absolute;left:28px;top:28px;width:560px;height:424px;border-radius:14px;background:linear-gradient(var(--cb-hi),var(--cb-lo));
   box-shadow:0 10px 16px -6px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 6px rgba(0,0,0,.12);padding:18px 18px 34px}
 .pc .bezel{height:100%;border-radius:12px;background:linear-gradient(#45423D,#2C2A27);padding:14px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
 .crt{height:100%;border-radius:18px / 22px;background:radial-gradient(ellipse at 50% 45%,#5A52C9,#3A3399 60%,#272172);position:relative;overflow:hidden;
-  box-shadow:0 0 22px rgba(130,120,255,.45),inset 0 0 40px rgba(0,0,0,.45);padding:12px 16px;font:400 15px/1.45 var(--crt);color:#D9D6FF;text-shadow:0 0 6px rgba(200,195,255,.7)}
+  box-shadow:0 0 22px rgba(130,120,255,.45),inset 0 0 40px rgba(0,0,0,.45);padding:12px 16px;font:400 19px/1.45 var(--crt);color:#D9D6FF;text-shadow:0 0 6px rgba(200,195,255,.7)}
 .crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px),radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.12),transparent 50%);pointer-events:none}
 .crt .dim{color:#9C97E6;text-shadow:none}
-.crt .curs{display:inline-block;width:9px;height:16px;background:#D9D6FF;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+.crt .curs{display:inline-block;width:11px;height:20px;background:#D9D6FF;vertical-align:-3px;animation:blink 1s steps(1) infinite}
 .pc .model{position:absolute;left:24px;right:24px;bottom:9px;display:flex;justify-content:space-between;font:700 9px/1 var(--sans);letter-spacing:.18em;color:#7C735F}
 .pc .vents{position:absolute;left:0;top:70px;width:12px;display:flex;flex-direction:column;gap:7px}
 .pc .vents i{height:4px;border-radius:2px;background:#9E937A;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
 /* right side: power, stripes, keyboard */
-.pc .side{position:absolute;left:466px;right:22px;top:34px;bottom:22px;display:flex;flex-direction:column}
+.pc .side{position:absolute;left:616px;right:26px;top:44px;bottom:28px;display:flex;flex-direction:column}
 .pc .status{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .pc .power{font:700 9px/1 var(--sans);letter-spacing:.18em;color:#7C735F;display:flex;align-items:center;gap:7px}
 .pc .power i{width:8px;height:8px;border-radius:50%;background:#E3473A;box-shadow:0 0 6px #E3473A}
@@ -115,10 +122,39 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 .pc .kb{flex:1;background:linear-gradient(#2E2B27,#22201D);border-radius:12px;padding:14px 10px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;justify-content:center;gap:8px}
 .pc .kr{display:flex;gap:5px;justify-content:center}
 .pc .kr:nth-child(4){padding-left:22px}
-.c{display:grid;place-items:center;width:28px;height:36px;border-radius:5px;font:500 12px/1 var(--mono);color:#E6DECB;cursor:pointer;user-select:none;
+.c{display:grid;place-items:center;width:31px;height:44px;border-radius:6px;font:500 13px/1 var(--mono);color:#E6DECB;cursor:pointer;user-select:none;
   background:linear-gradient(#514C45,#3E3A35);box-shadow:0 3px 0 #1A1816,0 4px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .05s,box-shadow .05s}
-.c.wide{width:40px;font-size:9px}.c.space{width:230px}
+.c.wide{width:44px;font-size:9px}.c.space{width:230px}.c.act{width:76px;font-size:10px;letter-spacing:.12em;color:#111210;background:linear-gradient(#F07A55,#D94E34);box-shadow:0 3px 0 #8E2F1C,0 4px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3)}
 .c.down{transform:translateY(2px);box-shadow:0 1px 0 #1A1816,0 1px 2px rgba(0,0,0,.4),inset 0 2px 3px rgba(0,0,0,.4)}
+
+/* printing: the typewriter sheet is pulled up and out; the computer feeds paper out of its printer slot */
+.tw-paperwrap.pulling{overflow:visible}
+.tw-paper.out{transform:translateY(-760px) rotate(-2deg);transition:transform .75s cubic-bezier(.55,0,.8,.2)}
+.k.act{width:84px;font-size:10px;letter-spacing:.12em;color:#22313F;background:linear-gradient(#F6E7C8,#E8CF9E);box-shadow:0 4px 0 #A98B57,0 6px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+.feed{position:absolute;right:120px;bottom:calc(100% - 6px);width:220px;height:0;overflow:hidden;background:#FBF8F1;z-index:2;
+  box-shadow:0 -2px 8px rgba(0,0,0,.25);font:400 12px/1.5 var(--crt);color:#2A2722;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px;transition:height 1.5s steps(16)}
+.feed.on{height:250px;padding:10px 12px}
+/* receipt view: the second state */
+.rview{position:fixed;inset:24px 0 0 24px;display:none;place-items:center;z-index:3}
+body.receipt .rview{display:grid;animation:in .35s cubic-bezier(.22,1,.36,1)}
+body.receipt .stage{display:none}
+.rwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rc{width:360px;background:#FBF8F1;color:#1F1E1D;padding:22px 24px 26px;box-shadow:0 24px 40px -18px rgba(0,0,0,.5);
+  clip-path:polygon(0 4px,4% 0,8% 4px,12% 0,16% 4px,20% 0,24% 4px,28% 0,32% 4px,36% 0,40% 4px,44% 0,48% 4px,52% 0,56% 4px,60% 0,64% 4px,68% 0,72% 4px,76% 0,80% 4px,84% 0,88% 4px,92% 0,96% 4px,100% 0,100% calc(100% - 4px),96% 100%,92% calc(100% - 4px),88% 100%,84% calc(100% - 4px),80% 100%,76% calc(100% - 4px),72% 100%,68% calc(100% - 4px),64% 100%,60% calc(100% - 4px),56% 100%,52% calc(100% - 4px),48% 100%,44% calc(100% - 4px),40% 100%,36% calc(100% - 4px),32% 100%,28% calc(100% - 4px),24% 100%,20% calc(100% - 4px),16% 100%,12% calc(100% - 4px),8% 100%,4% calc(100% - 4px),0 100%)}
+.rc.type{font-family:var(--type)}.rc.cli{font-family:var(--crt)}
+.rc .h{text-align:center;font-size:17px;letter-spacing:.18em}
+.rc .s{text-align:center;font-size:12px;color:#6E6A60;margin-top:4px;line-height:1.5}
+.rc .rule{color:#9E978A;font-size:12px;letter-spacing:.1em;overflow:hidden;white-space:nowrap;margin:10px 0}
+.rc .ln{display:flex;gap:10px;font-size:18px;line-height:1.5;cursor:pointer}
+.rc .ln b{font-weight:400;color:#8A8478;min-width:22px}
+.rc .ln .tx{flex:1}
+.rc .ln .mk{color:#8A8478}
+.rc .ln.done .tx{color:#8A8478;text-decoration:line-through;text-decoration-color:#C83B2B;text-decoration-thickness:2px}
+.rc .ln.done .mk{color:#C83B2B}
+.rc .tot{display:flex;justify-content:space-between;font-size:13px}
+.rc .foot{text-align:center;font-size:12px;color:#6E6A60;margin-top:10px}
+.rc .bc{height:34px;width:200px;margin:12px auto 0;background:repeating-linear-gradient(90deg,#1F1E1D 0 2px,transparent 2px 4px,#1F1E1D 4px 5px,transparent 5px 8px,#1F1E1D 8px 11px,transparent 11px 13px)}
+.back{font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--fg);background:none;border:1px solid var(--line);padding:11px 14px;cursor:pointer}
 </style>
 </head>
 <body data-mode="type">
@@ -126,6 +162,7 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 <header>
   <span class="chip">Working Order</span><span class="label">Tool 04 · two machines</span><span class="sp"></span>
   <span class="label" id="modeLabel">Typewriter</span>
+  <button class="snd" id="snd" aria-label="Sound on or off"><svg class="on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><svg class="off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
   <button class="sw" id="sw" aria-label="Switch machine: typewriter or computer">
     <span class="ghost g-r"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5-5 5M12 19h8"/></svg></span>
     <span class="ghost g-l"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></span>
@@ -135,7 +172,7 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 
 <main class="stage">
   <!-- TYPEWRITER -->
-  <section class="device" id="typewriter" aria-label="Typewriter">
+  <section class="device" id="typewriter" aria-label="Typewriter"><span class="x tl"></span><span class="x tr"></span><span class="x bl"></span><span class="x br"></span>
     <div class="tw-paperwrap"><div class="tw-paper" id="paper"></div></div>
     <div class="tw-carriage">
       <div class="tw-platen"></div><div class="tw-bail"><i style="left:22%"></i><i style="right:22%"></i></div>
@@ -150,9 +187,9 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
   </section>
 
   <!-- COMPUTER -->
-  <section class="device" id="computer" aria-label="Computer">
+  <section class="device" id="computer" aria-label="Computer"><span class="x tl"></span><span class="x tr"></span><span class="x bl"></span><span class="x br"></span>
     <div class="pc">
-      <div class="slot"></div><div class="slot-l">PRINTER</div>
+      <div class="feed" id="feed"></div><div class="slot"></div><div class="slot-l">PRINTER</div>
       <div class="vents"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="hood"><div class="bezel"><div class="crt" id="crt"></div></div>
         <div class="model"><span>WORKING ORDER</span><span>WO·04 CLI</span></div></div>
@@ -163,6 +200,8 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
     </div>
   </section>
 </main>
+<section class="rview" aria-live="polite"><div class="rwrap"><div id="receipt"></div>
+  <button class="back" id="back">← Back to the machine · N</button></div></section>
 
 <span class="label caption" id="cap">Fig. 04 — Typewriter</span>
 <span class="label hint" id="hint">Type on your keyboard · Enter adds a line · ⌘↵ pulls the sheet</span>
@@ -179,11 +218,28 @@ function buildKeys(el,cls,wide){
     if(i===0)row.append(mk(cls+" wide","backspace","⌫"));
     if(i===2)row.append(mk(cls+" wide","enter",cls==="k"?"RETURN":"↵"));
     el.append(row)});
-  const sp=document.createElement("div");sp.className=rowCls;sp.append(mk(cls+" space"," ",""));el.append(sp);
+  const sp=document.createElement("div");sp.className=rowCls;sp.append(mk(cls+" space"," ",""),mk(cls+" act","print",cls==="k"?"PULL":"PRINT"));el.append(sp);
 }
 function mk(cls,k,t){const d=document.createElement("div");d.className=cls;d.dataset.k=k;d.textContent=t;d.onpointerdown=()=>{press(k);setTimeout(()=>release(k),120)};return d}
 buildKeys(document.getElementById("twKeys"),"k");buildKeys(document.getElementById("pcKeys"),"c");
 
+/* ---------- sound: synthesised, no files ---------- */
+let ac=null,noise=null,muted=false;
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b}if(ac.state==="suspended")ac.resume();return ac}
+function burst({t=0,dur=.04,f=2500,q=1,g=.4,type="bandpass"}){const c=audio(),s=c.createBufferSource(),fl=c.createBiquadFilter(),v=c.createGain(),t0=c.currentTime+t;
+  s.buffer=noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q;v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl).connect(v).connect(c.destination);s.start(t0,Math.random()*.5);s.stop(t0+dur+.02)}
+function tone({t=0,f=440,dur=.1,g=.1,type="sine"}){const c=audio(),o=c.createOscillator(),v=c.createGain(),t0=c.currentTime+t;
+  o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(v).connect(c.destination);o.start(t0);o.stop(t0+dur+.02)}
+const SND={
+  twKey(){const j=.9+Math.random()*.2;burst({dur:.05,f:2400*j,q:1.3,g:.55});tone({f:130*j,dur:.07,g:.22,type:"triangle"})},
+  twReturn(){for(let i=0;i<7;i++)burst({t:i*.028,dur:.02,f:3600,q:2,g:.22});tone({t:.24,f:2093,dur:1.3,g:.16});tone({t:.24,f:4230,dur:.7,g:.05})},
+  twPull(){for(let i=0;i<24;i++)burst({t:.7*Math.pow(i/24,1.4),dur:.018,f:3200,q:2.5,g:.24});burst({dur:.7,f:900,q:.4,g:.12,type:"lowpass"})},
+  cliKey(){burst({dur:.018,f:5200,q:.8,g:.22,type:"highpass"});tone({f:1900,dur:.012,g:.025,type:"square"})},
+  cliBeep(){tone({f:880,dur:.07,g:.045,type:"square"});tone({t:.08,f:1320,dur:.06,g:.035,type:"square"})},
+  dotMatrix(n){for(let l=0;l<n;l++){for(let i=0;i<16;i++)burst({t:l*.1+i*.005,dur:.006,f:1500,q:5,g:.28});}burst({t:n*.1,dur:.12,f:500,q:1,g:.1})},
+  pen(){burst({dur:.2,f:1400,q:.6,g:.16})},
+};
+const play=(n,a)=>{if(!muted)try{SND[n](a)}catch(e){}};
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function render(){
   const pad=n=>String(n).padStart(2,"0");
@@ -198,6 +254,9 @@ function render(){
 function keyEls(k){return document.querySelectorAll(`#${state.mode==="type"?"twKeys":"pcKeys"} [data-k="${CSS.escape(k)}"]`)}
 function press(k){
   keyEls(k).forEach(e=>e.classList.add("down"));
+  const tw=state.mode==="type";
+  if(k==="print")return doPrint();
+  play(k==="enter"?(tw?"twReturn":"cliBeep"):(tw?"twKey":"cliKey"));
   if(k==="backspace")state.cur=state.cur.slice(0,-1);
   else if(k==="enter")submit();
   else if(k==="tab")return;
@@ -210,15 +269,46 @@ function submit(){
   if(state.mode==="type"){const lv=document.getElementById("lever");lv.classList.add("pull");setTimeout(()=>lv.classList.remove("pull"),160)}
   if(!t)return;
   if(t.startsWith("/")){const c=t.slice(1).split(" ")[0];
-    state.log.push(c==="print"?`PRINTING ${state.lines.length} LINES TO PRINTER...`:c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT /CLEAR /MOVE TOMORROW /BACKLOG":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
+    if(c==="print")return doPrint();
+    state.log.push(c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT /CLEAR /MOVE TOMORROW /BACKLOG":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
   state.lines.push(t);
 }
 const norm=e=>e.key==="Backspace"?"backspace":e.key==="Enter"?"enter":e.key==="Tab"?"tab":e.key.length===1?e.key.toLowerCase():null;
-addEventListener("keydown",e=>{if(e.metaKey&&e.key==="Enter"){state.log.push("PRINTING...");return}if(e.metaKey||e.ctrlKey||e.altKey)return;const k=norm(e);if(!k)return;e.preventDefault();press(k)});
+/* ---------- printing and the receipt view ---------- */
+let printing=false,sheetNo=0;
+function doPrint(){
+  if(printing)return;const items=state.lines.slice();
+  if(!items.length){state.log.push(state.mode==="type"?"":"?NOTHING QUEUED.");render();return}
+  printing=true;const tw=state.mode==="type";
+  if(tw){const w=document.querySelector(".tw-paperwrap"),p=document.getElementById("paper");play("twPull");w.classList.add("pulling");p.classList.add("out");
+    setTimeout(()=>{showReceipt(items,"type");w.classList.remove("pulling");p.classList.remove("out")},800)}
+  else{const f=document.getElementById("feed");state.log.push(`PRINTING ${items.length} LINES...`);render();
+    f.innerHTML=`<div>WORKING ORDER</div><div>::::::::::::::::::::::</div>`+items.map((l,i)=>`<div>${String(i+1).padStart(2,"0")} ${esc(l).toUpperCase()}</div>`).join("");
+    play("dotMatrix",items.length+3);f.classList.add("on");setTimeout(()=>{showReceipt(items,"cli");f.classList.remove("on");state.log.push("READY.")},1700)}
+}
+function showReceipt(items,font){
+  sheetNo++;const now=new Date(),hh=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  state.receipt={items:items.map(t=>({t,done:false})),font,no:`WO-1130-${String(sheetNo).padStart(2,"0")}`,time:hh};
+  state.lines=[];state.cur="";printing=false;document.body.classList.add("receipt");renderReceipt();render()}
+function renderReceipt(){
+  const r=state.receipt,d=r.items.filter(i=>i.done).length,rule="::::::::::::::::::::::::::::::::::::::::::::";
+  document.getElementById("receipt").innerHTML=`<div class="rc ${r.font}"><div class="h">WORKING ORDER</div>
+    <div class="s">${r.no} · MON 30 NOV 2026 · ${r.time}<br>ORDER FOR THE DAY</div><div class="rule">${rule}</div>
+    ${r.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${String(i+1).padStart(2,"0")}</b><span class="tx">${esc(it.t)}</span><span class="mk">${it.done?"✓":"·"}</span></div>`).join("")}
+    <div class="rule">${rule}</div><div class="tot"><span>ITEMS ${String(r.items.length).padStart(2,"0")}</span><span>DONE ${String(d).padStart(2,"0")}</span><span>LEFT ${String(r.items.length-d).padStart(2,"0")}</span></div>
+    <div class="foot">${d===r.items.length?"ALL SERVED · THANK YOU":"NO REFUNDS ON UNFINISHED DAYS"}</div><div class="bc"></div></div>`;
+  document.querySelectorAll(".rc .ln").forEach(el=>el.onclick=()=>{const it=state.receipt.items[+el.dataset.i];it.done=!it.done;play("pen");renderReceipt()});
+}
+function closeReceipt(){document.body.classList.remove("receipt");render()}
+document.getElementById("back").onclick=closeReceipt;
+document.getElementById("snd").onclick=()=>{muted=!muted;document.body.classList.toggle("muted",muted)};
+addEventListener("keydown",e=>{
+  if(document.body.classList.contains("receipt")){if(e.key==="Escape"||e.key.toLowerCase()==="n"){e.preventDefault();closeReceipt()}return}
+  if(e.metaKey&&e.key==="Enter"){e.preventDefault();doPrint();return}if(e.metaKey||e.ctrlKey||e.altKey)return;const k=norm(e);if(!k)return;e.preventDefault();press(k)});
 addEventListener("keyup",e=>{const k=norm(e);if(k)release(k)});
 function setMode(m){state.mode=m;document.body.dataset.mode=m;const t=m==="type"?"Typewriter":"Computer";
   document.getElementById("modeLabel").textContent=t;document.getElementById("cap").textContent="Fig. 04 — "+t;
-  document.getElementById("hint").textContent=m==="type"?"Type on your keyboard · Enter adds a line · ⌘↵ pulls the sheet":"Type a task or a /command · Enter runs it · /print sends it to the printer";render()}
+  document.getElementById("hint").textContent=m==="type"?"Type on your keyboard · Enter adds a line · ⌘↵ or PULL prints":"Type a task or a /command · Enter runs it · /print or PRINT prints";render()}
 document.getElementById("sw").onclick=()=>setMode(state.mode==="type"?"cli":"type");
 const q=new URLSearchParams(location.search);setMode(q.get("mode")==="cli"?"cli":"type");
 </script>
