@@ -127,6 +127,9 @@ The tool owns: its controls, its renderer, its export formats. Nothing else.
 - A "kitchen sink" demo tool using every component.
 - **Gate:** kitchen sink passes the acceptance checklist in both themes and on mobile.
 
+### Phase 1.5 — Design System page (after Phase 2)
+- Turn Tool 00 (Kit Demo) into a living D52 design-system reference: tokens, type, every component and state, patterns, both themes. Internal.
+
 ### Phase 2 — Pilot A: Brick Mosaic (generator)
 - Proves: image input, heavy canvas, project file with assets, IndexedDB.
 - **Gate:** checklist passes. Short retro → kit changes allowed here, in their own PRs.
