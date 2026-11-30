@@ -66,6 +66,8 @@ button:disabled{opacity:.35;cursor:default}
 .tiltwrap.on{box-shadow:0 40px 80px -24px rgba(0,0,0,.6),0 16px 32px -14px rgba(0,0,0,.4)}
 .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.38),rgba(255,255,255,0) 48%);mix-blend-mode:soft-light;opacity:0;transition:opacity .2s}
 .tiltwrap.on.hover .glare{opacity:1}
+.caption{z-index:3;align-items:center}.exframe{display:flex;align-items:center;gap:var(--space-3);color:var(--foreground)}
+.mobile-only{display:none!important}
 .camrow{display:flex;gap:var(--space-2);margin-top:var(--space-3)}.camrow .primary{flex:1}
 .fsw{width:12px;height:12px;border:1px solid var(--line);flex:none}
 .fsw.none{background:linear-gradient(135deg,transparent 45%,var(--muted) 45% 55%,transparent 55%)}#out.pan:active{cursor:grabbing}
@@ -123,6 +125,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
   .cards{overflow:visible}
   .export{position:sticky;bottom:0;background:var(--background);z-index:3}
   .tag,.caption,.hint{display:none}
+  .mobile-only{display:flex!important}.mobile-only[hidden]{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tiltwrap{transform:none!important}}
 </style>
@@ -170,7 +173,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 
       <section class="card">
         <div class="card-h"><span class="mono idx">03</span><h3>Frame</h3></div>
-        <p class="helper">A brick border around your mosaic.<br>Turn off Include frame to download without it.</p>
+        <p class="helper">A brick border around your mosaic.<br>Download it with or without, under the canvas.</p>
         <div class="seam"></div>
         <div class="group"><span class="mono muted glabel">Colour</span><div class="chips" id="frames"></div><input type="color" id="frameColor" hidden></div>
         <div id="frameOpts">
@@ -195,7 +198,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
     </div>
 
     <div class="export">
-      <div class="row" id="exFrameRow" style="margin-bottom:var(--space-2)"><span class="mono muted">Include frame</span><button class="switch" id="exFrame" role="switch" aria-checked="true" aria-label="Include frame in download"></button></div>
+      <div class="row mobile-only" id="exFrameRow" style="margin-bottom:var(--space-2)"><span class="mono muted">Include frame</span><button class="switch" id="exFrame" role="switch" aria-checked="true" aria-label="Include frame in download"></button></div>
       <div class="ebar">
         <select class="input mono" id="fmt" aria-label="Export format"><option>PNG</option><option>SVG</option></select>
         <button class="primary mono" id="dlBtn" title="Export (⌘E)">Download</button>
@@ -211,7 +214,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
     <div class="hint mono muted" id="hint">Drop an image or .brick file anywhere</div>
     <div class="tag mono muted"><div id="tagSize"></div><div id="tagParts"></div></div>
     <div class="frame"><span class="cross c1"></span><span class="cross c2"></span><span class="cross c3"></span><span class="cross c4"></span><div class="tiltwrap" id="tiltwrap"><canvas id="out"></canvas><div class="glare"></div></div></div>
-    <div class="caption mono muted"><span id="fig">Fig. 01 — Sample</span><span class="coords">21.44° N · 69.62° E</span></div>
+    <div class="caption mono muted"><span id="fig">Fig. 01 — Sample</span><span class="coords" id="coords">21.44° N · 69.62° E</span><span class="exframe" id="exFrameCap"><span>Include frame in download</span><button class="switch" id="exFrame2" role="switch" aria-label="Include frame in download"></button></span></div>
     <div class="overlay mono" id="dropOverlay" hidden>Drop an image or a .brick project</div>
     <div class="busy mono muted" id="busy" hidden>Reading image…</div>
     <div class="toast" id="toast" role="alert" hidden></div>
@@ -519,7 +522,8 @@ function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").
 function sync(){
   for(const k of["fill","studs","dither","grid","tilt"])$(k).setAttribute("aria-checked",S[k]);
   $("tiltwrap").classList.toggle("on",!!S.tilt);if(!S.tilt)resetTilt();
-  $("frameOpts").hidden=S.frame==="none";$("exFrameRow").hidden=S.frame==="none";$("exFrame").setAttribute("aria-checked",exFrame);$("mat").setAttribute("aria-checked",!!S.mat);
+  $("frameOpts").hidden=S.frame==="none";$("exFrameRow").hidden=S.frame==="none";$("exFrameCap").hidden=S.frame==="none";$("coords").hidden=S.frame!=="none";
+  $("exFrame").setAttribute("aria-checked",exFrame);$("exFrame2").setAttribute("aria-checked",exFrame);$("mat").setAttribute("aria-checked",!!S.mat);
   [...$("frameStyles").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.fs===(S.frameStyle||"tiles")));[...$("frameWs").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.fw===S.frameW));
   [...$("frames").children].forEach(b=>{b.setAttribute("aria-pressed",b.dataset.fr===S.frame);if(b.dataset.fr==="custom")b.firstChild.style.background=S.frameCustom});
   [...$("details").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.detail));
@@ -558,7 +562,7 @@ $("frames").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const id
 $("frameStyles").innerHTML=[["tiles","Tiles"],["bricks","Bricks"],["classic","Classic"]].map(([id,l])=>`<button class="pchip mono" data-fs="${id}">${l}</button>`).join("");
 $("frameStyles").onclick=e=>{const b=e.target.closest(".pchip");if(b&&b.dataset.fs!==S.frameStyle)commit({frameStyle:b.dataset.fs})};
 $("mat").onclick=()=>commit({mat:!S.mat});
-$("exFrame").onclick=()=>{exFrame=!exFrame;try{localStorage.setItem("d52.brick-mosaic.exFrame",exFrame?"1":"0")}catch(_){}sync()};
+$("exFrame").onclick=$("exFrame2").onclick=()=>{exFrame=!exFrame;try{localStorage.setItem("d52.brick-mosaic.exFrame",exFrame?"1":"0")}catch(_){}sync()};
 $("frameWs").innerHTML=[1,2,3,4].map(n=>`<button class="pchip mono" data-fw="${n}">${n}</button>`).join("");
 $("frameWs").onclick=e=>{const b=e.target.closest(".pchip");if(b&&+b.dataset.fw!==S.frameW)commit({frameW:+b.dataset.fw})};
 $("frameColor").onchange=e=>commit({frame:"custom",frameCustom:e.target.value.toUpperCase()});
