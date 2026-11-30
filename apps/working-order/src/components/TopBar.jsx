@@ -50,10 +50,10 @@ export const TopBar = ({
     setTheme(t);
   };
   return (
-  <header className="sticky top-0 z-40 -mx-4 mb-8 px-4 py-3" data-testid="top-bar">
-    <div className="mx-auto flex max-w-3xl items-center justify-end gap-2">
-      <div className="mr-auto flex items-center gap-3">
-        <span className="px-1.5 py-0.5 text-[16px] font-bold tracking-[-0.03em]" style={{ background: "var(--d52-accent)", color: "var(--d52-accent-fg)", fontFamily: "var(--font-display)" }}>
+  <header className="sticky top-6 z-40 -mx-4 mb-8 px-4 py-3" data-testid="top-bar">
+    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-2">
+      <div className="mr-auto flex basis-full items-center gap-3 pb-2 sm:basis-auto sm:pb-0">
+        <span className="whitespace-nowrap px-1.5 py-0.5 text-[16px] font-bold tracking-[-0.03em]" style={{ background: "var(--d52-accent)", color: "var(--d52-accent-fg)", fontFamily: "var(--font-display)" }}>
           Working Order
         </span>
         <span className="hidden text-[11px] uppercase tracking-[0.04em] text-[color:var(--d52-muted)] sm:inline" style={{ fontFamily: "var(--font-mono)" }}>Tool 04</span>

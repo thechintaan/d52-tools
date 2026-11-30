@@ -194,7 +194,8 @@ body {
 .wo-page {
   background-color: var(--d52-canvas) !important;
   background-image: radial-gradient(var(--d52-line) 1px, transparent 1px) !important;
-  background-size: 16px 16px;
+  background-size: 16px 16px !important; /* the page's inline background shorthand would reset it */
+  background-attachment: fixed;
 }
 .wo-page :focus-visible:not(input, textarea) { outline: 2px solid var(--d52-ring); outline-offset: 2px; } /* text fields show their own caret */
 
@@ -231,3 +232,11 @@ body {
 
 /* D52 primary action inside panels */
 .d52-primary { background: var(--d52-accent) !important; color: var(--d52-accent-fg) !important; border: 0 !important; }
+
+/* crosshair marks (same as the kit's Crosshairs) */
+:root { --wo-cross-inset: -20px; }
+@media (max-width: 640px) { :root { --wo-cross-inset: -10px; } }
+.wo-cross { width: 14px; height: 14px; color: var(--d52-tick); pointer-events: none; }
+.wo-cross::before, .wo-cross::after { content: ""; position: absolute; background: currentColor; }
+.wo-cross::before { left: 6px; top: 0; width: 1px; height: 14px; }
+.wo-cross::after { left: 0; top: 6px; width: 14px; height: 1px; }
