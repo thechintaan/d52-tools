@@ -310,10 +310,17 @@ function doPrint(){
   const sheet={items:items.map(t=>({t,done:false})),no:`WO-1130-${String(sheetNo).padStart(2,"0")}`,time:hh};
   state.lines=[];state.cur="";
   if(state.mode==="type"){
-    const w=document.querySelector(".tw-paperwrap"),p=document.getElementById("paper");play("twPull");w.classList.add("pulling");p.classList.add("out");
-    setTimeout(()=>{state.page=sheet;renderPage();w.classList.remove("pulling");p.classList.remove("out");p.style.visibility="hidden";
-      const tw=document.getElementById("typewriter"),r=tw.querySelector(".tw-carriage").getBoundingClientRect();tw.style.setProperty("--down",Math.max(0,innerHeight-r.top-150)+"px"); /* platen, knobs and the top of the body stay in view */
-      document.body.classList.add("receipt");printing=false;render()},800);
+    const p=document.getElementById("paper"),from=p.getBoundingClientRect(),tw=document.getElementById("typewriter");
+    const car=tw.querySelector(".tw-carriage").getBoundingClientRect();tw.style.setProperty("--down",Math.max(0,innerHeight-car.top-150)+"px");
+    const c=p.cloneNode(true);c.removeAttribute("id");   /* copy the sheet as typed, before the machine is reset */
+    c.querySelectorAll(".ln:last-child").forEach(l=>{if(l.querySelector(".ph"))l.remove()});
+    state.page=sheet;renderPage();document.body.classList.add("receipt");render();
+    const pg=document.querySelector(".pg");pg.style.opacity="0";const to=pg.getBoundingClientRect();Object.assign(c.style,{position:"fixed",left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",margin:"0",zIndex:"20",minHeight:"0",overflow:"hidden"});
+    document.body.append(c);p.style.visibility="hidden";play("twPull");
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    c.animate([{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px"}],
+      {duration:reduce?1:650,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}).onfinish=()=>{
+        pg.style.transition="opacity .14s";pg.style.opacity="1";setTimeout(()=>{c.remove();pg.style.transition=""},150);printing=false};
   }else{
     state.fan=sheet;state.log.push(`PRINTING ${items.length} LINES...`);render();renderFan();
     const f=document.getElementById("fan");f.style.maxHeight="0px";f.classList.add("on");play("dotMatrix",items.length+4);
@@ -338,9 +345,11 @@ function renderPage(){
   document.querySelectorAll(".pg .ln").forEach(el=>el.onclick=()=>{const it=state.page.items[+el.dataset.i];it.done=!it.done;play("pen");renderPage()});
 }
 function closeReceipt(){
-  if(!document.body.classList.contains("receipt"))return;
-  document.body.classList.remove("receipt");state.page=null;render();
-  const p=document.getElementById("paper");p.style.visibility="";p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull");
+  if(!document.body.classList.contains("receipt")||printing)return;
+  const pg=document.querySelector(".pg");
+  const done=()=>{document.body.classList.remove("receipt");state.page=null;render();
+    setTimeout(()=>{const p=document.getElementById("paper");p.style.visibility="";p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")},380)};
+  if(pg)pg.animate([{transform:"none",opacity:1},{transform:"translateY(-28px)",opacity:0}],{duration:220,easing:"ease-in",fill:"forwards"}).onfinish=done;else done();
 }
 document.getElementById("typewriter").addEventListener("click",e=>{if(document.body.classList.contains("receipt")){e.stopPropagation();closeReceipt()}},true);
 document.getElementById("back").onclick=closeReceipt;
