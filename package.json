@@ -1,0 +1,19 @@
+{
+  "name": "d52-tools",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --filter=@d52/demo",
+    "typecheck": "turbo run typecheck",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
+    "preview:assemble": "node scripts/assemble-preview.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "turbo": "2.11.13",
+    "typescript": "~5.9.3"
+  }
+}

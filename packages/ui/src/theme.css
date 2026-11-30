@@ -1,0 +1,48 @@
+/* D52 UI theme layer: maps tokens into Tailwind, sets base styles and the few shared utilities.
+   Import order in an app: tailwindcss → @d52/tokens/tokens.css → @d52/ui/theme.css */
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-tick: var(--tick);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+  --color-index: var(--index);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  *, ::before, ::after { border-radius: var(--radius-base); }
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--background); color: var(--foreground);
+    font-family: var(--font-display); font-size: var(--text-sm);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+}
+
+/* Mono uppercase label — the one label style for every tool (spec §3) */
+@utility label {
+  font-family: var(--font-mono); font-weight: 500; font-size: var(--text-2xs);
+  text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--muted);
+}
+@utility mono-ui {
+  font-family: var(--font-mono); font-weight: 500; font-size: var(--text-2xs);
+  text-transform: uppercase; letter-spacing: var(--tracking-label);
+}
+@utility dot-grid {
+  background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 16px 16px;
+}
