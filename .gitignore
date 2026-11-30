@@ -7,3 +7,4 @@ playwright-report
 *.tsbuildinfo
 .DS_Store
 apps/brick-studio/tokens.css
+apps/memo/tokens.css
