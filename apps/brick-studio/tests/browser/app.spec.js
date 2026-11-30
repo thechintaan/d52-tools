@@ -34,7 +34,7 @@ test('INT-RENDER-1 runtime boots and replaces the template', async ({ page }) =>
 test('INT-PLACE-7 empty hint appears for an empty mosaic', async ({ page }) => {
   await boot(page, [{ id: 'p1', name: 'Empty', doc: fullDoc([]), thumb: '', updatedAt: Date.now() }]);
   await page.locator('img[alt="Empty"], [style*="cursor:pointer"]').first().click();
-  await expect(page.locator('body')).toContainText('lay your first tile');
+  await expect(page.locator('body')).toContainText('to place bricks, then click a stud');
 });
 
 // INT-RENDER-2 — a restored/opened mosaic renders tiles with their true shape/color
