@@ -213,7 +213,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
       <div class="outbar">
         <span class="coords" id="coords">21.44° N · 69.62° E</span>
         <span class="exframe" id="exFrameCap"><span>Include frame</span><button class="switch" id="exFrame" role="switch" aria-label="Include frame in download"></button></span>
-        <select class="input mono" id="fmt" aria-label="Download format"><option>PNG</option><option>SVG</option></select>
+        <select class="input mono" id="fmt" aria-label="Download format"><option>PNG</option><option>JPEG</option><option>SVG</option></select>
         <button class="primary mono" id="dlBtn" title="Download (⌘E)">Download</button>
         <button class="btn sq" id="copyBtn" aria-label="Copy"><svg id="copyIcon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><rect x="4" y="4" width="8.5" height="8.5"/><path d="M10 4V1.5H1.5V10H4"/></svg></button>
       </div></div>
@@ -361,6 +361,7 @@ let exFrame=true;try{exFrame=localStorage.getItem("d52.brick-mosaic.exFrame")!==
 function asExported(fn){const keep=S.frame;if(!exFrame)S.frame="none";try{return fn()}finally{S.frame=keep}}
 async function exportFile(){
   const f=$("fmt").value,base=src.name+"-mosaic"+(frameHex()&&!exFrame?"-no-frame":"");
+  if(f==="JPEG"){const c=asExported(()=>drawMosaic(document.createElement("canvas"),20,1));const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));return writeFile(base+".jpg",b,[{description:"JPEG image",accept:{"image/jpeg":[".jpg",".jpeg"]}}],false,`${c.width} × ${c.height} px JPEG`)}
   if(f==="PNG"){const c=asExported(()=>drawMosaic(document.createElement("canvas"),20,1));const b=await new Promise(r=>c.toBlob(r));return writeFile(base+".png",b,[{description:"PNG image",accept:{"image/png":[".png"]}}],false,`${c.width} × ${c.height} px PNG`)}
   if(f==="SVG"){const t=asExported(svgText);return writeFile(base+".svg",new Blob([t],{type:"image/svg+xml"}),[{description:"SVG",accept:{"image/svg+xml":[".svg"]}}],false,t.slice(0,600)+"…")}
   const t=csvText();return writeFile(base+"-parts.csv",new Blob([t],{type:"text/csv"}),[{description:"CSV",accept:{"text/csv":[".csv"]}}],false,t);
@@ -381,7 +382,7 @@ async function writeFile(name,blob,types,isProject,previewText){
 async function copyOut(){
   const f=$("fmt").value;
   try{
-    if(f==="PNG"){const c=asExported(()=>drawMosaic(document.createElement("canvas"),20,1));const b=await new Promise(r=>c.toBlob(r));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}
+    if(f==="PNG"||f==="JPEG"){const c=asExported(()=>drawMosaic(document.createElement("canvas"),20,1));const b=await new Promise(r=>c.toBlob(r));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}
     else await navigator.clipboard.writeText(f==="SVG"?asExported(svgText):csvText());
     const ic=$("copyIcon");const old=ic.innerHTML;ic.innerHTML='<path d="M2 7.5 5.5 11 12 3.5"/>';setTimeout(()=>ic.innerHTML=old,1500);
   }catch(e){fail("Couldn’t copy here. Use Download instead.")}
@@ -632,7 +633,7 @@ addEventListener("resize",render);
 (async()=>{
   try{const t=localStorage.getItem("d52.theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
   const q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.dataset.theme=q.get("theme");
-  try{const f=localStorage.getItem("d52.brick-mosaic.fmt");if(f&&f!=="CSV")$("fmt").value=f}catch(_){}
+  try{const f=localStorage.getItem("d52.brick-mosaic.fmt");if(f&&["PNG","JPEG","SVG"].includes(f))$("fmt").value=f}catch(_){}
   setSource("sunset-sample",1600,1200,sampleCanvas(),"");
   let restored=false;
   try{const a=localStorage.getItem("d52.brick-mosaic.autosave");if(a&&!q.has("fresh")&&a!==snap()){await restore(a);restored=true}}catch(_){}
