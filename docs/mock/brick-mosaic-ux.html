@@ -172,6 +172,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
         <div class="seam"></div>
         <div class="row"><span class="mono muted">Brick frame</span></div>
         <div class="chips" id="frames"></div><input type="color" id="frameColor" hidden>
+        <div id="frameOpts"><div class="row" style="margin-top:var(--space-2)"><span class="mono muted">Style</span><div class="chips" id="frameStyles"></div></div>
+        <div class="row"><span class="mono muted">Thickness</span><div class="chips" id="frameWs"></div></div>
+        <div class="row"><span class="mono muted">White mat</span><button class="switch" id="mat" role="switch" aria-label="White mat"></button></div></div>
         <div class="row" style="margin-top:var(--space-2)"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
         <span hidden><button id="dither"></button><span id="ditherNest"></span><input id="str"><span id="strv"></span></span>
         <div class="row"><span class="mono muted">Grid lines</span><button class="switch" id="grid" role="switch" aria-label="Grid lines"></button></div>
@@ -224,10 +227,27 @@ const PALETTES = {
   Pastel:["#3F3691","#E1D5ED","#F6D7B3","#C2DAB8","#ADC3C0","#FF879C","#FFF03A","#FFFFFF"]
 };
 const FORMATS = [["original","Original",null],["1:1","1:1",1],["4:5","4:5",4/5],["3:4","3:4",3/4],["9:16","9:16",9/16],["16:9","16:9",16/9]];
-const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Real",custom:null,studs:true,dither:false,strength:0,grid:false,frame:"red",frameCustom:"#E8480C",tilt:true};
-const FRAMES=[["none","None",null],["red","Red","#E3000B"],["yellow","Yellow","#FFD500"],["blue","Blue","#006CB7"],["green","Green","#00A651"],["black","Black","#0A0D12"],["white","White","#F5F5F5"],["custom","Custom",null]];
-const frameHex=()=>S.frame==="custom"?S.frameCustom:(FRAMES.find(f=>f[0]===S.frame)||[])[2]||null;
-const FB=2; // frame width in studs
+const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Real",custom:null,studs:true,dither:false,strength:0,grid:false,frame:"red",frameCustom:"#E8480C",frameW:2,frameStyle:"tiles",mat:false,tilt:true};
+const FRAMES=[["none","None",null],["red","Red","#E3000B"],["yellow","Yellow","#FFD500"],["blue","Blue","#006CB7"],["green","Green","#00A651"],["black","Black","#0A0D12"],["white","White","#F5F5F5"],["mixed","Mixed",null],["custom","Custom",null]];
+const frameHex=()=>S.frame==="custom"?S.frameCustom:S.frame==="mixed"?"#C91A09":(FRAMES.find(f=>f[0]===S.frame)||[])[2]||null;
+const frameK=(w,h)=>Math.max(1,Math.round(Math.max(w,h)/40)); // one frame stud = k mosaic studs, so frames stay in proportion
+const FB=(w,h)=>(S.frameW||2)*frameK(w,h); // frame thickness in mosaic studs
+// frame pieces in stud units. tiles: smooth 1-deep runs, staggered. bricks: 2-deep 2x4 bricks where the
+// thickness allows, staggered. classic: one smooth piece per side (studs drawn along the top).
+function frameTiles(W,H,B,style,k){
+  const t=[];
+  if(style==="classic"){t.push({x:0,y:0,w:W,h:B,top:1},{x:0,y:H-B,w:W,h:B},{x:0,y:B,w:B,h:H-2*B},{x:W-B,y:B,w:B,h:H-2*B});return t}
+  const run=(n,off)=>{const out=[];let left=n;if(off&&left>2*k){out.push(2*k);left-=2*k}
+    while(left>=6*k){out.push(4*k);left-=4*k}if(left>4*k){const a=Math.ceil(left/2);out.push(a,left-a);left=0}if(left>0)out.push(left);return out};
+  const groups=[];let r=0;while(r<B){const d=Math.min(B-r,style==="bricks"&&B-r>=2*k?2*k:k);groups.push([r,d]);r+=d}
+  groups.forEach(([r,d],gi)=>{
+    for(const y of[r,H-r-d]){let x=0;for(const L of run(W,gi%2===1))t.push({x,y,w:L,h:d}),x+=L}
+    for(const x of[r,W-r-d]){let y=B;for(const L of run(H-2*B,gi%2===0))t.push({x,y,w:d,h:L}),y+=L}});
+  return t}
+const MIXED=["#C91A09","#F2CD37","#0055BF","#237841","#FE8A18","#E4ADC8","#9FC3E9","#BBE90B","#FFFFFF","#A0A5A9","#3F3691","#36AEBF"];
+const pieceHex=(i,fh)=>S.frame==="mixed"?MIXED[(i*7+3)%MIXED.length]:fh;
+const MAT="#F4F2EC";
+const matW=(w,h)=>S.mat&&frameHex()?Math.max(2,Math.round(Math.max(w,h)*.07)):0;
 const shade=(rgb,a)=>rgb.map(v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a)))));
 const DETAILS=[32,64,96,128];
 const STUD_CM = 0.8, MAX_COLOURS = 16;
@@ -290,7 +310,7 @@ function imageFromDataURL(name,w,h,dataURL){
 }
 
 /* ---------- state, history, persistence ---------- */
-const normal=o=>({frame:"red",frameCustom:"#E8480C",tilt:true,...o,palette:"Real",dither:false,detail:DETAILS.reduce((a,b)=>Math.abs(b-o.detail)<Math.abs(a-o.detail)?b:a)});
+const normal=o=>({frame:"red",frameCustom:"#E8480C",frameW:2,frameStyle:"tiles",mat:false,tilt:true,...o,palette:"Real",dither:false,detail:DETAILS.reduce((a,b)=>Math.abs(b-o.detail)<Math.abs(a-o.detail)?b:a)});
 const snap=()=>JSON.stringify({S,img:src&&{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL},isSample});
 function pushHistory(prev){past.push(prev);if(past.length>100)past.shift();future=[];changed()}
 function commit(patch){const prev=snap();S={...S,...patch};pushHistory(prev);sync();render()}
@@ -407,30 +427,40 @@ function compute(){
   const counts=new Array(P.length).fill(0);idx.forEach(v=>counts[v]++);lastCounts=counts;
 }
 function drawMosaic(cv,s,dpr){
-  const {w,h,idx,P}=grid,fh=frameHex(),B=fh?FB:0;cv.width=(w+2*B)*s*dpr;cv.height=(h+2*B)*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
-  if(fh){const c=hex2rgb(fh),W=w+2*B,H=h+2*B;
-    x.fillStyle=fh;x.fillRect(0,0,W*s,H*s);
-    for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){if(xx>=B&&xx<W-B&&yy>=B&&yy<H-B)continue;
-      x.fillStyle=`rgba(0,0,0,.10)`;x.fillRect(xx*s,yy*s+s-Math.max(1,s*.06),s,Math.max(1,s*.06));
-      const cx=xx*s+s/2,cy=yy*s+s/2,r=s*.32;x.fillStyle=`rgb(${shade(c,-.28)})`;x.beginPath();x.arc(cx+s*.05,cy+s*.07,r,0,7);x.fill();
-      const g=x.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,`rgb(${shade(c,.35)})`);g.addColorStop(1,`rgb(${c})`);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
-    x.fillStyle="rgba(0,0,0,.35)";x.fillRect(B*s-1,B*s-1,w*s+2,h*s+2);
+  const {w,h,idx,P}=grid,fh=frameHex(),F=fh?FB(w,h):0,M=matW(w,h),B=F+M;cv.width=(w+2*B)*s*dpr;cv.height=(h+2*B)*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+  if(fh){const W=w+2*B,H=h+2*B,g=Math.max(1,s*.07),style=S.frameStyle||"tiles";
+    x.fillStyle=`rgb(${shade(hex2rgb(fh),-.45)})`;x.fillRect(0,0,W*s,H*s);
+    const k=frameK(w,h),G=Math.max(1,s*k*.07);frameTiles(W,H,F,style,k).forEach((t,i)=>{const c=hex2rgb(pieceHex(i,fh)),g=G,X=t.x*s+g/2,Y=t.y*s+g/2,TW=t.w*s-g,TH=t.h*s-g,hz=t.w>=t.h;
+      if(style==="bricks"){x.fillStyle=`rgb(${c})`;x.fillRect(X,Y,TW,TH);x.fillStyle=`rgb(${shade(c,-.18)})`;x.fillRect(X,Y+TH-Math.max(1,g*.7),TW,Math.max(1,g*.7));
+        for(let yy=t.y;yy+k<=t.y+t.h;yy+=k)for(let xx=t.x;xx+k<=t.x+t.w;xx+=k)stud(x,(xx+k/2)*s,(yy+k/2)*s,s*k,c);return}
+      const gr=hz?x.createLinearGradient(0,Y,0,Y+TH):x.createLinearGradient(X,0,X+TW,0);
+      gr.addColorStop(0,`rgb(${shade(c,.22)})`);gr.addColorStop(Math.min(.18,s*k*.9/(hz?TH:TW)),`rgb(${c})`);gr.addColorStop(Math.max(.82,1-s*k*.9/(hz?TH:TW)),`rgb(${c})`);gr.addColorStop(1,`rgb(${shade(c,-.18)})`);
+      x.fillStyle=gr;x.fillRect(X,Y,TW,TH);
+      x.fillStyle="rgba(255,255,255,.28)";if(hz)x.fillRect(X+g,Y+g*.6,TW-2*g,Math.max(1,g*.6));else x.fillRect(X+g*.6,Y+g,Math.max(1,g*.6),TH-2*g);
+      if(t.top){const n=Math.max(2,Math.round(t.w/(t.h*2.6))),gap=t.w/n;for(let q=0;q<n;q++)stud(x,(gap*(q+.5))*s,t.h*s*.5,t.h*s*1.05,c)}});
+    if(M){x.fillStyle=MAT;x.fillRect(F*s,F*s,(W-2*F)*s,(H-2*F)*s);x.fillStyle="rgba(0,0,0,.18)";x.fillRect(F*s,F*s,(W-2*F)*s,Math.max(1,s*.15));}
+    x.fillStyle="rgba(0,0,0,.4)";x.fillRect(B*s-1,B*s-1,w*s+2,h*s+2);
     x.translate(B*s,B*s)}
-  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const p=P[idx[yy*w+xx]];x.fillStyle=`rgb(${p})`;x.fillRect(xx*s,yy*s,s,s);
+  x.save();x.setTransform(1,0,0,1,0,0);const o=B*s*dpr,E=v=>Math.round(o+v*s*dpr); // integer device-pixel edges: no hairline seams
+  for(let yy=0;yy<h;yy++){const Y0=E(yy),Y1=E(yy+1);for(let xx=0;xx<w;xx++){const X0=E(xx);x.fillStyle=`rgb(${P[idx[yy*w+xx]]})`;x.fillRect(X0,Y0,E(xx+1)-X0,Y1-Y0)}}
+  x.restore();
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const p=P[idx[yy*w+xx]];
     if(S.studs&&s>=4){const cx=xx*s+s/2,cy=yy*s+s/2,r=s*.32;x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.arc(cx+s*.05,cy+s*.06,r,0,7);x.fill();
       x.fillStyle=`rgb(${p.map(v=>Math.min(255,v+22))})`;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
     if(S.grid){x.strokeStyle="rgba(0,0,0,.28)";x.lineWidth=.5;x.strokeRect(xx*s,yy*s,s,s)}}
   return cv;
 }
-function svgText(){const {w,h,idx,hex}=grid,fh=frameHex(),B=fh?FB:0;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x+B}" y="${y+B}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
-  let f="";if(fh){f=`<rect width="${w+2*B}" height="${h+2*B}" fill="${fh}"/>`;for(let y=0;y<h+2*B;y++)for(let x=0;x<w+2*B;x++)if(x<B||x>=w+B||y<B||y>=h+B)f+=`<circle cx="${x+.5}" cy="${y+.5}" r=".32" fill="${fh}" stroke="rgba(0,0,0,.18)" stroke-width=".04"/>`}
+function stud(x,cx,cy,s,c){const r=s*.32;x.fillStyle=`rgb(${shade(c,-.28)})`;x.beginPath();x.arc(cx+s*.05,cy+s*.07,r,0,7);x.fill();
+  const g=x.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,`rgb(${shade(c,.35)})`);g.addColorStop(1,`rgb(${c})`);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function svgText(){const {w,h,idx,hex}=grid,fh=frameHex(),F=fh?FB(w,h):0,M=matW(w,h),B=F+M;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x+B}" y="${y+B}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
+  let f="";if(fh){f=`<rect width="${w+2*B}" height="${h+2*B}" fill="rgb(${shade(hex2rgb(fh),-.45)})"/>`+frameTiles(w+2*B,h+2*B,F,S.frameStyle||"tiles",frameK(w,h)).map((t,i)=>`<rect x="${t.x+.035}" y="${t.y+.035}" width="${t.w-.07}" height="${t.h-.07}" fill="${pieceHex(i,fh)}"/>`).join("")+(M?`<rect x="${F}" y="${F}" width="${w+2*M}" height="${h+2*M}" fill="${MAT}"/>`:"")}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w+2*B} ${h+2*B}" shape-rendering="crispEdges">${f}${r}</svg>`}
 function csvText(){const m=new Map();grid.idx.forEach(i=>{const h=grid.hex[i];m.set(h,(m.get(h)||0)+1)});return "colour,hex,count\n"+[...m].sort((a,b)=>b[1]-a[1]).map(([h,n],i)=>[i+1,h,n].join(",")).join("\n")}
 let raf=0,scale=1;
 function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
   compute();const st=$("stage");const mobile=innerWidth<768;const {w,h}=grid;
   const maxW=st.clientWidth-(mobile?72:120),maxH=st.clientHeight-(mobile?72:150);
-  const B=frameHex()?FB:0;scale=Math.max(2,Math.min(maxW/(w+2*B),maxH/(h+2*B)));drawMosaic($("out"),scale,2);$("out").style.width=(w+2*B)*scale+"px";$("out").style.height=(h+2*B)*scale+"px";
+  const B=(frameHex()?FB(w,h):0)+matW(w,h);scale=Math.max(2,Math.min(maxW/(w+2*B),maxH/(h+2*B)));drawMosaic($("out"),scale,2);$("out").style.width=(w+2*B)*scale+"px";$("out").style.height=(h+2*B)*scale+"px";
   const used=new Set(Array.from(grid.idx,i=>grid.hex[i])).size, pl=place(w,h), pan=S.fill&&(pl.canPanX||pl.canPanY);
   $("out").classList.toggle("pan",pan);
   $("hint").textContent=live?"● Live — press Take photo to keep a frame":pan?"Drag the mosaic to reposition":"Drop an image or .brick file anywhere";
@@ -475,6 +505,8 @@ function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").
 function sync(){
   for(const k of["fill","studs","dither","grid","tilt"])$(k).setAttribute("aria-checked",S[k]);
   $("tiltwrap").classList.toggle("on",!!S.tilt);if(!S.tilt)resetTilt();
+  $("frameOpts").hidden=S.frame==="none";$("mat").setAttribute("aria-checked",!!S.mat);
+  [...$("frameStyles").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.fs===(S.frameStyle||"tiles")));[...$("frameWs").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.fw===S.frameW));
   [...$("frames").children].forEach(b=>{b.setAttribute("aria-pressed",b.dataset.fr===S.frame);if(b.dataset.fr==="custom")b.firstChild.style.background=S.frameCustom});
   [...$("details").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.detail));
   $("ditherNest").classList.toggle("off",!S.dither);$("str").value=S.strength;$("strv").textContent=S.strength+"%";
@@ -505,10 +537,15 @@ $("customBox").addEventListener("click",e=>{
   if(e.target.id==="addColour")commit({custom:[...S.custom,"#808080"]});
 });
 for(const k of["fill","studs","grid","tilt"])$(k).onclick=()=>commit({[k]:!S[k]});
-$("frames").innerHTML=FRAMES.map(([id,l,h])=>`<button class="pchip mono" data-fr="${id}"><span class="fsw${id==="none"?" none":""}" style="${h?"background:"+h:""}"></span>${l}</button>`).join("");
+$("frames").innerHTML=FRAMES.map(([id,l,h])=>`<button class="pchip mono" data-fr="${id}"><span class="fsw${id==="none"?" none":""}" style="${h?"background:"+h:id==="mixed"?"background:conic-gradient(#C91A09 0 25%,#F2CD37 0 50%,#0055BF 0 75%,#237841 0)":""}"></span>${l}</button>`).join("");
 $("frames").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const id=b.dataset.fr;
   if(id==="custom"){const i=$("frameColor");i.value=S.frameCustom.toLowerCase();i.click();if(S.frame!=="custom")commit({frame:"custom"});return}
   if(id!==S.frame)commit({frame:id})};
+$("frameStyles").innerHTML=[["tiles","Tiles"],["bricks","Bricks"],["classic","Classic"]].map(([id,l])=>`<button class="pchip mono" data-fs="${id}">${l}</button>`).join("");
+$("frameStyles").onclick=e=>{const b=e.target.closest(".pchip");if(b&&b.dataset.fs!==S.frameStyle)commit({frameStyle:b.dataset.fs})};
+$("mat").onclick=()=>commit({mat:!S.mat});
+$("frameWs").innerHTML=[1,2,3,4].map(n=>`<button class="pchip mono" data-fw="${n}">${n}</button>`).join("");
+$("frameWs").onclick=e=>{const b=e.target.closest(".pchip");if(b&&+b.dataset.fw!==S.frameW)commit({frameW:+b.dataset.fw})};
 $("frameColor").onchange=e=>commit({frame:"custom",frameCustom:e.target.value.toUpperCase()});
 /* 3D tilt + glare (preview only) */
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
