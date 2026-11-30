@@ -472,9 +472,25 @@ function drawMosaic(cv,s,dpr){
 }
 function stud(x,cx,cy,s,c){const r=s*.32;x.fillStyle=`rgb(${shade(c,-.28)})`;x.beginPath();x.arc(cx+s*.05,cy+s*.07,r,0,7);x.fill();
   const g=x.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,`rgb(${shade(c,.35)})`);g.addColorStop(1,`rgb(${c})`);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
-function svgText(){const {w,h,idx,hex}=grid,fh=frameHex(),F=fh?FB(w,h):0,M=matW(w,h),B=F+M;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x+B}" y="${y+B}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
-  let f="";if(fh){f=`<rect width="${w+2*B}" height="${h+2*B}" fill="rgb(${shade(hex2rgb(fh),-.45)})"/>`+frameTiles(w+2*B,h+2*B,F,S.frameStyle||"tiles",frameK(w,h)).map((t,i)=>`<rect x="${t.x+.035}" y="${t.y+.035}" width="${t.w-.07}" height="${t.h-.07}" fill="${pieceHex(i,fh)}"/>`).join("")+(M?`<rect x="${F}" y="${F}" width="${w+2*M}" height="${h+2*M}" fill="${MAT}"/>`:"")}
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w+2*B} ${h+2*B}" shape-rendering="crispEdges">${f}${r}</svg>`}
+// SVG mirrors the canvas: bricks, studs (one shared <symbol>, lightened with a white overlay so it suits any colour),
+// grid lines and the frame with its seams, studs and mat. Coordinates are in studs.
+function svgText(){
+  const {w,h,idx,hex}=grid,fh=frameHex(),F=fh?FB(w,h):0,M=matW(w,h),B=F+M,W=w+2*B,H=h+2*B,k=frameK(w,h),style=S.frameStyle||"tiles";
+  const n=v=>+v.toFixed(3),use=(x,y,z=1)=>z===1?`<use href="#s" x="${n(x)}" y="${n(y)}"/>`:`<use href="#s" transform="translate(${n(x)} ${n(y)}) scale(${n(z)})"/>`;
+  const defs=`<defs><radialGradient id="hl" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient>`+
+    `<symbol id="s" viewBox="0 0 1 1" width="1" height="1" overflow="visible"><circle cx=".55" cy=".56" r=".32" fill="#000" fill-opacity=".22"/><circle cx=".5" cy=".5" r=".32" fill="url(#hl)"/></symbol></defs>`;
+  let f="";
+  if(fh){f=`<rect width="${W}" height="${H}" fill="rgb(${shade(hex2rgb(fh),-.45)})"/>`;
+    const g=.07*k;
+    frameTiles(W,H,F,style,k).forEach((t,i)=>{f+=`<rect x="${n(t.x+g/2)}" y="${n(t.y+g/2)}" width="${n(t.w-g)}" height="${n(t.h-g)}" fill="${pieceHex(i,fh)}"/>`;
+      if(style==="bricks")for(let yy=t.y;yy+k<=t.y+t.h;yy+=k)for(let xx=t.x;xx+k<=t.x+t.w;xx+=k)f+=use(xx,yy,k);
+      if(t.top){const q=Math.max(2,Math.round(t.w/(t.h*2.6))),gap=t.w/q,z=t.h*1.05;for(let j=0;j<q;j++)f+=use(gap*(j+.5)-z/2,t.h*.5-z/2,z)}});
+    if(M)f+=`<rect x="${F}" y="${F}" width="${w+2*M}" height="${h+2*M}" fill="${MAT}"/>`;
+    f+=`<rect x="${B-.06}" y="${B-.06}" width="${w+.12}" height="${h+.12}" fill="#000" fill-opacity=".4"/>`}
+  let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x+B}" y="${y+B}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
+  let st="";if(S.studs)for(let y=0;y<h;y++)for(let x=0;x<w;x++)st+=use(x+B,y+B);
+  let gl="";if(S.grid){for(let x=0;x<=w;x++)gl+=`M${x+B} ${B}v${h}`;for(let y=0;y<=h;y++)gl+=`M${B} ${y+B}h${w}`;gl=`<path d="${gl}" stroke="#000" stroke-opacity=".28" stroke-width=".04" fill="none"/>`}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W*20}" height="${H*20}">${defs}<g shape-rendering="crispEdges">${f}${r}</g>${st}${gl}</svg>`}
 function csvText(){const m=new Map();grid.idx.forEach(i=>{const h=grid.hex[i];m.set(h,(m.get(h)||0)+1)});return "colour,hex,count\n"+[...m].sort((a,b)=>b[1]-a[1]).map(([h,n],i)=>[i+1,h,n].join(",")).join("\n")}
 let raf=0,scale=1;
 function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
