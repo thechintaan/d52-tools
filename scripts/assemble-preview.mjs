@@ -1,4 +1,4 @@
-// Builds the preview site (Vercel): tools index at /, kit demo at /demo/, Mosaic prototype at /prototype/, Bricks at /bricks/.
+// Builds the preview site (Vercel): tools index at /, kit demo at /demo/, Mosaic prototype at /prototype/, Bricks at /bricks/, Pookie Memo at /memo/.
 import { execSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 
@@ -14,4 +14,5 @@ cpSync("apps/demo/dist", "preview/demo", { recursive: true });
 cpSync("docs/mock/brick-mosaic-ux.html", "preview/prototype/index.html");
 mkdirSync("preview/bricks", { recursive: true });
 for (const f of ["index.html", "Brick Studio.dc.html", "support.js", "tokens.css", "vendor"]) cpSync(`apps/brick-studio/${f}`, `preview/bricks/${f}`, { recursive: true });
+cpSync("apps/memo", "preview/memo", { recursive: true, filter: f => !/(package\.json|README\.md)$/.test(f) });
 console.log("preview/ assembled");

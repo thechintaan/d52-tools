@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pookie Memo</title>
+  <link rel="stylesheet" href="css/wall.css?v=23" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><span>Pookie</span><span>Memo</span></div>
+      <div class="toggle" id="viewToggle" role="tablist">
+        <button data-view="collection" class="active">Collection</button>
+        <button data-view="week">Weekly</button>
+        <button id="globeBtn" class="databtn globe-toggle" title="Globe view" aria-label="Globe view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+      <div class="actions">
+        <button id="newCollBtn" class="primary">New Collection</button>
+        <button id="addBtn" class="primary">Add Memo</button>
+        <button id="dataBtn" class="databtn" title="Data &amp; backup" aria-label="Data and backup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="ruler" aria-hidden="true"></div>
+
+    <section id="weekstrip" class="weekstrip" aria-label="This week's memos"></section>
+
+    <main id="wall" class="wall" aria-label="Your memory wall"></main>
+
+    <div id="empty" class="empty" hidden>
+      <p class="empty-title">No stamps yet</p>
+      <p class="empty-sub">Punch your first memory to start the wall.</p>
+    </div>
+  </div>
+
+  <section id="screen-collection" class="screen" hidden></section>
+  <section id="screen-detail" class="screen" hidden></section>
+
+  <script src="js/vendor/heic2any.min.js"></script>
+  <script src="js/storage.js?v=23"></script>
+  <script src="js/capture.js?v=23"></script>
+  <script src="js/batch.js?v=23"></script>
+  <script type="module" src="js/gesture.js?v=2"></script>
+  <script src="js/globe.js?v=23"></script>
+  <script src="js/share.js?v=23"></script>
+  <script src="js/wall.js?v=23"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "@d52/memo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pookie Memo — a memory wall of photo stamps. Moved in from the pookie-memo repo as-is (static, no build step). Website first (D15); the Chrome extension files (manifest, panel, background) stay for later."
+}
