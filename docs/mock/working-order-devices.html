@@ -96,7 +96,7 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 
 /* ================= COMPUTER (CLI) ================= */
 #computer{--cb:#E3DAC5;--cb-hi:#F0E9D8;--cb-lo:#C9BEA4;--cb-line:#B5A98D;width:1080px;position:relative}
-.pc{position:relative;height:500px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
+.pc{position:relative;height:516px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
   box-shadow:0 34px 60px -24px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.12);padding:24px}
 .pc .slot{position:absolute;right:110px;top:0;width:240px;z-index:3;height:10px;border-radius:0 0 4px 4px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.8)}
 .pc .slot-l{position:absolute;right:110px;top:12px;width:240px;text-align:center;font:600 8px/1 var(--mono);letter-spacing:.2em;color:#7C735F}
@@ -159,7 +159,7 @@ body.receipt #typewriter:hover{transform:translateY(calc(var(--down,560px) - 14p
 .back{font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--fg);background:none;border:1px solid var(--line);padding:11px 14px;cursor:pointer}
 
 /* computer printout: a slot under the screen, continuous dot-matrix paper the same width as the screen */
-.pc .pslot{position:absolute;left:44px;width:528px;top:462px;height:10px;border-radius:3px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.5);z-index:3}
+.pc .pslot{position:absolute;left:calc(50% - 350px);width:700px;top:490px;height:11px;border-radius:3px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.5);z-index:3}
 .fan{position:absolute;left:50px;width:516px;top:467px;max-height:0;overflow:hidden;z-index:2;background:#F7F3E8;color:#1F1E1D;font:400 15px/1.6 var(--crt);text-transform:uppercase;
   padding:0 38px;box-shadow:0 10px 18px -8px rgba(0,0,0,.6);
   background-image:radial-gradient(circle,#111210 3.2px,transparent 3.6px),radial-gradient(circle,#111210 3.2px,transparent 3.6px),
@@ -186,15 +186,16 @@ body.receipt #typewriter:hover{transform:translateY(calc(var(--down,560px) - 14p
 body.receipt #computer{transform:translate(var(--cx,0px),var(--cy,-300px));cursor:pointer}
 .rview{transition:padding .5s cubic-bezier(.22,1,.36,1)}
 body[data-mode="cli"] .rview{bottom:0;padding-top:var(--cli-top,156px)}
-.rcpt{width:516px;background:#F7F3E8;color:#1F1E1D;font:400 15px/1.6 var(--crt);text-transform:uppercase;padding:18px 38px 22px;overflow:hidden;
+.rcpt{width:684px;background:#F7F3E8;color:#1F1E1D;font:400 19px/1.65 var(--crt);text-transform:uppercase;padding:24px 56px 30px;overflow:hidden;
   box-shadow:0 18px 26px -14px rgba(0,0,0,.6);
   background-image:radial-gradient(circle,#111210 3.2px,transparent 3.6px),radial-gradient(circle,#111210 3.2px,transparent 3.6px),
-    linear-gradient(90deg,transparent 26px,rgba(0,0,0,.18) 26px 27px,transparent 27px calc(100% - 27px),rgba(0,0,0,.18) calc(100% - 27px) calc(100% - 26px),transparent 0);
-  background-size:26px 24px,26px 24px,100% 100%;background-position:0 6px,100% 6px,0 0;background-repeat:repeat-y,repeat-y,no-repeat}
+    linear-gradient(90deg,transparent 34px,rgba(0,0,0,.18) 34px 35px,transparent 35px calc(100% - 35px),rgba(0,0,0,.18) calc(100% - 35px) calc(100% - 34px),transparent 0);
+  background-size:34px 28px,34px 28px,100% 100%;background-position:0 8px,100% 8px,0 0;background-repeat:repeat-y,repeat-y,no-repeat}
 .rcpt .ln{display:flex;gap:12px;cursor:pointer}.rcpt .ln b{font-weight:400;color:#6E6A60}
 .rcpt .ln.done .tx{color:#8A8478;text-decoration:line-through;text-decoration-color:#C83B2B;text-decoration-thickness:2px}
 .rcpt .ln .mk{margin-left:auto;color:#6E6A60}.rcpt .ln.done .mk{color:#C83B2B}.rcpt .dim{color:#6E6A60}
-.choices{display:flex;gap:10px;justify-content:center}
+.choices{display:flex;gap:10px;justify-content:center;transition:opacity .2s}
+body.printing .choices{opacity:0;pointer-events:none}   /* choices appear once the sheet is out */
 body.receipt #paper{visibility:hidden}                         /* the machine's own sheet is hidden while a sheet is out */
 header::before{content:"";position:fixed;left:24px;right:0;top:24px;height:72px;background:var(--bg);border-bottom:1px solid var(--line);z-index:-1;opacity:0;transition:opacity .3s}
 body.receipt[data-mode="cli"] header::before{opacity:1}       /* the raised computer slides up behind the header band */
@@ -332,15 +333,14 @@ function submit(){
 /* ---------- where things sit when a sheet is out ----------
    Typewriter: page in the centre, the machine slides DOWN and peeks at the bottom.
    Computer:  the machine slides UP so its printer slot is centred at the top; the receipt hangs from it. */
-function rest(el){const t=el.style.transition,a=el.style.animation,tf=el.style.transform;el.style.transition="none";el.style.animation="none";el.style.transform="none";const r=el.getBoundingClientRect();el.style.transform=tf;el.style.animation=a;void el.offsetWidth;el.style.transition=t;return r}
+/* layout position (page coordinates without transforms or animations), so measuring never disturbs a machine */
+function at(el){let x=0,y=0,e=el;while(e){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return {x,y,w:el.offsetWidth,h:el.offsetHeight}}
 function placeMachines(){
-  const tw=$("typewriter");if(getComputedStyle(tw).display!=="none"){const car=rest(tw),c=tw.querySelector(".tw-carriage").getBoundingClientRect(),off=c.top-tw.getBoundingClientRect().top;
-    tw.style.setProperty("--down",Math.max(0,innerHeight-(car.top+off)-150)+"px")}
-  const pc=$("computer");if(getComputedStyle(pc).display!=="none"){
-    const t=pc.style.transition,an=pc.style.animation,tf=pc.style.transform;pc.style.transition="none";pc.style.animation="none";pc.style.transform="none";
-    const sr=pc.querySelector(".pslot").getBoundingClientRect();pc.style.transform=tf;pc.style.animation=an;void pc.offsetWidth;pc.style.transition=t;   // slot at rest
-    const centre=24+(innerWidth-24)/2, topY=200;                        // receipt hangs from y=200, centred
-    pc.style.setProperty("--cx",(centre-(sr.left+sr.width/2))+"px");pc.style.setProperty("--cy",(topY-sr.bottom)+"px");
+  const tw=$("typewriter");if(getComputedStyle(tw).display!=="none"){const c=at(tw.querySelector(".tw-carriage"));
+    tw.style.setProperty("--down",Math.max(0,innerHeight-c.y-150)+"px")}             // platen, knobs and the top of the body stay in view
+  const pc=$("computer");if(getComputedStyle(pc).display!=="none"){const sl=at(pc.querySelector(".pslot"));
+    const centre=24+(innerWidth-24)/2, topY=200;                                     // the receipt hangs from y=200, centred
+    pc.style.setProperty("--cx",Math.round(centre-(sl.x+sl.w/2))+"px");pc.style.setProperty("--cy",(topY-(sl.y+sl.h))+"px");
     document.documentElement.style.setProperty("--cli-top",(topY-24)+"px")}
 }
 
@@ -352,9 +352,9 @@ function renderSheet(){
     ? `<div class="pg"><div class="head"><span>working order · ${sh.no.toLowerCase()}</span><span>mon 30 nov 2026 · ${sh.time}</span></div>`+
       sh.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${p2(i+1)}</b><span class="tx">${esc(it.t)}</span></div>`).join("")+
       `<div class="sp"></div><div class="foot"><span>${t.n} items · ${t.d} done · ${t.l} left</span><span>${t.l?"onward.":"all done."}</span></div></div>`
-    : `<div class="rcpt"><div>WORKING ORDER · ${sh.no}</div><div class="dim">MON 30 NOV 2026 · ${sh.time}</div><div class="dim">${"-".repeat(40)}</div>`+
+    : `<div class="rcpt"><div>WORKING ORDER · ${sh.no}</div><div class="dim">MON 30 NOV 2026 · ${sh.time}</div><div class="dim">${"-".repeat(44)}</div>`+
       sh.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${p2(i+1)}</b><span class="tx">${esc(it.t)}</span><span class="mk">${it.done?"[X]":"[ ]"}</span></div>`).join("")+
-      `<div class="dim">${"-".repeat(40)}</div><div>ITEMS ${p2(t.n)} · DONE ${p2(t.d)} · LEFT ${p2(t.l)}</div></div>`;
+      `<div class="dim">${"-".repeat(44)}</div><div>ITEMS ${p2(t.n)} · DONE ${p2(t.d)} · LEFT ${p2(t.l)}</div></div>`;
   box.querySelectorAll(".ln").forEach(el=>el.onclick=()=>{const it=state.sheet.items[+el.dataset.i];it.done=!it.done;play(state.mode==="type"?"pen":"cliKey");renderSheet()});
 }
 
@@ -366,18 +366,20 @@ function doPrint(){
   if(state.mode==="type"){
     const p=$("paper"),from=p.getBoundingClientRect(),c=p.cloneNode(true);c.removeAttribute("id");   // the sheet as typed
     c.querySelectorAll(".ln").forEach(l=>{if(l.querySelector(".ph"))l.remove()});
-    placeMachines();state.lines=[];state.cur="";document.body.classList.add("receipt");render();renderSheet();
+    placeMachines();state.lines=[];state.cur="";document.body.classList.add("receipt","printing");render();renderSheet();
     const pg=document.querySelector(".pg");pg.style.opacity="0";const to=pg.getBoundingClientRect();
     Object.assign(c.style,{position:"fixed",left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",margin:"0",zIndex:"20",minHeight:"0",overflow:"hidden"});
     document.body.append(c);p.style.visibility="hidden";play("twPull");
     c.animate([{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px"}],
-      {duration:D(650),easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}).onfinish=()=>{pg.style.opacity="1";c.remove();busy=false};
+      {duration:D(650),easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}).onfinish=()=>{pg.style.opacity="1";c.remove();document.body.classList.remove("printing");busy=false};
   }else{
     state.log.push(`PRINTING ${state.lines.length} LINES...`);placeMachines();state.lines=[];state.cur="";
-    document.body.classList.add("receipt");render();renderSheet();
-    const r=document.querySelector(".rcpt"),h=r.scrollHeight;play("dotMatrix",state.sheet.items.length+4);
-    r.animate([{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"},{maxHeight:h+"px"}],{duration:D(500+state.sheet.items.length*150),easing:`steps(${state.sheet.items.length+5})`})
-      .onfinish=()=>{state.log.push("READY.");busy=false;render()};
+    document.body.classList.add("receipt","printing");render();renderSheet();
+    const r=document.querySelector(".rcpt"),h=r.scrollHeight,n=state.sheet.items.length;
+    r.style.maxHeight="0px";r.style.paddingTop="0px";r.style.paddingBottom="0px";         // nothing shows until the slot has arrived
+    setTimeout(()=>{play("dotMatrix",n+4);r.style.maxHeight=r.style.paddingTop=r.style.paddingBottom="";
+      r.animate([{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"},{maxHeight:h+"px"}],{duration:D(500+n*150),easing:`steps(${n+5})`})
+        .onfinish=()=>{state.log.push("READY.");document.body.classList.remove("printing");busy=false;render()}},D(600));
   }
 }
 
@@ -388,7 +390,7 @@ function writeBack(){
     const pg=document.querySelector(".pg"),from=pg.getBoundingClientRect(),c=pg.cloneNode(true),p=$("paper");p.style.visibility="hidden";
     state.lines=sh.items.map(i=>({...i}));state.sheet=null;render();
     document.body.classList.remove("receipt");renderSheet();
-    const to=rest($("typewriter")).top+($("paper").getBoundingClientRect().top-$("typewriter").getBoundingClientRect().top),pr=p.getBoundingClientRect();
+    const pa=at(p),pr={left:pa.x,width:pa.w,height:pa.h},to=pa.y;   // where the sheet sits in the platen once the machine is back
     Object.assign(c.style,{position:"fixed",left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",margin:"0",zIndex:"20",minHeight:"0",overflow:"hidden"});
     document.body.append(c);play("twPull");
     c.animate([{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},{left:pr.left+"px",top:to+"px",width:pr.width+"px",height:pr.height+"px"}],
