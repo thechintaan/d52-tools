@@ -56,6 +56,9 @@ button:disabled{opacity:.35;cursor:default}
 .drop .name{overflow-wrap:anywhere}
 .link{background:none;border:none;color:var(--foreground);text-decoration:underline;text-underline-offset:3px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.group{margin-top:var(--space-4)}.seam+.group,.seam+#frameOpts>.group:first-child{margin-top:0}
+.glabel{display:block;margin-bottom:var(--space-2)}
+.chips .pchip{min-width:36px;justify-content:center}
 .ratio{display:inline-block;border:1px solid currentColor;flex:none}
 #out.pan{cursor:grab;touch-action:none}
 .frame{perspective:1400px}
@@ -132,7 +135,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
         <button class="icon-btn" id="themeBtn" aria-label="Switch Ink / Paper">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button></div>
       <span class="chip">Brick Mosaic</span>
-      <p class="desc">Turn any image into a brick mosaic in its true colours. Pick a frame and detail, then export.</p>
+      <p class="desc">Turn any image into a brick mosaic in its true colours. Pick a size and a frame, then download.</p>
       <div class="projbar">
         <button class="btn mono" id="openBtn" title="Open project (⌘O)">Open</button>
         <button class="btn mono" id="saveBtn" title="Save project (⌘S)">Save</button>
@@ -145,7 +148,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
     <div class="cards">
       <section class="card">
         <div class="card-h"><span class="mono idx">01</span><h3>Source</h3></div>
-        <p class="helper">Drop an image anywhere on the canvas, or replace the sample.</p>
+        <p class="helper">Use a photo or your camera. You can also drop an image on the canvas.</p>
         <div class="seam"></div>
         <div class="drop"><canvas id="thumb" width="112" height="112"></canvas>
           <div><div class="name" id="srcName">sunset-sample</div>
@@ -156,29 +159,36 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
       </section>
 
       <section class="card">
-        <div class="card-h"><span class="mono idx">02</span><h3>Frame</h3></div>
-        <p class="helper">Match your photo or pick a post size. Detail is bricks along the long side. Drag the mosaic to reposition.</p>
+        <div class="card-h"><span class="mono idx">02</span><h3>Size</h3></div>
+        <p class="helper">Pick a shape and how many bricks run along the long side.</p>
         <div class="seam"></div>
-        <div class="chips" id="formats"></div>
-        <div class="row" style="margin-top:var(--space-3)"><span class="mono muted">Detail</span>
-          <div class="chips" id="details"></div></div>
-        <div class="row"><span class="mono muted">Fill frame</span><button class="switch" id="fill" role="switch" aria-label="Fill frame (crop to fit)"></button></div>
+        <div class="group"><span class="mono muted glabel">Shape</span><div class="chips" id="formats"></div></div>
+        <div class="group"><span class="mono muted glabel">Bricks</span><div class="chips" id="details"></div></div>
+        <div class="row group"><span class="mono muted">Crop to fill</span><button class="switch" id="fill" role="switch" aria-label="Crop to fill"></button></div>
         <p class="note mono" id="sizeNote"></p>
       </section>
 
-<div id="palettes" hidden></div><div id="customBox" hidden></div>
       <section class="card">
-        <div class="card-h"><span class="mono idx">03</span><h3>Look</h3></div>
+        <div class="card-h"><span class="mono idx">03</span><h3>Frame</h3></div>
+        <p class="helper">A brick border around your mosaic. Included in downloads.</p>
         <div class="seam"></div>
-        <div class="row"><span class="mono muted">Brick frame</span></div>
-        <div class="chips" id="frames"></div><input type="color" id="frameColor" hidden>
-        <div id="frameOpts"><div class="row" style="margin-top:var(--space-2)"><span class="mono muted">Style</span><div class="chips" id="frameStyles"></div></div>
-        <div class="row"><span class="mono muted">Thickness</span><div class="chips" id="frameWs"></div></div>
-        <div class="row"><span class="mono muted">White mat</span><button class="switch" id="mat" role="switch" aria-label="White mat"></button></div></div>
-        <div class="row" style="margin-top:var(--space-2)"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
-        <span hidden><button id="dither"></button><span id="ditherNest"></span><input id="str"><span id="strv"></span></span>
+        <div class="group"><span class="mono muted glabel">Colour</span><div class="chips" id="frames"></div><input type="color" id="frameColor" hidden></div>
+        <div id="frameOpts">
+          <div class="group"><span class="mono muted glabel">Style</span><div class="chips" id="frameStyles"></div></div>
+          <div class="group"><span class="mono muted glabel">Thickness</span><div class="chips" id="frameWs"></div></div>
+          <div class="row group"><span class="mono muted">White mat</span><button class="switch" id="mat" role="switch" aria-label="White mat"></button></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="mono idx">04</span><h3>Look</h3></div>
+        <p class="helper">3D tilt changes the preview only. Downloads stay flat.</p>
+        <div class="seam"></div>
+        <div class="row"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
         <div class="row"><span class="mono muted">Grid lines</span><button class="switch" id="grid" role="switch" aria-label="Grid lines"></button></div>
-        <div class="row"><span class="mono muted">3D tilt <span class="muted" style="text-transform:none;letter-spacing:0">· preview only</span></span><button class="switch" id="tilt" role="switch" aria-label="3D tilt preview"></button></div>
+        <div class="row"><span class="mono muted">3D tilt</span><button class="switch" id="tilt" role="switch" aria-label="3D tilt"></button></div>
+        <span hidden><button id="dither"></button><span id="ditherNest"></span><input id="str"><span id="strv"></span></span>
+        <div id="palettes" hidden></div><div id="customBox" hidden></div>
       </section>
 
       <button class="reset mono" id="resetBtn">↺ Reset settings</button>
@@ -201,7 +211,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
     <div class="tag mono muted"><div id="tagSize"></div><div id="tagParts"></div></div>
     <div class="frame"><span class="cross c1"></span><span class="cross c2"></span><span class="cross c3"></span><span class="cross c4"></span><div class="tiltwrap" id="tiltwrap"><canvas id="out"></canvas><div class="glare"></div></div></div>
     <div class="caption mono muted"><span id="fig">Fig. 01 — Sample</span><span class="coords">21.44° N · 69.62° E</span></div>
-    <div class="overlay mono" id="dropOverlay" hidden>Drop image or .brick file</div>
+    <div class="overlay mono" id="dropOverlay" hidden>Drop an image or a .brick project</div>
     <div class="busy mono muted" id="busy" hidden>Reading image…</div>
     <div class="toast" id="toast" role="alert" hidden></div>
     <div class="sheet" id="sheet" hidden><div class="mono" id="sheetTitle"></div><p class="helper" id="sheetBody"></p><pre id="sheetPre"></pre>
@@ -463,10 +473,10 @@ function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
   const B=(frameHex()?FB(w,h):0)+matW(w,h);scale=Math.max(2,Math.min(maxW/(w+2*B),maxH/(h+2*B)));drawMosaic($("out"),scale,2);$("out").style.width=(w+2*B)*scale+"px";$("out").style.height=(h+2*B)*scale+"px";
   const used=new Set(Array.from(grid.idx,i=>grid.hex[i])).size, pl=place(w,h), pan=S.fill&&(pl.canPanX||pl.canPanY);
   $("out").classList.toggle("pan",pan);
-  $("hint").textContent=live?"● Live — press Take photo to keep a frame":pan?"Drag the mosaic to reposition":"Drop an image or .brick file anywhere";
-  $("tagSize").textContent=`${w} × ${h} studs · ${(w*STUD_CM).toFixed(1)} × ${(h*STUD_CM).toFixed(1)} cm`;
-  $("tagParts").textContent=`${(w*h).toLocaleString()} bricks · true colour`;
-  showNote("sizeNote",`${w} × ${h} studs · ${(w*h).toLocaleString()} bricks`);
+  $("hint").textContent=live?"● Live: press Take photo to keep this shot":pan?"Drag the mosaic to reposition":"Drop an image or a .brick project anywhere";
+  $("tagSize").textContent=`${w} × ${h} bricks · ${(w*STUD_CM).toFixed(1)} × ${(h*STUD_CM).toFixed(1)} cm`;
+  $("tagParts").textContent=`${(w*h).toLocaleString()} bricks in total`;
+  showNote("sizeNote",`${w} × ${h} bricks · ${(w*h).toLocaleString()} in total`);
   rulers();
 })}
 function rulers(){

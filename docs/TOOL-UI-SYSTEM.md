@@ -62,7 +62,7 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
 | **Meta strip** | JetBrains Mono 11px uppercase, muted. Tool number · version · theme toggle. Mirrors the site's Meta strip. |
 | **Title chip** | Tool name in Inter 700 16px, Signal background, Ink text, `2px 6px` padding, square. |
 | **Card** | Surface fill, 1px Line border, **radius 0**, padding 16px. Index number (`01`) + Title (Inter 600 15px) → Helper (Mono 11px muted) → Seam (1px Line) → controls. |
-| **Spec row (field)** | LABEL left (Mono 11px uppercase +0.04em, muted), control right. Inputs in a row: label above. |
+| **Spec row (field)** | Two layouts only. **Chip groups and inputs:** LABEL above (Mono 11px uppercase +0.04em, muted, 8px gap), controls below, 16px between groups. **Switches:** LABEL left, switch right, one row. Never mix the two for the same kind of control. |
 | **Input / Select** | Height 36px, radius 0, 1px Line border, transparent fill, Inter 14px, padding `0 12px`. Numbers show units. |
 | **Toggle row** | Square-ish switch 32×18 (track radius 0, thumb square). Nested controls indented 16px with a 1px Line rail on the left; animate height 150–200ms. |
 | **Slider** | LABEL · track (1px Line, Signal fill) · value in Mono with unit. |
@@ -75,6 +75,12 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
 | **Footer** | `D52.STUDIO` Mono 11px muted + optional Japanese sub-label. |
 
 ---
+
+### 3.1 Copy rules
+- Card titles are one plain noun for what the user is deciding (Source, Size, Frame, Look). Never reuse a card title as a control label elsewhere.
+- One word per concept across the tool: if the unit is "bricks", it is never also "studs" or "pieces".
+- Helper text is one sentence that says what the card does; hints about gestures belong on the canvas, not in helpers.
+- Switch labels describe the "on" state ("Crop to fill", "White mat").
 
 ## 4. Behaviour
 
