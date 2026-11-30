@@ -111,7 +111,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
   .head,.cards,.export{padding-left:16px;padding-right:16px}
   .cards{overflow:visible}
   .export{position:sticky;bottom:0;background:var(--background);z-index:3}
-  .tag,.caption .coords,.hint{display:none}
+  .tag,.caption,.hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -124,7 +124,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
         <button class="icon-btn" id="themeBtn" aria-label="Switch Ink / Paper">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button></div>
       <span class="chip">Brick Mosaic</span>
-      <p class="desc">Turn any image into a buildable brick mosaic. Pick a plate size and palette, then export the picture or the parts list.</p>
+      <p class="desc">Turn any image into a brick mosaic in its true colours. Pick a frame and detail, then export.</p>
       <div class="projbar">
         <button class="btn mono" id="openBtn" title="Open project (⌘O)">Open</button>
         <button class="btn mono" id="saveBtn" title="Save project (⌘S)">Save</button>
@@ -147,30 +147,21 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 
       <section class="card">
         <div class="card-h"><span class="mono idx">02</span><h3>Frame</h3></div>
-        <p class="helper">Match your photo, or pick a post size. Drag the mosaic to reposition.</p>
+        <p class="helper">Match your photo or pick a post size. Detail is bricks along the long side. Drag the mosaic to reposition.</p>
         <div class="seam"></div>
         <div class="chips" id="formats"></div>
-        <div class="row" style="margin-top:var(--space-3)"><label class="mono muted" for="detail">Detail</label>
-          <div class="slider"><input type="range" id="detail" min="24" max="128" step="4"><span class="mono muted val" id="detailv"></span></div></div>
+        <div class="row" style="margin-top:var(--space-3)"><span class="mono muted">Detail</span>
+          <div class="chips" id="details"></div></div>
         <div class="row"><span class="mono muted">Fill frame</span><button class="switch" id="fill" role="switch" aria-label="Fill frame (crop to fit)"></button></div>
         <p class="note mono" id="sizeNote"></p>
       </section>
 
+<div id="palettes" hidden></div><div id="customBox" hidden></div>
       <section class="card">
-        <div class="card-h"><span class="mono idx">03</span><h3>Palette</h3></div>
-        <p class="helper">Real brick colours. Auto picks the best 12 for your image; Custom opens with the current set.</p>
-        <div class="seam"></div>
-        <div class="chips" id="palettes"></div>
-        <div class="custom" id="customBox" hidden></div>
-      </section>
-
-      <section class="card">
-        <div class="card-h"><span class="mono idx">04</span><h3>Look</h3></div>
+        <div class="card-h"><span class="mono idx">03</span><h3>Look</h3></div>
         <div class="seam"></div>
         <div class="row"><span class="mono muted">Studs</span><button class="switch" id="studs" role="switch" aria-label="Studs"></button></div>
-        <div class="row"><span class="mono muted">Dithering</span><button class="switch" id="dither" role="switch" aria-label="Dithering"></button></div>
-        <div class="nest" id="ditherNest"><div class="row"><label class="mono muted" for="str">Strength</label>
-          <div class="slider"><input type="range" id="str" min="0" max="100"><span class="mono muted val" id="strv"></span></div></div></div>
+        <span hidden><button id="dither"></button><span id="ditherNest"></span><input id="str"><span id="strv"></span></span>
         <div class="row"><span class="mono muted">Grid lines</span><button class="switch" id="grid" role="switch" aria-label="Grid lines"></button></div>
       </section>
 
@@ -179,7 +170,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 
     <div class="export">
       <div class="ebar">
-        <select class="input mono" id="fmt" aria-label="Export format"><option>PNG</option><option>SVG</option><option>CSV</option></select>
+        <select class="input mono" id="fmt" aria-label="Export format"><option>PNG</option><option>SVG</option></select>
         <button class="primary mono" id="dlBtn" title="Export (⌘E)">Download</button>
         <button class="btn sq" id="copyBtn" aria-label="Copy"><svg id="copyIcon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><rect x="4" y="4" width="8.5" height="8.5"/><path d="M10 4V1.5H1.5V10H4"/></svg></button>
       </div>
@@ -212,6 +203,7 @@ const PREVIEW = !!window.PREVIEW;
 const BRICKS=["#05131D","#FFFFFF","#A0A5A9","#6C6E68","#C91A09","#720E0F","#FE8A18","#A95500","#F2CD37","#FFF03A","#E4CD9E","#958A73","#582A12","#352100","#D09168","#AA7D55","#F6D7B3","#0055BF","#0A3463","#36AEBF","#9FC3E9","#5A93DB","#237841","#4B9F4A","#BBE90B","#9B9A5A","#A0BCAC","#C870A0","#E4ADC8","#FF698F","#AC78BA","#3F3691","#6074A1","#008F9B"];
 const AUTO_N=12;
 const PALETTES = {
+  Real:null,
   Auto:null,
   Classic:["#05131D","#FFFFFF","#C91A09","#F2CD37","#0055BF","#237841","#FE8A18","#A0A5A9","#582A12"],
   Sunset:["#05131D","#352100","#582A12","#720E0F","#C91A09","#FE8A18","#F2CD37","#FFF03A","#FF698F","#E4ADC8","#3F3691","#1B2A34","#4C61DB"],
@@ -219,7 +211,8 @@ const PALETTES = {
   Pastel:["#3F3691","#E1D5ED","#F6D7B3","#C2DAB8","#ADC3C0","#FF879C","#FFF03A","#FFFFFF"]
 };
 const FORMATS = [["original","Original",null],["1:1","1:1",1],["4:5","4:5",4/5],["3:4","3:4",3/4],["9:16","9:16",9/16],["16:9","16:9",16/9]];
-const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Auto",custom:null,studs:true,dither:true,strength:30,grid:false};
+const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Real",custom:null,studs:true,dither:false,strength:0,grid:false};
+const DETAILS=[32,64,96,128];
 const STUD_CM = 0.8, MAX_COLOURS = 16;
 let S = {...DEFAULTS};
 let src = null;                  // {name, w, h, canvas, dataURL, pix}
@@ -278,6 +271,7 @@ function imageFromDataURL(name,w,h,dataURL){
 }
 
 /* ---------- state, history, persistence ---------- */
+const normal=o=>({...o,palette:"Real",dither:false,detail:DETAILS.reduce((a,b)=>Math.abs(b-o.detail)<Math.abs(a-o.detail)?b:a)});
 const snap=()=>JSON.stringify({S,img:src&&{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL},isSample});
 function pushHistory(prev){past.push(prev);if(past.length>100)past.shift();future=[];changed()}
 function commit(patch){const prev=snap();S={...S,...patch};pushHistory(prev);sync();render()}
@@ -297,7 +291,7 @@ async function openProjectFile(file){
   if(p.tool!=="brick-mosaic")return fail(`“${file.name}” belongs to ${p.tool?`another tool (${p.tool})`:"no D52 tool"}.`);
   if(p.version>1)return fail("This project was saved by a newer version of Brick Mosaic.");
   const prev=snap();const a=p.assets.source;await imageFromDataURL(a.name,a.w,a.h,a.dataURL);
-  S={...DEFAULTS,...p.state};isSample=false;fileHandle=null;pushHistory(prev);savedSnap=snap();sync();render();changed();
+  S=normal({...DEFAULTS,...p.state});isSample=false;fileHandle=null;pushHistory(prev);savedSnap=snap();sync();render();changed();
 }
 
 /* ---------- files: open, save, export ---------- */
@@ -344,7 +338,7 @@ function lab(r,g,b){
   return [116*y-16,500*(x-y),200*(y-z)];
 }
 let autoHex=BRICKS.slice(0,AUTO_N);
-const pal=()=>S.palette==="Custom"&&S.custom?S.custom:S.palette==="Auto"?autoHex:PALETTES[S.palette];
+const pal=()=>S.palette==="Custom"&&S.custom?S.custom:(S.palette==="Auto"||S.palette==="Real")?autoHex:PALETTES[S.palette];
 
 /* ---------- mosaic: area-average each stud, match in Lab, optional dithering ---------- */
 let grid=null;
@@ -363,6 +357,12 @@ function compute(){
     for(let y=sy0;y<sy1;y+=step)for(let x=sx0;x<sx1;x+=step){const i=(y*iw+x)*4;r+=px[i];g+=px[i+1];b+=px[i+2];n++}
     buf[k]=r/n;buf[k+1]=g/n;buf[k+2]=b/n;inside[cy*w+cx]=1;
   }
+  if(S.palette==="Real"){
+    // true colour: every stud keeps the average colour of the area it covers
+    const P2=[],hex=[],idxR=new Uint32Array(w*h);
+    for(let c=0;c<w*h;c++){const k=c*3,rgb=inside[c]?[buf[k],buf[k+1],buf[k+2]].map(Math.round):P[bgI]||[5,19,29];P2.push(rgb);hex.push("#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase());idxR[c]=c}
+    grid={w,h,idx:idxR,P:P2,hex};lastCounts=new Array(w*h).fill(1);return;
+  }
   if(S.palette==="Auto"){
     // match every stud to the full brick set, keep the AUTO_N colours that cover the most studs
     const BL=BRICKS.map(h=>lab(...hex2rgb(h))),cnt=new Array(BRICKS.length).fill(0);
@@ -373,7 +373,7 @@ function compute(){
     bgI=0;PL.forEach((l,i)=>{if(l[0]<PL[bgI][0])bgI=i});
     for(let c=0;c<w*h;c++)if(!inside[c]){const k=c*3;buf[k]=P[bgI][0];buf[k+1]=P[bgI][1];buf[k+2]=P[bgI][2]}
   }
-  const idx=new Uint8Array(w*h), kd=S.dither?S.strength/100:0;
+  const idx=new Uint32Array(w*h), kd=S.dither?S.strength/100:0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const c=y*w+x,k=c*3;
     if(!inside[c]){idx[c]=bgI;continue}
@@ -396,17 +396,17 @@ function drawMosaic(cv,s,dpr){
 }
 function svgText(){const {w,h,idx,hex}=grid;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`}
-function csvText(){return "colour,hex,count\n"+grid.hex.map((h,i)=>[i+1,h,lastCounts[i]]).filter(r=>r[2]).map(r=>r.join(",")).join("\n")}
+function csvText(){const m=new Map();grid.idx.forEach(i=>{const h=grid.hex[i];m.set(h,(m.get(h)||0)+1)});return "colour,hex,count\n"+[...m].sort((a,b)=>b[1]-a[1]).map(([h,n],i)=>[i+1,h,n].join(",")).join("\n")}
 let raf=0,scale=1;
 function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
   compute();const st=$("stage");const mobile=innerWidth<768;const {w,h}=grid;
   const maxW=st.clientWidth-(mobile?72:120),maxH=st.clientHeight-(mobile?72:150);
   scale=Math.max(2,Math.min(maxW/w,maxH/h));drawMosaic($("out"),scale,2);$("out").style.width=w*scale+"px";$("out").style.height=h*scale+"px";
-  const used=lastCounts.filter(Boolean).length, pl=place(w,h), pan=S.fill&&(pl.canPanX||pl.canPanY);
+  const used=new Set(Array.from(grid.idx,i=>grid.hex[i])).size, pl=place(w,h), pan=S.fill&&(pl.canPanX||pl.canPanY);
   $("out").classList.toggle("pan",pan);
   $("hint").textContent=pan?"Drag the mosaic to reposition":"Drop an image or .brick file anywhere";
   $("tagSize").textContent=`${w} × ${h} studs · ${(w*STUD_CM).toFixed(1)} × ${(h*STUD_CM).toFixed(1)} cm`;
-  $("tagParts").textContent=`${(w*h).toLocaleString()} pcs · ${used} colours`;
+  $("tagParts").textContent=`${(w*h).toLocaleString()} bricks · true colour`;
   showNote("sizeNote",`${w} × ${h} studs · ${(w*h).toLocaleString()} bricks`);
   rulers();
 })}
@@ -445,7 +445,7 @@ let toastT;function fail(msg){const t=$("toast");t.textContent=msg;t.hidden=fals
 function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").textContent=body;$("sheetPre").textContent=pre||"";$("sheet").hidden=false}
 function sync(){
   for(const k of["fill","studs","dither","grid"])$(k).setAttribute("aria-checked",S[k]);
-  $("detail").value=S.detail;$("detailv").textContent=S.detail;
+  [...$("details").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.detail));
   $("ditherNest").classList.toggle("off",!S.dither);$("str").value=S.strength;$("strv").textContent=S.strength+"%";
   [...$("palettes").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.name===S.palette));
   [...$("formats").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.format));
@@ -453,28 +453,31 @@ function sync(){
   if(!cb.hidden){cb.innerHTML=S.custom.map((h,i)=>`<span class="swatch" style="background:${h}"><input type="color" value="${h.toLowerCase()}" data-i="${i}" aria-label="Colour ${i+1}"><button class="x" data-i="${i}" aria-label="Remove colour ${i+1}">×</button></span>`).join("")+(S.custom.length<MAX_COLOURS?`<button class="add mono" id="addColour" aria-label="Add colour">+</button>`:"");}
 }
 function buildChips(){
-  $("palettes").innerHTML=[...Object.keys(PALETTES),"Custom"].map(n=>{const cols=n==="Auto"?["#0055BF","#F2CD37","#C91A09","#237841"]:PALETTES[n]||["#E8480C","#111210","#F1EFE9","#A0A5A9"];
+  $("palettes").innerHTML=[...Object.keys(PALETTES),"Custom"].map(n=>{const cols=n==="Real"?["#E8480C","#9FC3E9","#F6D7B3","#352100"]:n==="Auto"?["#0055BF","#F2CD37","#C91A09","#237841"]:PALETTES[n]||["#E8480C","#111210","#F1EFE9","#A0A5A9"];
     return `<button class="pchip mono" data-name="${n}"><span class="sw">${cols.slice(0,4).map(c=>`<b style="background:${c}"></b>`).join("")}</span>${n}</button>`}).join("");
   $("formats").innerHTML=FORMATS.map(([id,label,r])=>{const R=r||4/3,bw=R>=1?14:Math.round(14*R),bh=R>=1?Math.round(14/R):14;
     return `<button class="pchip mono" data-f="${id}"><span class="ratio" style="width:${bw}px;height:${bh}px${r?"":";border-style:dashed"}"></span>${label}</button>`}).join("");
 }
 
 /* ---------- events ---------- */
+if(new URLSearchParams(location.search).has("debug"))window.__bm={get S(){return S},set(p){S={...S,...p};sync();render()},get grid(){return grid}};
 buildChips();
 $("out").tabIndex=0;$("out").setAttribute("aria-label","Mosaic. When cropped, use arrow keys or drag to reposition.");
 $("palettes").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const n=b.dataset.name;if(n===S.palette)return;
   commit(n==="Custom"?{palette:"Custom",custom:S.custom||[...pal()]}:{palette:n})};
+$("details").innerHTML=DETAILS.map(d=>`<button class="pchip mono" data-d="${d}">${d}</button>`).join("");
+$("details").onclick=e=>{const b=e.target.closest(".pchip");if(b&&+b.dataset.d!==S.detail)commit({detail:+b.dataset.d})};
 $("formats").onclick=e=>{const b=e.target.closest(".pchip");if(!b||b.dataset.f===S.format)return;commit({format:b.dataset.f,fx:.5,fy:.5})};
 $("customBox").addEventListener("change",e=>{if(e.target.type!=="color")return;const c=[...S.custom];c[+e.target.dataset.i]=e.target.value.toUpperCase();commit({custom:c})});
 $("customBox").addEventListener("click",e=>{
   if(e.target.classList.contains("x")){if(S.custom.length<=2)return fail("A palette needs at least two colours.");commit({custom:S.custom.filter((_,i)=>i!==+e.target.dataset.i)})}
   if(e.target.id==="addColour")commit({custom:[...S.custom,"#808080"]});
 });
-for(const k of["fill","studs","dither","grid"])$(k).onclick=()=>commit({[k]:!S[k]});
+for(const k of["fill","studs","grid"])$(k).onclick=()=>commit({[k]:!S[k]});
 function liveRange(id,key,fmt){let prev=null;
   $(id).oninput=e=>{if(prev===null)prev=snap();S[key]=+e.target.value;$(id+"v").textContent=fmt(S[key]);render()};
   $(id).onchange=()=>{if(prev){pushHistory(prev);prev=null}}}
-liveRange("str","strength",v=>v+"%");liveRange("detail","detail",v=>v);
+
 $("resetBtn").onclick=()=>commit({...DEFAULTS});
 $("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
 $("openBtn").onclick=()=>$("fileProject").click();$("replaceBtn").onclick=()=>$("fileImage").click();
@@ -502,7 +505,7 @@ addEventListener("resize",render);
 (async()=>{
   try{const t=localStorage.getItem("d52.theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
   const q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.dataset.theme=q.get("theme");
-  try{const f=localStorage.getItem("d52.brick-mosaic.fmt");if(f)$("fmt").value=f}catch(_){}
+  try{const f=localStorage.getItem("d52.brick-mosaic.fmt");if(f&&f!=="CSV")$("fmt").value=f}catch(_){}
   setSource("sunset-sample",1600,1200,sampleCanvas(),"");
   let restored=false;
   try{const a=localStorage.getItem("d52.brick-mosaic.autosave");if(a&&!q.has("fresh")&&a!==snap()){await restore(a);restored=true}}catch(_){}
