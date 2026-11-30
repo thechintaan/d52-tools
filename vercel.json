@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "docs",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/", "destination": "/mock/brick-mosaic-ux", "permanent": false }
+  ]
+}
