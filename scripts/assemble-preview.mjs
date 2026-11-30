@@ -23,4 +23,7 @@ cpSync("apps/working-order/dist", "preview/order", { recursive: true });
 mkdirSync("preview/order-machines", { recursive: true });
 cpSync("docs/mock/working-order-machines.html", "preview/order-machines/index.html");
 cpSync("docs/mock/fonts", "preview/order-machines/fonts", { recursive: true });
+mkdirSync("preview/order-devices", { recursive: true });
+cpSync("docs/mock/working-order-devices.html", "preview/order-devices/index.html");
+cpSync("docs/mock/fonts", "preview/order-devices/fonts", { recursive: true });
 console.log("preview/ assembled");

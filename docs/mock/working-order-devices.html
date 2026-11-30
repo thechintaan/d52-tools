@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working Order — two devices</title>
+<style>
+/* Working Order, two modes = two machines.
+   Typewriter: you write the day on paper; keys press down as you type.
+   Computer (CLI): you drive the day with commands on a CRT; keys press down as you type.
+   Same queue on both. Interactive mock: type on your keyboard, Enter adds a line, the switch flips machines. */
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Special Elite";src:url("fonts/special-elite-latin-400-normal.woff2") format("woff2")}   /* Apache 2.0 */
+@font-face{font-family:"Departure Mono";src:url("fonts/departure-mono-regular.woff2") format("woff2")} /* OFL, Helena Zhang */
+@font-face{font-family:"VT323";src:url("fonts/vt323-latin-400-normal.woff2") format("woff2")}                   /* OFL */
+:root{--bg:#F1EFE9;--line:rgba(17,18,16,.18);--tick:rgba(17,18,16,.4);--muted:rgba(17,18,16,.62);--fg:#111210;--accent:#E8480C;
+  --mono:"JetBrains Mono",monospace;--sans:"Inter",sans-serif;--type:"Special Elite","Courier Prime",monospace;--crt:"Departure Mono","VT323",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg) radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px;color:var(--fg);font-family:var(--sans);overflow:hidden}
+.corner,.rx,.ry{position:fixed;background:var(--bg);z-index:5}
+.corner{left:0;top:0;width:24px;height:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);z-index:6}
+.rx{left:24px;top:0;right:0;height:24px;border-bottom:1px solid var(--line);background:var(--bg) repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 8px) 0 100%/100% 5px no-repeat}
+.ry{left:0;top:24px;bottom:0;width:24px;border-right:1px solid var(--line);background:var(--bg) repeating-linear-gradient(180deg,var(--tick) 0 1px,transparent 1px 8px) 100% 0/5px 100% no-repeat}
+.label{font:500 11px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+header{position:fixed;left:40px;right:24px;top:36px;display:flex;align-items:center;gap:14px;z-index:4}
+.chip{background:var(--accent);color:#111210;font:700 16px/1.2 var(--sans);letter-spacing:-.03em;padding:2px 6px}
+header .sp{flex:1}
+.caption{position:fixed;left:40px;bottom:16px;z-index:4}
+.hint{position:fixed;right:24px;bottom:16px;z-index:4;text-align:right}
+
+/* mode switch: recessed track, ridged knob with the mode icon, no text */
+.sw{width:92px;height:44px;border-radius:10px;background:linear-gradient(#2A2927,#1C1B19);box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.6);position:relative;cursor:pointer;border:0;flex:none}
+.sw .knob{position:absolute;top:4px;left:4px;width:46px;height:36px;border-radius:7px;display:grid;place-items:center;color:#2B2A27;transition:left .18s cubic-bezier(.3,.7,.3,1);
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px),linear-gradient(#FBF8F0,#D9D3C3);box-shadow:0 2px 0 #9C968A,0 4px 6px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.sw .ghost{position:absolute;top:50%;transform:translateY(-50%);color:rgba(241,239,233,.4)}
+.sw .g-r{right:14px}.sw .g-l{left:14px;display:none}
+body[data-mode="cli"] .sw .knob{left:42px}
+body[data-mode="cli"] .sw .g-r{display:none}body[data-mode="cli"] .sw .g-l{display:block}
+.sw .i-cli{display:none}body[data-mode="cli"] .sw .i-type{display:none}body[data-mode="cli"] .sw .i-cli{display:block}
+
+.stage{position:absolute;inset:24px 0 0 24px;display:grid;place-items:center;padding:70px 40px 50px}
+.device{display:none}
+body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:block;animation:in .35s cubic-bezier(.22,1,.36,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= TYPEWRITER ================= */
+#typewriter{--tb:#93B5D2;--tb-hi:#B4CDE2;--tb-lo:#6F92B2;--tb-key:#BDD3E6;--tb-key-lo:#7E9EBC;--tb-ink:#22313F;width:700px;position:relative}
+.tw-paperwrap{position:relative;height:330px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;margin-bottom:-26px;z-index:1}
+.tw-paper{width:450px;min-height:300px;background:#F7F1E4;background-image:radial-gradient(rgba(120,100,60,.05) 1px,transparent 1px);background-size:5px 5px;
+  border-top-left-radius:46px 22px;box-shadow:0 -2px 10px rgba(0,0,0,.08),inset 0 -30px 30px -30px rgba(0,0,0,.18);padding:26px 30px 40px;font:400 17px/1.55 var(--type);color:#2A2722;
+  transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.tw-paper .head{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #2A2722;padding-bottom:3px;margin-bottom:14px}
+.tw-paper .ln b{font-weight:400;color:#9A917F;margin-right:10px}
+.tw-paper .cur{white-space:pre}
+.tw-paper .cur::after{content:"";display:inline-block;width:2px;height:18px;background:#2A2722;vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}
+.tw-paper .ph{color:#A59C8A}
+@keyframes blink{50%{opacity:0}}
+/* carriage: platen roller, paper bail with rollers, big knobs */
+.tw-carriage{position:relative;height:56px;z-index:2;margin:0 18px}
+.tw-platen{position:absolute;left:40px;right:40px;top:14px;height:30px;border-radius:15px;background:linear-gradient(#4A4B4F,#1B1C1E 55%,#2C2D30);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.tw-bail{position:absolute;left:70px;right:70px;top:6px;height:5px;border-radius:3px;background:linear-gradient(#F2F4F6,#9AA1A8);box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.tw-bail i{position:absolute;top:-3px;width:26px;height:11px;border-radius:5px;background:linear-gradient(#FFFFFF,#A9B0B7);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tw-knob{position:absolute;top:4px;width:44px;height:50px;border-radius:12px;background:linear-gradient(90deg,var(--tb-lo),var(--tb-hi) 45%,var(--tb) 70%,var(--tb-lo));box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.tw-knob::after{content:"";position:absolute;inset:6px 8px;border-radius:8px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 2px,transparent 2px 5px)}
+.tw-knob.l{left:0}.tw-knob.r{right:0}
+.tw-lever{position:absolute;left:-14px;top:-10px;width:52px;height:10px;border-radius:5px;background:linear-gradient(#F2F4F6,#9AA1A8);transform-origin:right center;transform:rotate(-24deg);transition:transform .12s}
+.tw-lever.pull{transform:rotate(-8deg)}
+/* body */
+.tw-body{position:relative;margin-top:-6px;background:linear-gradient(var(--tb-hi),var(--tb) 30%,var(--tb-lo));border-radius:36px 36px 22px 22px;padding:22px 34px 30px;
+  box-shadow:0 30px 50px -22px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.15)}
+.tw-basket{height:44px;margin:0 90px 10px;border-radius:0 0 140px 140px / 0 0 44px 44px;background:#26282C;position:relative;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+.tw-basket::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from -90deg at 50% -40%,#D7DBE0 0deg .8deg,transparent .8deg 3.6deg);opacity:.75;
+  -webkit-mask:radial-gradient(ellipse at 50% -40%,transparent 62%,#000 63%);mask:radial-gradient(ellipse at 50% -40%,transparent 62%,#000 63%)}
+.tw-spool{position:absolute;top:30px;width:58px;height:58px;border-radius:50%;background:radial-gradient(var(--tb-hi),var(--tb) 60%,var(--tb-lo));box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 3px 6px rgba(0,0,0,.25)}
+.tw-spool.l{left:40px}.tw-spool.r{right:40px}
+.tw-plate{text-align:center;font:800 15px/1 var(--sans);letter-spacing:.22em;color:var(--tb-lo);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.18);margin:8px 0 16px}
+.tw-keys{background:linear-gradient(#2B2D31,#1E1F22);border-radius:14px;padding:14px 14px 16px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+.tw-row{display:flex;justify-content:center;gap:7px;margin-bottom:8px}
+.tw-row:nth-child(2){padding-left:14px}.tw-row:nth-child(3){padding-left:28px}.tw-row:nth-child(4){padding-left:42px}
+.k{display:grid;place-items:center;width:40px;height:34px;border-radius:9px;font:600 13px/1 var(--sans);color:var(--tb-ink);cursor:pointer;user-select:none;
+  background:linear-gradient(#E1ECF6,var(--tb-key) 55%,#A6C0D8);box-shadow:0 4px 0 var(--tb-key-lo),0 6px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.8);
+  transition:transform .05s,box-shadow .05s}
+.k.wide{width:64px;font-size:10px;letter-spacing:.08em}
+.k.space{width:330px}
+.k.down{transform:translateY(3px);box-shadow:0 1px 0 var(--tb-key-lo),0 2px 3px rgba(0,0,0,.35),inset 0 2px 3px rgba(0,0,0,.12)}
+
+/* ================= COMPUTER (CLI) ================= */
+#computer{--cb:#E3DAC5;--cb-hi:#F0E9D8;--cb-lo:#C9BEA4;--cb-line:#B5A98D;width:860px;position:relative}
+.pc{position:relative;height:380px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
+  box-shadow:0 34px 60px -24px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.12);padding:24px}
+.pc .slot{position:absolute;right:120px;top:0;width:240px;height:10px;border-radius:0 0 4px 4px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.8)}
+.pc .slot-l{position:absolute;right:120px;top:12px;width:240px;text-align:center;font:600 8px/1 var(--mono);letter-spacing:.2em;color:#7C735F}
+/* raised screen housing */
+.pc .hood{position:absolute;left:24px;top:24px;width:418px;height:332px;border-radius:14px;background:linear-gradient(var(--cb-hi),var(--cb-lo));
+  box-shadow:0 10px 16px -6px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 6px rgba(0,0,0,.12);padding:18px 18px 34px}
+.pc .bezel{height:100%;border-radius:12px;background:linear-gradient(#45423D,#2C2A27);padding:14px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+.crt{height:100%;border-radius:18px / 22px;background:radial-gradient(ellipse at 50% 45%,#5A52C9,#3A3399 60%,#272172);position:relative;overflow:hidden;
+  box-shadow:0 0 22px rgba(130,120,255,.45),inset 0 0 40px rgba(0,0,0,.45);padding:12px 16px;font:400 15px/1.45 var(--crt);color:#D9D6FF;text-shadow:0 0 6px rgba(200,195,255,.7)}
+.crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px),radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.12),transparent 50%);pointer-events:none}
+.crt .dim{color:#9C97E6;text-shadow:none}
+.crt .curs{display:inline-block;width:9px;height:16px;background:#D9D6FF;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+.pc .model{position:absolute;left:24px;right:24px;bottom:9px;display:flex;justify-content:space-between;font:700 9px/1 var(--sans);letter-spacing:.18em;color:#7C735F}
+.pc .vents{position:absolute;left:0;top:70px;width:12px;display:flex;flex-direction:column;gap:7px}
+.pc .vents i{height:4px;border-radius:2px;background:#9E937A;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+/* right side: power, stripes, keyboard */
+.pc .side{position:absolute;left:466px;right:22px;top:34px;bottom:22px;display:flex;flex-direction:column}
+.pc .status{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pc .power{font:700 9px/1 var(--sans);letter-spacing:.18em;color:#7C735F;display:flex;align-items:center;gap:7px}
+.pc .power i{width:8px;height:8px;border-radius:50%;background:#E3473A;box-shadow:0 0 6px #E3473A}
+.pc .stripes{display:flex;flex-direction:column;gap:3px;width:120px}
+.pc .stripes i{height:3px;background:#B9AE95}.pc .stripes i:nth-child(2){background:#A2967B}.pc .stripes i:nth-child(3){background:#8A7F66}
+.pc .kb{flex:1;background:linear-gradient(#2E2B27,#22201D);border-radius:12px;padding:14px 10px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.pc .kr{display:flex;gap:5px;justify-content:center}
+.pc .kr:nth-child(4){padding-left:22px}
+.c{display:grid;place-items:center;width:28px;height:36px;border-radius:5px;font:500 12px/1 var(--mono);color:#E6DECB;cursor:pointer;user-select:none;
+  background:linear-gradient(#514C45,#3E3A35);box-shadow:0 3px 0 #1A1816,0 4px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .05s,box-shadow .05s}
+.c.wide{width:40px;font-size:9px}.c.space{width:230px}
+.c.down{transform:translateY(2px);box-shadow:0 1px 0 #1A1816,0 1px 2px rgba(0,0,0,.4),inset 0 2px 3px rgba(0,0,0,.4)}
+</style>
+</head>
+<body data-mode="type">
+<div class="corner"></div><div class="rx"></div><div class="ry"></div>
+<header>
+  <span class="chip">Working Order</span><span class="label">Tool 04 · two machines</span><span class="sp"></span>
+  <span class="label" id="modeLabel">Typewriter</span>
+  <button class="sw" id="sw" aria-label="Switch machine: typewriter or computer">
+    <span class="ghost g-r"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5-5 5M12 19h8"/></svg></span>
+    <span class="ghost g-l"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></span>
+    <span class="knob"><svg class="i-type" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><svg class="i-cli" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5-5 5M12 19h8"/></svg></span>
+  </button>
+</header>
+
+<main class="stage">
+  <!-- TYPEWRITER -->
+  <section class="device" id="typewriter" aria-label="Typewriter">
+    <div class="tw-paperwrap"><div class="tw-paper" id="paper"></div></div>
+    <div class="tw-carriage">
+      <div class="tw-platen"></div><div class="tw-bail"><i style="left:22%"></i><i style="right:22%"></i></div>
+      <div class="tw-knob l"><div class="tw-lever" id="lever"></div></div><div class="tw-knob r"></div>
+    </div>
+    <div class="tw-body">
+      <div class="tw-spool l"></div><div class="tw-spool r"></div>
+      <div class="tw-basket"></div>
+      <div class="tw-plate">WORKING ORDER</div>
+      <div class="tw-keys" id="twKeys"></div>
+    </div>
+  </section>
+
+  <!-- COMPUTER -->
+  <section class="device" id="computer" aria-label="Computer">
+    <div class="pc">
+      <div class="slot"></div><div class="slot-l">PRINTER</div>
+      <div class="vents"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hood"><div class="bezel"><div class="crt" id="crt"></div></div>
+        <div class="model"><span>WORKING ORDER</span><span>WO·04 CLI</span></div></div>
+      <div class="side">
+        <div class="status"><span class="stripes"><i></i><i></i><i></i></span><span class="power"><i></i>POWER</span></div>
+        <div class="kb" id="pcKeys"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<span class="label caption" id="cap">Fig. 04 — Typewriter</span>
+<span class="label hint" id="hint">Type on your keyboard · Enter adds a line · ⌘↵ pulls the sheet</span>
+
+<script>
+const ROWS=[["1","2","3","4","5","6","7","8","9","0","-"],["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l",";"],["z","x","c","v","b","n","m",",",".","/"]];
+const state={mode:"type",lines:["design review deck","reply to recruiter"],cur:"",log:[]};
+
+function buildKeys(el,cls,wide){
+  el.innerHTML="";const rowCls=cls==="k"?"tw-row":"kr";
+  ROWS.forEach((r,i)=>{const row=document.createElement("div");row.className=rowCls;
+    if(i===1)row.append(mk(cls+" wide","tab","TAB"));
+    r.forEach(k=>row.append(mk(cls,k,k.toUpperCase())));
+    if(i===0)row.append(mk(cls+" wide","backspace","⌫"));
+    if(i===2)row.append(mk(cls+" wide","enter",cls==="k"?"RETURN":"↵"));
+    el.append(row)});
+  const sp=document.createElement("div");sp.className=rowCls;sp.append(mk(cls+" space"," ",""));el.append(sp);
+}
+function mk(cls,k,t){const d=document.createElement("div");d.className=cls;d.dataset.k=k;d.textContent=t;d.onpointerdown=()=>{press(k);setTimeout(()=>release(k),120)};return d}
+buildKeys(document.getElementById("twKeys"),"k");buildKeys(document.getElementById("pcKeys"),"c");
+
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function render(){
+  const pad=n=>String(n).padStart(2,"0");
+  document.getElementById("paper").innerHTML=`<div class="head"><span>working order</span><span>mon 30 nov</span></div>`+
+    state.lines.map((l,i)=>`<div class="ln"><b>${pad(i+1)}</b>${esc(l)}</div>`).join("")+
+    `<div class="ln"><b>${pad(state.lines.length+1)}</b><span class="cur">${state.cur?esc(state.cur):'<span class="ph">what do we want to finish today?</span>'}</span></div>`;
+  document.getElementById("crt").innerHTML=`<div class="dim">WORKING ORDER CLI · READY.</div><br>`+
+    state.lines.map((l,i)=>`<div>${pad(i+1)} ${esc(l).toUpperCase()}</div>`).join("")+
+    state.log.slice(-3).map(l=>`<div class="dim">${esc(l)}</div>`).join("")+
+    `<div>&gt; ${esc(state.cur).toUpperCase()}<span class="curs"></span></div>`;
+}
+function keyEls(k){return document.querySelectorAll(`#${state.mode==="type"?"twKeys":"pcKeys"} [data-k="${CSS.escape(k)}"]`)}
+function press(k){
+  keyEls(k).forEach(e=>e.classList.add("down"));
+  if(k==="backspace")state.cur=state.cur.slice(0,-1);
+  else if(k==="enter")submit();
+  else if(k==="tab")return;
+  else if(k.length===1&&state.cur.length<44)state.cur+=k;
+  render();
+}
+function release(k){keyEls(k).forEach(e=>e.classList.remove("down"))}
+function submit(){
+  const t=state.cur.trim();state.cur="";
+  if(state.mode==="type"){const lv=document.getElementById("lever");lv.classList.add("pull");setTimeout(()=>lv.classList.remove("pull"),160)}
+  if(!t)return;
+  if(t.startsWith("/")){const c=t.slice(1).split(" ")[0];
+    state.log.push(c==="print"?`PRINTING ${state.lines.length} LINES TO PRINTER...`:c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT /CLEAR /MOVE TOMORROW /BACKLOG":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
+  state.lines.push(t);
+}
+const norm=e=>e.key==="Backspace"?"backspace":e.key==="Enter"?"enter":e.key==="Tab"?"tab":e.key.length===1?e.key.toLowerCase():null;
+addEventListener("keydown",e=>{if(e.metaKey&&e.key==="Enter"){state.log.push("PRINTING...");return}if(e.metaKey||e.ctrlKey||e.altKey)return;const k=norm(e);if(!k)return;e.preventDefault();press(k)});
+addEventListener("keyup",e=>{const k=norm(e);if(k)release(k)});
+function setMode(m){state.mode=m;document.body.dataset.mode=m;const t=m==="type"?"Typewriter":"Computer";
+  document.getElementById("modeLabel").textContent=t;document.getElementById("cap").textContent="Fig. 04 — "+t;
+  document.getElementById("hint").textContent=m==="type"?"Type on your keyboard · Enter adds a line · ⌘↵ pulls the sheet":"Type a task or a /command · Enter runs it · /print sends it to the printer";render()}
+document.getElementById("sw").onclick=()=>setMode(state.mode==="type"?"cli":"type");
+const q=new URLSearchParams(location.search);setMode(q.get("mode")==="cli"?"cli":"type");
+</script>
+</body>
+</html>
