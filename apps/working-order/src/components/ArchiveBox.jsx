@@ -37,7 +37,8 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
           <div
             className="relative h-[58px] w-[104px] rounded-[3px]"
             style={{
-              background: "linear-gradient(180deg, #C89A63 0%, #B4854E 100%)",
+              backgroundColor: "#B4854E", // solid base under the gradient (same look; lets contrast checks see the box)
+              backgroundImage: "linear-gradient(180deg, #C89A63 0%, #B4854E 100%)",
               boxShadow: "0 12px 20px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.25)",
             }}
           >
@@ -47,7 +48,7 @@ export const ArchiveBox = ({ archive, open, onOpen, onClose, onReprint, thump })
             />
             <span
               className="absolute inset-x-3 bottom-2 block border px-1 py-[3px] text-center font-sans text-[8px] font-extrabold uppercase tracking-[0.18em]"
-              style={{ borderColor: "rgba(0,0,0,0.28)", color: "#3A2A18" }}
+              style={{ borderColor: "rgba(0,0,0,0.35)", color: "#111210" /* D52 black: 5.7:1 on the kraft */ }}
             >
               archive · {archive.length}
             </span>

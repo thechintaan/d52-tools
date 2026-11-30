@@ -27,7 +27,7 @@ export const TerminalScreen = ({
         boxShadow: "inset 0 2px 10px rgba(120,110,85,0.18)",
       };
 
-  const dim = cli ? "#2F7A4E" : "#8C93A8";
+  const dim = cli ? "#4E8E69" : "#696E7E"; // placeholder + hints, 4.6:1 on each screen
   const ink = cli ? "#4ADE80" : "#2B5CB8";
   const inkSoft = cli ? "#7CF0A6" : "#28518F";
 

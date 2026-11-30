@@ -6,7 +6,7 @@ export const ModeSwitch = ({ mode, onChange }) => {
     <div className="flex items-center gap-2">
       <span
         className="font-mono text-[9px] font-bold uppercase tracking-[0.18em]"
-        style={{ color: "var(--label)", opacity: cli ? 0.45 : 1, transition: "opacity 180ms ease" }}
+        style={{ color: "var(--label)", fontWeight: cli ? 400 : 700 /* full strength for contrast; weight + knob show the mode */ }}
       >
         script
       </span>
@@ -32,7 +32,7 @@ export const ModeSwitch = ({ mode, onChange }) => {
       </button>
       <span
         className="font-mono text-[9px] font-bold uppercase tracking-[0.18em]"
-        style={{ color: "var(--label)", opacity: cli ? 1 : 0.45, transition: "opacity 180ms ease" }}
+        style={{ color: "var(--label)", fontWeight: cli ? 700 : 400 }}
       >
         cli
       </span>
