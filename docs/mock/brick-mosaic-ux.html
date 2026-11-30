@@ -56,6 +56,8 @@ button:disabled{opacity:.35;cursor:default}
 .drop .name{overflow-wrap:anywhere}
 .link{background:none;border:none;color:var(--foreground);text-decoration:underline;text-underline-offset:3px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.ratio{display:inline-block;border:1px solid currentColor;flex:none}
+#out.pan{cursor:grab;touch-action:none}#out.pan:active{cursor:grabbing}
 .pchip{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--line);background:none;color:var(--muted)}
 .pchip .sw{display:flex}.pchip .sw b{width:6px;height:12px;display:block}
 .pchip[aria-pressed="true"]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
@@ -144,21 +146,19 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
       </section>
 
       <section class="card">
-        <div class="card-h"><span class="mono idx">02</span><h3>Plate size</h3></div>
-        <p class="helper">One stud is one brick. 16 to 128 studs wide.</p>
+        <div class="card-h"><span class="mono idx">02</span><h3>Frame</h3></div>
+        <p class="helper">Match your photo, or pick a post size. Drag the mosaic to reposition.</p>
         <div class="seam"></div>
-        <div class="grid3">
-          <div class="field"><label class="mono muted" for="unit">Unit</label><select class="input" id="unit"><option value="studs">Studs</option><option value="cm">cm</option></select></div>
-          <div class="field"><label class="mono muted" for="w">Width</label><input class="input" id="w" inputmode="numeric"></div>
-          <div class="field"><label class="mono muted" for="h">Height</label><input class="input" id="h" inputmode="numeric"></div>
-        </div>
-        <p class="note mono" id="sizeNote" hidden></p>
-        <div class="row"><span class="mono muted">Match image ratio</span><button class="switch" id="lock" role="switch" aria-label="Match image ratio"></button></div>
+        <div class="chips" id="formats"></div>
+        <div class="row" style="margin-top:var(--space-3)"><label class="mono muted" for="detail">Detail</label>
+          <div class="slider"><input type="range" id="detail" min="24" max="128" step="4"><span class="mono muted val" id="detailv"></span></div></div>
+        <div class="row"><span class="mono muted">Fill frame</span><button class="switch" id="fill" role="switch" aria-label="Fill frame (crop to fit)"></button></div>
+        <p class="note mono" id="sizeNote"></p>
       </section>
 
       <section class="card">
         <div class="card-h"><span class="mono idx">03</span><h3>Palette</h3></div>
-        <p class="helper">Real brick colours. Custom opens with the current set.</p>
+        <p class="helper">Real brick colours. Auto picks the best 12 for your image; Custom opens with the current set.</p>
         <div class="seam"></div>
         <div class="chips" id="palettes"></div>
         <div class="custom" id="customBox" hidden></div>
@@ -208,18 +208,37 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
 {
 const $ = id => document.getElementById(id);
 const PREVIEW = !!window.PREVIEW;
+// ~34 real brick colours; Auto picks the best 12 of these for each image
+const BRICKS=["#05131D","#FFFFFF","#A0A5A9","#6C6E68","#C91A09","#720E0F","#FE8A18","#A95500","#F2CD37","#FFF03A","#E4CD9E","#958A73","#582A12","#352100","#D09168","#AA7D55","#F6D7B3","#0055BF","#0A3463","#36AEBF","#9FC3E9","#5A93DB","#237841","#4B9F4A","#BBE90B","#9B9A5A","#A0BCAC","#C870A0","#E4ADC8","#FF698F","#AC78BA","#3F3691","#6074A1","#008F9B"];
+const AUTO_N=12;
 const PALETTES = {
+  Auto:null,
   Classic:["#05131D","#FFFFFF","#C91A09","#F2CD37","#0055BF","#237841","#FE8A18","#A0A5A9","#582A12"],
   Sunset:["#05131D","#352100","#582A12","#720E0F","#C91A09","#FE8A18","#F2CD37","#FFF03A","#FF698F","#E4ADC8","#3F3691","#1B2A34","#4C61DB"],
   Monochrome:["#05131D","#6C6E68","#A0A5A9","#E4E4DA","#FFFFFF"],
   Pastel:["#3F3691","#E1D5ED","#F6D7B3","#C2DAB8","#ADC3C0","#FF879C","#FFF03A","#FFFFFF"]
 };
-const DEFAULTS = {w:48,h:36,lock:true,unit:"studs",palette:"Sunset",custom:null,studs:true,dither:true,strength:30,grid:false};
-const STUD_CM = 0.8, MIN = 16, MAX = 128, MAX_COLOURS = 16;
+const FORMATS = [["original","Original",null],["1:1","1:1",1],["4:5","4:5",4/5],["3:4","3:4",3/4],["9:16","9:16",9/16],["16:9","16:9",16/9]];
+const DEFAULTS = {format:"original",detail:64,fill:true,fx:.5,fy:.5,palette:"Auto",custom:null,studs:true,dither:true,strength:30,grid:false};
+const STUD_CM = 0.8, MAX_COLOURS = 16;
 let S = {...DEFAULTS};
-let src = null;                  // {name, w, h, canvas, dataURL}
+let src = null;                  // {name, w, h, canvas, dataURL, pix}
 let past = [], future = [];
 let savedSnap = null, isSample = true, fileHandle = null, lastCounts = [];
+
+/* ---------- frame maths ---------- */
+function dims(){
+  const r = S.format==="original" ? src.w/src.h : FORMATS.find(f=>f[0]===S.format)[2];
+  const L = S.detail;
+  return r>=1 ? {w:L, h:Math.max(8,Math.round(L/r))} : {w:Math.max(8,Math.round(L*r)), h:L};
+}
+// placement of the source image inside the frame, in stud units
+function place(w,h){
+  const iw=src.canvas.width, ih=src.canvas.height;
+  const s = S.fill ? Math.max(w/iw,h/ih) : Math.min(w/iw,h/ih);
+  const dw=iw*s, dh=ih*s;
+  return {s, ox:(w-dw)*S.fx, oy:(h-dh)*S.fy, dw, dh, canPanX:dw-w>.5, canPanY:dh-h>.5};
+}
 
 /* ---------- source image ---------- */
 function sampleCanvas(){
@@ -230,7 +249,7 @@ function sampleCanvas(){
   x.fillStyle="#1b1020";x.fillRect(0,h*.86,w,h*.14);return c;
 }
 function setSource(name,w,h,canvas,note){
-  src={name,w,h,canvas,dataURL:canvas.toDataURL("image/jpeg",.85)};
+  src={name,w,h,canvas,dataURL:canvas.toDataURL("image/jpeg",.9),pix:canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data};
   $("srcName").textContent=name;$("srcDims").textContent=`${w} × ${h}`;
   $("fig").textContent="Fig. 01 — "+name;
   const t=$("thumb").getContext("2d");t.clearRect(0,0,112,112);const s=Math.max(112/canvas.width,112/canvas.height);
@@ -242,13 +261,13 @@ function loadImageFile(file){
   $("busy").hidden=false;
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{
-    const big=Math.max(img.width,img.height)>4000, k=Math.min(1,800/Math.max(img.width,img.height));
-    const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const big=Math.max(img.width,img.height)>4000, k=Math.min(1,1200/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
     URL.revokeObjectURL(url);
     const prev=snap();
-    setSource(file.name.replace(/\.[^.]+$/,""),img.width,img.height,c,big?"Large image — scaled down for speed. Your mosaic is unaffected.":"");
-    isSample=false;
-    if(S.lock) fitRatio();
+    setSource(file.name.replace(/\.[^.]+$/,""),img.width,img.height,c,big?"Large image — read at reduced size for speed. The mosaic is unaffected.":"");
+    isSample=false;S.fx=.5;S.fy=.5;
     pushHistory(prev);$("busy").hidden=true;sync();render();
   };
   img.onerror=()=>{$("busy").hidden=true;URL.revokeObjectURL(url);fail(`Couldn’t read “${file.name}”. It may be damaged or an unsupported format.`)};
@@ -261,8 +280,8 @@ function imageFromDataURL(name,w,h,dataURL){
 /* ---------- state, history, persistence ---------- */
 const snap=()=>JSON.stringify({S,img:src&&{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL},isSample});
 function pushHistory(prev){past.push(prev);if(past.length>100)past.shift();future=[];changed()}
-function commit(patch){const prev=snap();S={...S,...patch};if(S.lock&&("w" in patch||"lock" in patch))fitRatio();pushHistory(prev);sync();render()}
-async function restore(json){showNote("sizeNote","");const o=JSON.parse(json);S=o.S;isSample=o.isSample;if(o.img&&o.img.dataURL!==src?.dataURL)await imageFromDataURL(o.img.name,o.img.w,o.img.h,o.img.dataURL);sync();render()}
+function commit(patch){const prev=snap();S={...S,...patch};pushHistory(prev);sync();render()}
+async function restore(json){const o=JSON.parse(json);S={...DEFAULTS,...o.S};isSample=o.isSample;if(o.img&&o.img.dataURL!==src?.dataURL)await imageFromDataURL(o.img.name,o.img.w,o.img.h,o.img.dataURL);sync();render()}
 async function undo(){if(!past.length)return;future.push(snap());await restore(past.pop());changed()}
 async function redo(){if(!future.length)return;past.push(snap());await restore(future.pop());changed()}
 function changed(){
@@ -272,10 +291,6 @@ function changed(){
   st.lastChild.textContent=isSample&&!past.length?"Sample":dirty?"Unsaved":"Saved";
   try{localStorage.setItem("d52.brick-mosaic.autosave",snap())}catch(e){}
 }
-const ratioH=w=>Math.max(MIN,Math.min(MAX,Math.round(w*src.h/src.w)));
-function fitRatio(){const h=Math.round(S.w*src.h/src.w);
-  if(h>MAX){S.h=MAX;S.w=Math.max(MIN,Math.round(MAX*src.w/src.h));showNote("sizeNote",`Tall image: width set to ${S.w} to keep the ratio within ${MAX} studs.`)}
-  else S.h=Math.max(MIN,h)}
 function project(){return {tool:"brick-mosaic",version:1,savedAt:new Date().toISOString(),state:S,assets:{source:{name:src.name,w:src.w,h:src.h,dataURL:src.dataURL}}}}
 async function openProjectFile(file){
   let p;try{p=JSON.parse(await file.text())}catch(e){return fail(`“${file.name}” isn’t a Brick Mosaic project.`)}
@@ -287,8 +302,8 @@ async function openProjectFile(file){
 
 /* ---------- files: open, save, export ---------- */
 async function saveProject(){
-  const data=JSON.stringify(project());const name=(isSample?"sunset-sample":src.name)+".brick";
-  const ok=await writeFile(name,new Blob([data],{type:"application/json"}),[{description:"Brick Mosaic project",accept:{"application/json":[".brick"]}}],true,data);
+  const data=JSON.stringify(project());const name=src.name+".brick";
+  const ok=await writeFile(name,new Blob([data],{type:"application/json"}),[{description:"Brick Mosaic project",accept:{"application/json":[".brick"]}}],true,data.slice(0,400)+"…");
   if(ok){savedSnap=snap();isSample=false;changed()}
 }
 async function exportFile(){
@@ -319,41 +334,80 @@ async function copyOut(){
   }catch(e){fail("Couldn’t copy here. Use Download instead.")}
 }
 
-/* ---------- mosaic ---------- */
+/* ---------- colour science: sRGB -> Lab, so matches follow the eye ---------- */
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const pal=()=>S.palette==="Custom"&&S.custom?S.custom:PALETTES[S.palette];
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+function lab(r,g,b){
+  r=lin(r);g=lin(g);b=lin(b);
+  let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=f(x);y=f(y);z=f(z);
+  return [116*y-16,500*(x-y),200*(y-z)];
+}
+let autoHex=BRICKS.slice(0,AUTO_N);
+const pal=()=>S.palette==="Custom"&&S.custom?S.custom:S.palette==="Auto"?autoHex:PALETTES[S.palette];
+
+/* ---------- mosaic: area-average each stud, match in Lab, optional dithering ---------- */
 let grid=null;
 function compute(){
-  const {w,h}=S,P=pal().map(hex2rgb);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
-  const s=Math.max(w/src.canvas.width,h/src.canvas.height);x.imageSmoothingQuality="high";
-  x.drawImage(src.canvas,(w-src.canvas.width*s)/2,(h-src.canvas.height*s)/2,src.canvas.width*s,src.canvas.height*s);
-  const buf=Float32Array.from(x.getImageData(0,0,w,h).data),idx=new Uint8Array(w*h),k=S.dither?S.strength/100:0;
-  for(let y=0;y<h;y++)for(let i0=0;i0<w;i0++){const i=(y*w+i0)*4;let best=0,bd=1e12;
-    for(let p=0;p<P.length;p++){const d=(P[p][0]-buf[i])**2*.3+(P[p][1]-buf[i+1])**2*.59+(P[p][2]-buf[i+2])**2*.11;if(d<bd){bd=d;best=p}}
-    idx[y*w+i0]=best;if(!k)continue;const e=[0,1,2].map(c=>(buf[i+c]-P[best][c])*k);
-    for(const [dx,dy,f] of [[1,0,7],[-1,1,3],[0,1,5],[1,1,1]]){const xx=i0+dx,yy=y+dy;if(xx<0||xx>=w||yy>=h)continue;const j=(yy*w+xx)*4;for(let c2=0;c2<3;c2++)buf[j+c2]+=e[c2]*f/16}}
-  grid={idx,P,hex:pal()};
+  const {w,h}=dims(), P=pal().map(hex2rgb), PL=P.map(c=>lab(...c));
+  const iw=src.canvas.width, ih=src.canvas.height, px=src.pix, pl=place(w,h);
+  // background for "fit" mode: darkest palette colour
+  let bgI=0;PL.forEach((l,i)=>{if(l[0]<PL[bgI][0])bgI=i});
+  const buf=new Float32Array(w*h*3), inside=new Uint8Array(w*h);
+  for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){
+    const x0=(cx-pl.ox)/pl.s, x1=(cx+1-pl.ox)/pl.s, y0=(cy-pl.oy)/pl.s, y1=(cy+1-pl.oy)/pl.s;
+    const sx0=Math.max(0,Math.floor(x0)),sx1=Math.min(iw,Math.ceil(x1)),sy0=Math.max(0,Math.floor(y0)),sy1=Math.min(ih,Math.ceil(y1));
+    const k=(cy*w+cx)*3;
+    if(sx1<=sx0||sy1<=sy0){buf[k]=P[bgI][0];buf[k+1]=P[bgI][1];buf[k+2]=P[bgI][2];continue}
+    let r=0,g=0,b=0,n=0;const step=Math.max(1,Math.floor((sx1-sx0)/12));
+    for(let y=sy0;y<sy1;y+=step)for(let x=sx0;x<sx1;x+=step){const i=(y*iw+x)*4;r+=px[i];g+=px[i+1];b+=px[i+2];n++}
+    buf[k]=r/n;buf[k+1]=g/n;buf[k+2]=b/n;inside[cy*w+cx]=1;
+  }
+  if(S.palette==="Auto"){
+    // match every stud to the full brick set, keep the AUTO_N colours that cover the most studs
+    const BL=BRICKS.map(h=>lab(...hex2rgb(h))),cnt=new Array(BRICKS.length).fill(0);
+    for(let c=0;c<w*h;c++){if(!inside[c])continue;const k=c*3,L=lab(buf[k],buf[k+1],buf[k+2]);let b=0,bd=1e12;
+      for(let q=0;q<BL.length;q++){const d=(BL[q][0]-L[0])**2+(BL[q][1]-L[1])**2+(BL[q][2]-L[2])**2;if(d<bd){bd=d;b=q}}cnt[b]++}
+    cnt[0]+=1;autoHex=BRICKS.map((h,i)=>[h,cnt[i]]).sort((a,b)=>b[1]-a[1]).slice(0,AUTO_N).map(a=>a[0]);
+    P.length=0;PL.length=0;autoHex.forEach(h=>{const c=hex2rgb(h);P.push(c);PL.push(lab(...c))});
+    bgI=0;PL.forEach((l,i)=>{if(l[0]<PL[bgI][0])bgI=i});
+    for(let c=0;c<w*h;c++)if(!inside[c]){const k=c*3;buf[k]=P[bgI][0];buf[k+1]=P[bgI][1];buf[k+2]=P[bgI][2]}
+  }
+  const idx=new Uint8Array(w*h), kd=S.dither?S.strength/100:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const c=y*w+x,k=c*3;
+    if(!inside[c]){idx[c]=bgI;continue}
+    const L=lab(Math.max(0,Math.min(255,buf[k])),Math.max(0,Math.min(255,buf[k+1])),Math.max(0,Math.min(255,buf[k+2])));
+    let best=0,bd=1e12;for(let p=0;p<PL.length;p++){const d=(PL[p][0]-L[0])**2+(PL[p][1]-L[1])**2+(PL[p][2]-L[2])**2;if(d<bd){bd=d;best=p}}
+    idx[c]=best;if(!kd)continue;
+    const e=[0,1,2].map(j=>(buf[k+j]-P[best][j])*kd);
+    for(const [dx,dy,f] of [[1,0,7],[-1,1,3],[0,1,5],[1,1,1]]){const xx=x+dx,yy=y+dy;if(xx<0||xx>=w||yy>=h||!inside[yy*w+xx])continue;const j=(yy*w+xx)*3;for(let q=0;q<3;q++)buf[j+q]+=e[q]*f/16}
+  }
+  grid={w,h,idx,P,hex:pal()};
   const counts=new Array(P.length).fill(0);idx.forEach(v=>counts[v]++);lastCounts=counts;
 }
 function drawMosaic(cv,s,dpr){
-  const {w,h}=S,{idx,P}=grid;cv.width=w*s*dpr;cv.height=h*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+  const {w,h,idx,P}=grid;cv.width=w*s*dpr;cv.height=h*s*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const p=P[idx[yy*w+xx]];x.fillStyle=`rgb(${p})`;x.fillRect(xx*s,yy*s,s,s);
     if(S.studs&&s>=4){const cx=xx*s+s/2,cy=yy*s+s/2,r=s*.32;x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.arc(cx+s*.05,cy+s*.06,r,0,7);x.fill();
       x.fillStyle=`rgb(${p.map(v=>Math.min(255,v+22))})`;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
     if(S.grid){x.strokeStyle="rgba(0,0,0,.28)";x.lineWidth=.5;x.strokeRect(xx*s,yy*s,s,s)}}
   return cv;
 }
-function svgText(){const {w,h}=S,{idx,hex}=grid;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
+function svgText(){const {w,h,idx,hex}=grid;let r="";for(let y=0;y<h;y++)for(let x=0;x<w;x++)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${hex[idx[y*w+x]]}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`}
 function csvText(){return "colour,hex,count\n"+grid.hex.map((h,i)=>[i+1,h,lastCounts[i]]).filter(r=>r[2]).map(r=>r.join(",")).join("\n")}
-let raf=0;
+let raf=0,scale=1;
 function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  compute();const st=$("stage");const mobile=innerWidth<768;
+  compute();const st=$("stage");const mobile=innerWidth<768;const {w,h}=grid;
   const maxW=st.clientWidth-(mobile?72:120),maxH=st.clientHeight-(mobile?72:150);
-  const s=Math.max(2,Math.min(maxW/S.w,maxH/S.h));drawMosaic($("out"),s,2);$("out").style.width=S.w*s+"px";$("out").style.height=S.h*s+"px";
-  const used=lastCounts.filter(Boolean).length;
-  $("tagSize").textContent=`${S.w} × ${S.h} studs · ${(S.w*STUD_CM).toFixed(1)} × ${(S.h*STUD_CM).toFixed(1)} cm`;
-  $("tagParts").textContent=`${(S.w*S.h).toLocaleString()} pcs · ${used} colours`;
+  scale=Math.max(2,Math.min(maxW/w,maxH/h));drawMosaic($("out"),scale,2);$("out").style.width=w*scale+"px";$("out").style.height=h*scale+"px";
+  const used=lastCounts.filter(Boolean).length, pl=place(w,h), pan=S.fill&&(pl.canPanX||pl.canPanY);
+  $("out").classList.toggle("pan",pan);
+  $("hint").textContent=pan?"Drag the mosaic to reposition":"Drop an image or .brick file anywhere";
+  $("tagSize").textContent=`${w} × ${h} studs · ${(w*STUD_CM).toFixed(1)} × ${(h*STUD_CM).toFixed(1)} cm`;
+  $("tagParts").textContent=`${(w*h).toLocaleString()} pcs · ${used} colours`;
+  showNote("sizeNote",`${w} × ${h} studs · ${(w*h).toLocaleString()} bricks`);
   rulers();
 })}
 function rulers(){
@@ -364,46 +418,64 @@ function rulers(){
       if(big&&i>0){if(hz)x.fillText(i/8,i+3,10);else{x.save();x.translate(9,i+3);x.rotate(-Math.PI/2);x.fillText(i/8,0,0);x.restore()}}}}
 }
 
+/* ---------- drag to reposition ---------- */
+let drag=null;
+$("out").addEventListener("pointerdown",e=>{
+  if(!$("out").classList.contains("pan"))return;
+  const {w,h}=dims(),pl=place(w,h);
+  drag={x:e.clientX,y:e.clientY,fx:S.fx,fy:S.fy,ovx:(pl.dw-w)*scale,ovy:(pl.dh-h)*scale,prev:snap()};
+  $("out").setPointerCapture(e.pointerId);
+});
+$("out").addEventListener("pointermove",e=>{
+  if(!drag)return;
+  // dragging right reveals more of the left side, so the offset fraction goes down
+  if(drag.ovx>0)S.fx=Math.max(0,Math.min(1,drag.fx-(e.clientX-drag.x)/drag.ovx));
+  if(drag.ovy>0)S.fy=Math.max(0,Math.min(1,drag.fy-(e.clientY-drag.y)/drag.ovy));
+  render();
+});
+const endDrag=()=>{if(!drag)return;const moved=JSON.parse(drag.prev).S;if(moved.fx!==S.fx||moved.fy!==S.fy)pushHistory(drag.prev);drag=null};
+$("out").addEventListener("pointerup",endDrag);$("out").addEventListener("pointercancel",endDrag);
+$("out").addEventListener("keydown",e=>{
+  const m={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];if(!m||!$("out").classList.contains("pan"))return;e.preventDefault();
+  commit({fx:Math.max(0,Math.min(1,S.fx+m[0])),fy:Math.max(0,Math.min(1,S.fy+m[1]))})});
+
 /* ---------- UI sync ---------- */
 function showNote(id,text,err){const n=$(id);n.hidden=!text;n.textContent=text||"";n.classList.toggle("err",!!err)}
 let toastT;function fail(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000)}
 function sheet(title,body,pre){$("sheetTitle").textContent=title;$("sheetBody").textContent=body;$("sheetPre").textContent=pre||"";$("sheet").hidden=false}
-const fmtSize=v=>S.unit==="cm"?(v*STUD_CM).toFixed(1):String(v);
 function sync(){
-  $("w").value=fmtSize(S.w);$("h").value=fmtSize(S.h);$("h").disabled=S.lock;$("unit").value=S.unit;
-  for(const k of["lock","studs","dither","grid"])$(k).setAttribute("aria-checked",S[k]);
+  for(const k of["fill","studs","dither","grid"])$(k).setAttribute("aria-checked",S[k]);
+  $("detail").value=S.detail;$("detailv").textContent=S.detail;
   $("ditherNest").classList.toggle("off",!S.dither);$("str").value=S.strength;$("strv").textContent=S.strength+"%";
   [...$("palettes").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.name===S.palette));
+  [...$("formats").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.format));
   const cb=$("customBox");cb.hidden=S.palette!=="Custom";
   if(!cb.hidden){cb.innerHTML=S.custom.map((h,i)=>`<span class="swatch" style="background:${h}"><input type="color" value="${h.toLowerCase()}" data-i="${i}" aria-label="Colour ${i+1}"><button class="x" data-i="${i}" aria-label="Remove colour ${i+1}">×</button></span>`).join("")+(S.custom.length<MAX_COLOURS?`<button class="add mono" id="addColour" aria-label="Add colour">+</button>`:"");}
 }
 function buildChips(){
-  $("palettes").innerHTML=[...Object.keys(PALETTES),"Custom"].map(n=>{const cols=PALETTES[n]||["#E8480C","#111210","#F1EFE9","#A0A5A9"];
+  $("palettes").innerHTML=[...Object.keys(PALETTES),"Custom"].map(n=>{const cols=n==="Auto"?["#0055BF","#F2CD37","#C91A09","#237841"]:PALETTES[n]||["#E8480C","#111210","#F1EFE9","#A0A5A9"];
     return `<button class="pchip mono" data-name="${n}"><span class="sw">${cols.slice(0,4).map(c=>`<b style="background:${c}"></b>`).join("")}</span>${n}</button>`}).join("");
-}
-function readSize(id){
-  const raw=parseFloat($(id).value);if(isNaN(raw)){sync();return showNote("sizeNote","Enter a number.",true)}
-  let v=Math.round(S.unit==="cm"?raw/STUD_CM:raw);const c=Math.max(MIN,Math.min(MAX,v));
-  showNote("sizeNote",c!==v?`Kept within ${MIN}–${MAX} studs.`:"");
-  if(c!==S[id])commit({[id]:c});else sync();
+  $("formats").innerHTML=FORMATS.map(([id,label,r])=>{const R=r||4/3,bw=R>=1?14:Math.round(14*R),bh=R>=1?Math.round(14/R):14;
+    return `<button class="pchip mono" data-f="${id}"><span class="ratio" style="width:${bw}px;height:${bh}px${r?"":";border-style:dashed"}"></span>${label}</button>`}).join("");
 }
 
 /* ---------- events ---------- */
 buildChips();
+$("out").tabIndex=0;$("out").setAttribute("aria-label","Mosaic. When cropped, use arrow keys or drag to reposition.");
 $("palettes").onclick=e=>{const b=e.target.closest(".pchip");if(!b)return;const n=b.dataset.name;if(n===S.palette)return;
   commit(n==="Custom"?{palette:"Custom",custom:S.custom||[...pal()]}:{palette:n})};
+$("formats").onclick=e=>{const b=e.target.closest(".pchip");if(!b||b.dataset.f===S.format)return;commit({format:b.dataset.f,fx:.5,fy:.5})};
 $("customBox").addEventListener("change",e=>{if(e.target.type!=="color")return;const c=[...S.custom];c[+e.target.dataset.i]=e.target.value.toUpperCase();commit({custom:c})});
 $("customBox").addEventListener("click",e=>{
   if(e.target.classList.contains("x")){if(S.custom.length<=2)return fail("A palette needs at least two colours.");commit({custom:S.custom.filter((_,i)=>i!==+e.target.dataset.i)})}
   if(e.target.id==="addColour")commit({custom:[...S.custom,"#808080"]});
 });
-for(const k of["lock","studs","dither","grid"])$(k).onclick=()=>commit({[k]:!S[k]});
-let strPrev=null;$("str").oninput=e=>{if(strPrev===null)strPrev=snap();S.strength=+e.target.value;$("strv").textContent=S.strength+"%";render()};
-$("str").onchange=()=>{if(strPrev){pushHistory(strPrev);strPrev=null}};
-let tw;for(const id of["w","h"]){$(id).oninput=()=>{clearTimeout(tw);tw=setTimeout(()=>readSize(id),600)};$(id).onchange=()=>{clearTimeout(tw);readSize(id)};
-  $(id).onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();commit({[id]:Math.max(MIN,Math.min(MAX,S[id]+(e.key==="ArrowUp"?1:-1)*(e.shiftKey?8:1)))})}}}
-$("unit").onchange=e=>commit({unit:e.target.value});
-$("resetBtn").onclick=()=>{const keep={w:S.w};commit({...DEFAULTS,w:DEFAULTS.w,custom:null});showNote("sizeNote","")};
+for(const k of["fill","studs","dither","grid"])$(k).onclick=()=>commit({[k]:!S[k]});
+function liveRange(id,key,fmt){let prev=null;
+  $(id).oninput=e=>{if(prev===null)prev=snap();S[key]=+e.target.value;$(id+"v").textContent=fmt(S[key]);render()};
+  $(id).onchange=()=>{if(prev){pushHistory(prev);prev=null}}}
+liveRange("str","strength",v=>v+"%");liveRange("detail","detail",v=>v);
+$("resetBtn").onclick=()=>commit({...DEFAULTS});
 $("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
 $("openBtn").onclick=()=>$("fileProject").click();$("replaceBtn").onclick=()=>$("fileImage").click();
 $("fileProject").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)routeFile(f)};
@@ -418,9 +490,8 @@ addEventListener("dragenter",e=>{e.preventDefault();dragN++;$("dropOverlay").hid
 addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("dropOverlay").hidden=true}});
 addEventListener("dragover",e=>e.preventDefault());
 addEventListener("drop",e=>{e.preventDefault();dragN=0;$("dropOverlay").hidden=true;const f=e.dataTransfer.files[0];if(f)routeFile(f)});
-addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey,inText=e.target.matches("input[type=text],input:not([type]),input[inputmode]");
-  if(!m)return;const k=e.key.toLowerCase();
-  if(k==="z"&&!inText){e.preventDefault();e.shiftKey?redo():undo()}
+addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey;if(!m)return;const k=e.key.toLowerCase();
+  if(k==="z"){e.preventDefault();e.shiftKey?redo():undo()}
   else if(k==="s"){e.preventDefault();saveProject()}
   else if(k==="e"){e.preventDefault();exportFile()}
   else if(k==="o"){e.preventDefault();$("fileProject").click()}});
@@ -429,14 +500,14 @@ addEventListener("resize",render);
 
 /* ---------- boot ---------- */
 (async()=>{
-  try{const t=localStorage.getItem("d52.theme");if(t&&!document.documentElement.dataset.themeLocked)document.documentElement.dataset.theme=t}catch(_){}
+  try{const t=localStorage.getItem("d52.theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
   const q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.dataset.theme=q.get("theme");
   try{const f=localStorage.getItem("d52.brick-mosaic.fmt");if(f)$("fmt").value=f}catch(_){}
-  setSource("sunset-sample",1600,1200,sampleCanvas(),"");S.h=ratioH(S.w);
+  setSource("sunset-sample",1600,1200,sampleCanvas(),"");
   let restored=false;
   try{const a=localStorage.getItem("d52.brick-mosaic.autosave");if(a&&!q.has("fresh")&&a!==snap()){await restore(a);restored=true}}catch(_){}
   savedSnap=restored?null:snap();sync();await document.fonts.ready;render();changed();
-  if(restored){const st=$("saveState");st.lastChild.textContent="Restored";}
+  if(restored){$("saveState").lastChild.textContent="Restored";}
 })();
 }
 </script>
