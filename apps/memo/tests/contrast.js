@@ -1,4 +1,4 @@
-// Contrast audit for Pookie Memo (WCAG AA: 4.5:1 text, 3:1 large text) on every screen in Paper, Ink and Pookie.
+// Contrast audit for Pookie Memo (WCAG AA: 4.5:1 text, 3:1 large text) on every screen in Paper and Ink.
 // Run: node scripts/assemble-preview.mjs && (cd preview && python3 -m http.server 4182) & node apps/memo/tests/contrast.js
 // Exits 1 if any text fails. Screenshots land in the working directory as au-<theme>-<screen>.png.
 const {chromium}=require('playwright');const BASE=process.env.BASE||'http://localhost:4182';const fs=require('fs');
@@ -24,9 +24,9 @@ const AUDIT=()=>{const parse=c=>{const m=c.match(/[\d.]+/g);if(!m)return null;re
   if(ratio<need)out.push({t:txt.slice(0,40),sel:el.tagName.toLowerCase()+(el.className&&typeof el.className==='string'?'.'+el.className.trim().split(/\s+/).join('.'):''),ratio:+ratio.toFixed(2),need,fg:cs.color,bg:'rgb('+bg.slice(0,3).map(Math.round)+')',img});
  }return out};
 (async()=>{const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});const report={};
-for(const theme of ['paper','ink','pookie']){
+for(const theme of ['paper','ink']){
  const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['camera']});const p=await ctx.newPage();
- await p.addInitScript(t=>{if(!sessionStorage.getItem('x')){localStorage.clear();sessionStorage.setItem('x',1)}if(t==='pookie')localStorage.setItem('d52.memo.theme','pookie');else localStorage.setItem('d52.theme',t)},theme);
+ await p.addInitScript(t=>{if(!sessionStorage.getItem('x')){localStorage.clear();sessionStorage.setItem('x',1)}localStorage.setItem('d52.theme',t)},theme);
  await p.goto(BASE+'/memo/newtab.html');await p.waitForTimeout(2500);
  const shot=async(name)=>{await p.waitForTimeout(900);const r=await p.evaluate(AUDIT);report[theme+' · '+name]=r;await p.screenshot({path:`au-${theme}-${name}.png`})};
  const esc=async()=>{const x=p.locator('.jmodal .jmodal-x').last();if(await x.count())await x.click();else await p.evaluate(()=>document.querySelectorAll('.jmodal').forEach(m=>m.remove()));await p.waitForTimeout(400)};
@@ -39,9 +39,9 @@ for(const theme of ['paper','ink','pookie']){
  await p.locator('.book').first().click();await shot('collection');
  await p.locator('#screen-collection .stamp').nth(1).click().catch(()=>{});await shot('detail');
  await ctx.close()}
-for(const theme of ['paper','ink','pookie']){
+for(const theme of ['paper','ink']){
  const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['camera']});const p=await ctx.newPage();
- await p.addInitScript(t=>{if(!sessionStorage.getItem('x')){localStorage.clear();sessionStorage.setItem('x',1)}if(t==='pookie')localStorage.setItem('d52.memo.theme','pookie');else localStorage.setItem('d52.theme',t)},theme);
+ await p.addInitScript(t=>{if(!sessionStorage.getItem('x')){localStorage.clear();sessionStorage.setItem('x',1)}localStorage.setItem('d52.theme',t)},theme);
  await p.goto(BASE+'/memo/newtab.html');await p.waitForTimeout(2500);
  const shot=async(name)=>{await p.waitForTimeout(900);const r=await p.evaluate(AUDIT);report[theme+' · '+name]=r;await p.screenshot({path:`au-${theme}-${name}.png`})};
  await p.click('#addBtn');await p.waitForTimeout(500);await p.getByText('Punch a stamp').click();await p.waitForTimeout(2500);

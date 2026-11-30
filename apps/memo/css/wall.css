@@ -1,31 +1,3 @@
-@font-face {
-  font-family: "Trainwreck";
-  src: url("../assets/fonts/BNTrainwreck.otf") format("opentype");
-  font-weight: 400 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "DM Sans";
-  src: url("../assets/fonts/DMSans.ttf") format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "DM Mono";
-  src: url("../assets/fonts/DMMono-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "DM Mono";
-  src: url("../assets/fonts/DMMono-Medium.ttf") format("truetype");
-  font-weight: 500 700;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   --desk: #ece4d6;
@@ -36,13 +8,13 @@
   --mat: #c9b489;
   --mat-line: rgba(255, 255, 255, 0.22);
   --stamp-frame: #fbfaf6;
-  --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --display: "Trainwreck", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font: var(--font-display);
+  --mono: var(--font-mono);
+  --display: var(--font-display);
   --coral: #f14716;
   --paper: #faf3dd;
   --paper-line: rgba(120, 96, 40, 0.09);
-  /* interface settings: these values are the Pookie theme; the D52 themes override them at the end of this file */
+  /* interface settings: fallbacks; the D52 Paper/Ink values are set at the end of this file */
   --m-surface: #fff;
   --m-modal: #fbfaf6;
   --m-muted: #6b6154;
@@ -702,7 +674,7 @@ body {
 
 /* ---------------- capture / punch (Figma Stamp-Maker) ---------------- */
 .capture { background: #1c3a2b; --ink: var(--brand-ink); }
-.cap-matbg { position: absolute; inset: 0; background: url("../assets/mat.jpg") center/cover no-repeat; }
+.cap-matbg { position: absolute; inset: 0; }
 
 /* the photo sits on the mat at natural size, pans/zooms under the machine */
 .cap-mediabox {
@@ -1188,10 +1160,10 @@ body {
 }
 
 
-/* ================= Themes =================
-   Paper and Ink (D52, the default; follows the system setting) and Pookie (the original look, opt-in).
-   Only the interface changes. Stamps, notebooks, the punch machine, the globe and downloads keep their own design. */
-html:not([data-theme="pookie"]) {
+/* ================= D52 Paper / Ink =================
+   Memo uses the D52 tokens like every tool (Paper or Ink, following the system setting; toggle shared via "d52.theme").
+   Only the interface follows the theme. Stamps, notebooks, the punch machine, the globe and downloads keep their own design. */
+html:root {   /* outranks the :root fallbacks above */
   --paper: var(--background);
   --ink: var(--foreground);
   --coral: var(--accent);
@@ -1207,38 +1179,38 @@ html:not([data-theme="pookie"]) {
   --m-toast-fg: var(--background);
   --m-toast-act: var(--accent);
 }
-html:not([data-theme="pookie"]) body {
+html body {
   background-image: radial-gradient(var(--line) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 /* tool label: the D52 Signal chip, as in every tool */
-html:not([data-theme="pookie"]) .brand {
+html .brand {
   flex-direction: row; gap: 5px; align-self: center; margin: 18px 0 0; padding: 2px 6px;
   background: var(--accent); color: var(--accent-foreground);
   font: 700 16px/1.2 var(--font-display); letter-spacing: var(--tracking-display); text-transform: none;
 }
 /* labels: mono uppercase, D52 tracking */
-html:not([data-theme="pookie"]) :is(.topbar .toggle button, .actions button, .ws-top, .ws-bot, .screen-head .sub, .detail-date, .reel-counter, .jmodal-x) {
+html :is(.topbar .toggle button, .actions button, .ws-top, .ws-bot, .screen-head .sub, .detail-date, .reel-counter, .jmodal-x) {
   font-family: var(--font-mono); font-weight: 500; font-size: var(--text-2xs); letter-spacing: var(--tracking-label);
 }
 /* selected = inverted (Signal is reserved for the primary action) */
-html:not([data-theme="pookie"]) .topbar .toggle button { color: var(--muted); }
-html:not([data-theme="pookie"]) .topbar .toggle button.active { background: var(--foreground); color: var(--background); }
-html:not([data-theme="pookie"]) .topbar .toggle .globe-toggle { color: var(--foreground); }
-html:not([data-theme="pookie"]) .actions { align-items: center; gap: 8px; }
-html:not([data-theme="pookie"]) .actions button { height: var(--control-h); padding: 0 12px; display: inline-flex; align-items: center; }
-html:not([data-theme="pookie"]) #newCollBtn { border: 1px solid var(--line); color: var(--foreground); }
-html:not([data-theme="pookie"]) #addBtn { background: var(--accent); color: var(--accent-foreground); padding: 0 24px; }
-html:not([data-theme="pookie"]) .actions .databtn svg { width: 16px; height: 16px; flex: none; }
-html:not([data-theme="pookie"]) .actions .databtn { width: var(--control-h); padding: 0; justify-content: center; border: 1px solid var(--line); color: var(--foreground); }
-html:not([data-theme="pookie"]) .ruler {
+html .topbar .toggle button { color: var(--muted); }
+html .topbar .toggle button.active { background: var(--foreground); color: var(--background); }
+html .topbar .toggle .globe-toggle { color: var(--foreground); }
+html .actions { align-items: center; gap: 8px; }
+html .actions button { height: var(--control-h); padding: 0 12px; display: inline-flex; align-items: center; }
+html #newCollBtn { border: 1px solid var(--line); color: var(--foreground); }
+html #addBtn { background: var(--accent); color: var(--accent-foreground); padding: 0 24px; }
+html .actions .databtn svg { width: 16px; height: 16px; flex: none; }
+html .actions .databtn { width: var(--control-h); padding: 0; justify-content: center; border: 1px solid var(--line); color: var(--foreground); }
+html .ruler {
   border-top-color: var(--line);
   background-image: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 8px);
 }
-html:not([data-theme="pookie"]) .weekstrip { box-shadow: none; border: 1px solid var(--line); }
-html:not([data-theme="pookie"]) .ws-top, html:not([data-theme="pookie"]) .ws-bot { color: var(--muted); }
-html:not([data-theme="pookie"]) .jmodal-box { border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0,0,0,.35); }
-html:not([data-theme="pookie"]) .toast::before { content: ""; width: 8px; height: 8px; background: var(--accent); flex: none; }
+html .weekstrip { box-shadow: none; border: 1px solid var(--line); }
+html .ws-top, html .ws-bot { color: var(--muted); }
+html .jmodal-box { border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+html .toast::before { content: ""; width: 8px; height: 8px; background: var(--accent); flex: none; }
 :focus-visible { outline: 2px solid var(--ring, var(--coral)); outline-offset: 2px; }
 
 /* ================= Phones: coming soon =================
@@ -1258,47 +1230,44 @@ html:not([data-theme="pookie"]) .toast::before { content: ""; width: 8px; height
 }
 
 
-/* ================= Contrast (WCAG AA, checked on every screen in all three themes) =================
+/* ================= Contrast (WCAG AA, checked on every screen in Paper and Ink) =================
    Where a colour fails, the text falls back to D52 black / paper. */
-html[data-theme="pookie"] { --m-accent-fg: var(--brand-ink); }               /* black on coral fills: 5.1:1 */
-html[data-theme="pookie"] :is(.topbar .toggle button:not(.active), .actions .primary, .ws-top, .ws-bot, .detail-tag) { color: var(--brand-ink); }
-html:not([data-theme="pookie"]) .detail-tag { color: var(--foreground); }  /* Signal is not for small text */
+html .detail-tag { color: var(--foreground); }  /* Signal is not for small text */
 
-/* ================= Punch screen in Paper / Ink: the D52 canvas instead of the cutting-mat photo =================
-   Dot grid + tick rulers on the top and left edges, as on every D52 tool canvas. Pookie keeps the mat. */
-html:not([data-theme="pookie"]) .capture { background: var(--canvas); }
-html:not([data-theme="pookie"]) .cap-matbg {
+/* ================= Punch screen: the D52 canvas =================
+   Dot grid + tick rulers on the top and left edges, as on every D52 tool canvas. */
+html .capture { background: var(--canvas); }
+html .cap-matbg {
   background-color: var(--canvas);
   background-image: radial-gradient(var(--line) 1px, transparent 1px);
   background-size: 16px 16px;
 }
-html:not([data-theme="pookie"]) .cap-matbg::before, html:not([data-theme="pookie"]) .cap-matbg::after {
+html .cap-matbg::before, html .cap-matbg::after {
   content: ""; position: absolute; background-color: var(--canvas); pointer-events: none;
 }
-html:not([data-theme="pookie"]) .cap-matbg::before {   /* top ruler: minor tick every 8px, major every 80px */
+html .cap-matbg::before {   /* top ruler: minor tick every 8px, major every 80px */
   left: 24px; right: 0; top: 0; height: 24px; border-bottom: 1px solid var(--line);
   background-image: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 80px), repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 8px);
   background-size: 100% 12px, 100% 5px; background-position: 0 100%, 0 100%; background-repeat: no-repeat;
 }
-html:not([data-theme="pookie"]) .cap-matbg::after {    /* left ruler */
+html .cap-matbg::after {    /* left ruler */
   left: 0; top: 24px; bottom: 0; width: 24px; border-right: 1px solid var(--line);
   background-image: repeating-linear-gradient(180deg, var(--tick) 0 1px, transparent 1px 80px), repeating-linear-gradient(180deg, var(--tick) 0 1px, transparent 1px 8px);
   background-size: 12px 100%, 5px 100%; background-position: 100% 0, 100% 0; background-repeat: no-repeat;
 }
-html:not([data-theme="pookie"]) .cap-top { padding: 36px 40px; }
-html:not([data-theme="pookie"]) .cap-icon { background: var(--background); color: var(--foreground); border: 1px solid var(--line); box-shadow: none; }
-html:not([data-theme="pookie"]) :is(.cap-toggle, .cap-zoom) { background: var(--background); border: 1px solid var(--line); backdrop-filter: none; }
-html:not([data-theme="pookie"]) .cap-toggle button { color: var(--muted); font: 500 var(--text-2xs)/1 var(--font-mono); letter-spacing: var(--tracking-label); }
-html:not([data-theme="pookie"]) .cap-toggle button.active { background: var(--foreground); color: var(--background); }
-html:not([data-theme="pookie"]) .cap-zoom button { color: var(--foreground); }
-html:not([data-theme="pookie"]) .cap-hint { background: var(--background); color: var(--muted); border: 1px solid var(--line); font: 500 var(--text-2xs)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); }
-html:not([data-theme="pookie"]) .cap-mediabox { box-shadow: 0 0 0 1px var(--line); }
+html .cap-top { padding: 36px 40px; }
+html .cap-icon { background: var(--background); color: var(--foreground); border: 1px solid var(--line); box-shadow: none; }
+html :is(.cap-toggle, .cap-zoom) { background: var(--background); border: 1px solid var(--line); backdrop-filter: none; }
+html .cap-toggle button { color: var(--muted); font: 500 var(--text-2xs)/1 var(--font-mono); letter-spacing: var(--tracking-label); }
+html .cap-toggle button.active { background: var(--foreground); color: var(--background); }
+html .cap-zoom button { color: var(--foreground); }
+html .cap-hint { background: var(--background); color: var(--muted); border: 1px solid var(--line); font: 500 var(--text-2xs)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); }
+html .cap-mediabox { box-shadow: 0 0 0 1px var(--line); }
 
 /* Add multiple photos: same rules as the rest (selection inverted, one Signal primary, D52 field) */
 select.col-field { height: 36px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 0;
   background: var(--m-surface); color: var(--ink); font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-html[data-theme="pookie"] .batch-fmt button:not(.active) { color: var(--brand-ink); }
-html:not([data-theme="pookie"]) .batch-fmt button { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); font: 500 var(--text-2xs)/1 var(--font-mono); letter-spacing: var(--tracking-label); }
-html:not([data-theme="pookie"]) .batch-fmt button.active { background: var(--foreground); color: var(--background); }
-html:not([data-theme="pookie"]) .batch-footer .jmodal-x:last-child { background: var(--accent); color: var(--accent-foreground); }
-html:not([data-theme="pookie"]) .batch-footer .jmodal-x.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--foreground); }
+html .batch-fmt button { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); font: 500 var(--text-2xs)/1 var(--font-mono); letter-spacing: var(--tracking-label); }
+html .batch-fmt button.active { background: var(--foreground); color: var(--background); }
+html .batch-footer .jmodal-x:last-child { background: var(--accent); color: var(--accent-foreground); }
+html .batch-footer .jmodal-x.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--foreground); }
