@@ -201,7 +201,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;b
       <button class="btn mono" id="sheetClose" style="margin-top:var(--space-3)">Close</button></div>
   </main>
 </div>
-<input type="file" id="fileProject" accept=".brick,application/json" hidden>
+<input type="file" id="fileProject" accept=".brick,.json,application/json" hidden>
 <input type="file" id="fileImage" accept="image/*" hidden>
 
 <script>
@@ -298,7 +298,11 @@ async function exportFile(){
   const t=csvText();return writeFile(base+"-parts.csv",new Blob([t],{type:"text/csv"}),[{description:"CSV",accept:{"text/csv":[".csv"]}}],false,t);
 }
 async function writeFile(name,blob,types,isProject,previewText){
-  if(PREVIEW){sheet(`Would save ${name}`,`${(blob.size/1024).toFixed(1)} KB. This preview viewer blocks downloads; in the real tool the file lands in your Downloads folder${isProject?" and can be opened again with Open":""}.`,previewText);return true}
+  if(PREVIEW){
+    const dl=await window.claude?.use?.("downloads").catch(()=>null);
+    if(dl){try{await dl.save({filename:name.replace(/\.brick$/,".brick.json"),data:blob});return true}
+      catch(e){if(e&&e.code==="declined")return false;if(e&&e.code==="rate_limited"){fail("A save is already waiting for you. Try again in a moment.");return false}}}
+    sheet(`Would save ${name}`,`${(blob.size/1024).toFixed(1)} KB. Saving isn’t available in this view; in the real tool the file lands in your Downloads folder${isProject?" and opens again with Open":""}.`,previewText);return true}
   try{
     if(window.showSaveFilePicker&&!new URLSearchParams(location.search).has("nopicker")){
       let h=isProject&&fileHandle?fileHandle:await showSaveFilePicker({suggestedName:name,types});
@@ -408,7 +412,7 @@ $("saveBtn").onclick=saveProject;$("dlBtn").onclick=exportFile;$("copyBtn").oncl
 $("sheetClose").onclick=()=>$("sheet").hidden=true;
 $("fmt").onchange=e=>{try{localStorage.setItem("d52.brick-mosaic.fmt",e.target.value)}catch(_){}};
 $("themeBtn").onclick=()=>{const d=document.documentElement,p=["paper","light"].includes(d.dataset.theme);d.dataset.theme=p?"ink":"paper";try{localStorage.setItem("d52.theme",d.dataset.theme)}catch(_){}render()};
-function routeFile(f){if(/\.brick$/i.test(f.name)||f.type==="application/json")openProjectFile(f);else loadImageFile(f)}
+function routeFile(f){if(/\.(brick|json)$/i.test(f.name)||f.type==="application/json")openProjectFile(f);else loadImageFile(f)}
 let dragN=0;
 addEventListener("dragenter",e=>{e.preventDefault();dragN++;$("dropOverlay").hidden=false});
 addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("dropOverlay").hidden=true}});
