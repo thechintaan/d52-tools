@@ -38,7 +38,7 @@ Each gets one line in `DECISIONS.md` with a date. Changing one later is a delibe
 
 | Tool | From repo(s) | Shell | Effort | Notes |
 |---|---|---|---|---|
-| **Brick Mosaic** | brick-mosaic-studio + lego-mosaic-maker | Generator | M | Image → brick mosaic. **Pilot A** |
+| **Brick Mosaic** | brick-mosaic-studio + lego-mosaic-maker | Generator | M | Image or live camera → true-colour brick mosaic. Size (shape + bricks), Frame (tiles/bricks/classic, colours, thickness, mat), Look (studs, grid, 3D tilt). Download PNG/JPEG/SVG with or without frame. Locked by prototype (D11). **Pilot A** |
 | **Brick Studio** | Brick-Studio | Editor | L | Build with LEGO tiles (place, rotate, group). Has a characterization test suite (`INTENDED.md`, `TEST-TRIAGE.md`) — port it to guard behaviour. **Pilot B** |
 | **Pookie Memo** | pookie-memo | Extension | M | Chrome MV3: new-tab memory wall + side-panel clipper. Already local-only (IndexedDB). Absorbs OneStamp's stamp ideas |
 | EstimateOS | EstimateOs + estimateos-builder | Workspace | L | Later. Move off Postgres |
@@ -119,7 +119,7 @@ The tool owns: its controls, its renderer, its export formats. Nothing else.
 ### Phase 0 — Freeze (1–2 days)
 - Write `DECISIONS.md` (D1–D8), `TOOL-UI-SYSTEM.md` v2.
 - **UI gate:** static mock of the generator screen, Ink + Paper. Approved 2026-11-30 (D10).
-- **UX gate:** clickable prototype running the six shared journeys — first open, own image, explore (undo/redo/reset/custom palette), save + reopen + autosave, export + copy, mobile. You walk it on a laptop and a phone. Approval locks behaviour (D11); it becomes the reference for `packages/kit`.
+- **UX gate (approved 2026-11-30, D11):** clickable prototype running the six shared journeys — first open, own image, explore (undo/redo/reset/custom palette), save + reopen + autosave, export + copy, mobile. You walk it on a laptop and a phone. Approval locks behaviour (D11); it becomes the reference for `packages/kit`.
 
 ### Phase 1 — Foundation (~1 week)
 - Monorepo, tokens, `ui`, `kit`, hub, CI (typecheck, lint, Playwright screenshots).
