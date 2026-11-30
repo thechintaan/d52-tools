@@ -30,7 +30,7 @@ Each gets one line in `DECISIONS.md` with a date. Changing one later is a delibe
 | D3 | Stack | Vite + React + TypeScript, Tailwind v4, shadcn/ui (owned, restyled), pnpm + Turborepo |
 | D4 | Data model | No accounts, no server. Project file (open/save) + IndexedDB autosave + undo |
 | D5 | AI features | Bring-your-own API key, stored locally, called from the browser |
-| D6 | Hosting | `d52.studio/tools/<tool>` via Framer rewrite to a static deploy |
+| D6 | Hosting | Subdomain per tool: `mosaic.` / `bricks.` / `memo.d52.studio` |
 | D7 | License | AGPL-3.0 |
 | D8 | Scope of v1 | Tool list below; everything else is explicitly out |
 
@@ -142,7 +142,7 @@ Per tool, always the same 6 steps:
 2. Map to cards / renderer / exports / file format.
 3. Migrate (no new features).
 4. Pass checklist + screenshots.
-5. Ship at `d52.studio/tools/<tool>` (Pookie Memo: Chrome Web Store).
+5. Ship at `<tool>.d52.studio` (Pookie Memo: Chrome Web Store, landing page at `memo.d52.studio`).
 6. Archive old repo with a README pointing to the new home.
 
 ### Phase 5 — Open-source launch

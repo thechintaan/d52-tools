@@ -9,7 +9,7 @@
 | D3 | Stack | Vite + React + TypeScript, Tailwind v4, shadcn/ui (owned, restyled), pnpm + Turborepo | 2026-11-27 |
 | D4 | Data model | No accounts, no server. Project file (open/save) + IndexedDB autosave + undo | 2026-11-27 |
 | D5 | AI features | Bring-your-own API key, stored locally, called from the browser | 2026-11-27 |
-| D6 | Hosting | `d52.studio/tools/<tool>`. Static deploy (e.g. Vercel), served under the Framer site via a Multi-Site Rewrite `/tools/*` → deploy URL | 2026-11-27 |
+| D6 | Hosting | One subdomain per tool: `mosaic.d52.studio` (Brick Mosaic), `bricks.d52.studio` (Brick Studio), `memo.d52.studio` (Pookie Memo landing page → Chrome Web Store). Static deploys; each subdomain is a DNS record at the domain registrar, no Framer rewrite. Replaces `d52.studio/tools/<tool>` (2026-11-27) | 2026-11-30 |
 | D7 | License | AGPL-3.0 (keeps the door open for a paid hosted version) | 2026-11-27 |
 | D8 | v1 scope | Brick Mosaic, Brick Studio, Pookie Memo. Later: EstimateOS, Heuristic Review. Out: see PLAN §2 | 2026-11-27 |
 | D9 | Pilot | Brick Mosaic (pure generator shell). Brick Studio second (editor shell) | 2026-11-30 |
