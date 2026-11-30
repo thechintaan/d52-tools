@@ -14,6 +14,10 @@ Every tool shares one design system and kit, so learning one means knowing them 
 - Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Design spec: [`docs/TOOL-UI-SYSTEM.md`](docs/TOOL-UI-SYSTEM.md)
 
+## Preview
+
+The Brick Mosaic prototype is deployed as a test preview on Vercel (root of the preview site). Final homes: see `docs/DECISIONS.md` (D6).
+
 ## License
 
 [AGPL-3.0](LICENSE)
