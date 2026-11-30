@@ -1,4 +1,6 @@
-# Tool UI System — v2.1 (D52.studio)
+# Tool UI System — v2.2 (D52.studio)
+
+> v2.2: the export bar moves from the bottom of the sidebar to the caption bar under the canvas (output controls live with the output). On mobile it pins to the bottom of the screen.
 
 > v2.1: Signal changed from `#FF4F00` to Burnt `#E8480C` — less neon, black text 4.8:1, 3.4:1 on Paper.
 
@@ -40,8 +42,7 @@
 │ 02 CARD TITLE            │ ┆                                         │
 │ (panel scrolls)          │ ┆                                         │
 │ ──────────────────────── │                                           │
-│ [FMT▾][ DOWNLOAD ][⧉]    │                                           │
-│ D52.STUDIO · 作品        │                     21.44° N · 69.62° E   │
+│ D52.STUDIO · 作品        │ Fig. 01 — name     [FMT▾][ DOWNLOAD ][⧉]  │
 └──────────────────────────┴───────────────────────────────────────────┘
 ```
 
@@ -68,7 +69,7 @@ Same header, cards, export bar and tokens. The main area holds a list, table or 
 | **Slider** | LABEL · track (1px Line, Signal fill) · value in Mono with unit. |
 | **Preset chips** | Mono 11px uppercase, 1px Line border, square. Selected = Ink/Paper inverted fill. "Custom" last, opens pre-filled with current preset. |
 | **Repeatable list** | `[label][input][−]` rows, `+ ADD` text button, sensible max. |
-| **Export bar** | `[Format ▾ 96px][DOWNLOAD — primary, flex][⧉ 36×36]`, 8px gap, 36px height. Primary = Signal fill, Ink text, Mono uppercase. |
+| **Export bar** | In the caption bar under the canvas, right-aligned, after the figure caption: `[tool export options][Format ▾ 88px][DOWNLOAD — primary][⧉ 36×36]`, 8px gap, 36px height. Tool-specific options (e.g. Include frame) sit to its left as switches. Primary = Signal fill, Ink text, Mono uppercase. Mobile: the same bar pins to the bottom of the screen. |
 | **Project bar** | `[OPEN] [SAVE]` ghost buttons + save state (`● SAVED` / `○ UNSAVED`). |
 | **Buttons** | Primary (Signal), Ghost (transparent, hover Surface), Icon (36×36 ghost). All radius 0. |
 | **Focus** | `2px` ring, `2px` offset. Signal on both themes (≥3:1 on Ink and Paper). |
