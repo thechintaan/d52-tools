@@ -9,7 +9,7 @@ const key = (o) => Object.assign({ key: '', metaKey: false, ctrlKey: false, shif
 // INT-KEYS-1 — tool keys + Esc
 test('INT-KEYS-1 V/P/E switch tools and Esc clears selection', () => {
   const { inst } = newEditor({ selIds: ['tx1'], tiles: [tile()] });
-  inst.onKey(key({ key: 'p' })); assert.strictEqual(inst.state.tool, 'place');
+  inst.onKey(key({ key: 'b' })); assert.strictEqual(inst.state.tool, 'place');
   inst.onKey(key({ key: 'e' })); assert.strictEqual(inst.state.tool, 'eraser');
   inst.onKey(key({ key: 'v' })); assert.strictEqual(inst.state.tool, 'select');
   inst.onKey(key({ key: 'Escape' })); assert.deepStrictEqual(plain(inst.state.selIds), []);
