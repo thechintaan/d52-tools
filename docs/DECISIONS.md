@@ -16,3 +16,4 @@
 | D10 | UI lock | Approved. Reference: `docs/mock/brick-mosaic.html`, spec v2.1. v2.2: export bar moved under the canvas (your request: keep the sidebar for inputs only) | 2026-11-30 |
 | D11 | UX lock | Approved. Reference: `docs/mock/brick-mosaic-ux.html` (behaviour for the kit and Brick Mosaic). Shared journeys: first open, own image/camera, explore + undo, save/reopen/autosave, download, mobile | 2026-11-30 |
 | D12 | Workflow | You review links; Claude does all git work (branches, commits, merges, deploys) and reports what changed in plain language | 2026-11-30 |
+| D13 | Brick Studio first, fast path | Built before Brick Mosaic (your call, 2026-11-30). Ships as the existing app reskinned to D52 (tokens, fonts, square corners, Signal primary, no fake collaborators/Share), React bundled locally, behaviour unchanged (its 48 unit + 5 browser tests still pass). Rebuild on the kit (editor shell) is cleanup work after the pilots | 2026-11-30 |

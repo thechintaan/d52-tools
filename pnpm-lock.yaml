@@ -18,6 +18,12 @@ importers:
         specifier: ~5.9.3
         version: 5.9.3
 
+  apps/brick-studio:
+    dependencies:
+      '@d52/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+
   apps/demo:
     dependencies:
       '@d52/kit':
