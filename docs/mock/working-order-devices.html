@@ -47,7 +47,7 @@ body[data-mode="cli"] .sw .knob{left:42px}
 body[data-mode="cli"] .sw .g-r{display:none}body[data-mode="cli"] .sw .g-l{display:block}
 .sw .i-cli{display:none}body[data-mode="cli"] .sw .i-type{display:none}body[data-mode="cli"] .sw .i-cli{display:block}
 
-.stage{position:absolute;inset:24px 0 0 24px;display:grid;place-items:center;padding:70px 40px 50px}
+.stage{position:absolute;inset:24px 0 0 24px;display:grid;justify-items:center;align-items:start;padding:96px 40px 50px;overflow:auto}
 .device{display:none}
 body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:block;animation:in .35s cubic-bezier(.22,1,.36,1)}
 @keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}}
@@ -96,7 +96,7 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 
 /* ================= COMPUTER (CLI) ================= */
 #computer{--cb:#E3DAC5;--cb-hi:#F0E9D8;--cb-lo:#C9BEA4;--cb-line:#B5A98D;width:1080px;position:relative}
-.pc{position:relative;height:480px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
+.pc{position:relative;height:500px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
   box-shadow:0 34px 60px -24px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.12);padding:24px}
 .pc .slot{position:absolute;right:110px;top:0;width:240px;z-index:3;height:10px;border-radius:0 0 4px 4px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.8)}
 .pc .slot-l{position:absolute;right:110px;top:12px;width:240px;text-align:center;font:600 8px/1 var(--mono);letter-spacing:.2em;color:#7C735F}
@@ -131,11 +131,8 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 .tw-paperwrap.pulling{overflow:visible}
 .tw-paper.out{transform:translateY(-760px) rotate(-2deg);transition:transform .75s cubic-bezier(.55,0,.8,.2)}
 .k.act{width:84px;font-size:10px;letter-spacing:.12em;color:#22313F;background:linear-gradient(#F6E7C8,#E8CF9E);box-shadow:0 4px 0 #A98B57,0 6px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.8)}
-.feed{position:absolute;right:120px;bottom:calc(100% - 6px);width:220px;height:0;overflow:hidden;background:#FBF8F1;z-index:2;
-  box-shadow:0 -2px 8px rgba(0,0,0,.25);font:400 12px/1.5 var(--crt);color:#2A2722;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px;transition:height 1.5s steps(16)}
-.feed.on{height:250px;padding:10px 12px}
 /* receipt view: the second state */
-.rview{position:fixed;inset:24px 0 0 24px;display:none;place-items:center;z-index:3}
+.rview{position:fixed;inset:24px 0 0 24px;display:none;place-items:center;z-index:3;overflow:auto;padding:80px 0 40px}
 body.receipt .rview{display:grid;animation:in .35s cubic-bezier(.22,1,.36,1)}
 body.receipt .stage{display:none}
 .rwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -155,7 +152,31 @@ body.receipt .stage{display:none}
 .rc .foot{text-align:center;font-size:12px;color:#6E6A60;margin-top:10px}
 .rc .bc{height:34px;width:200px;margin:12px auto 0;background:repeating-linear-gradient(90deg,#1F1E1D 0 2px,transparent 2px 4px,#1F1E1D 4px 5px,transparent 5px 8px,#1F1E1D 8px 11px,transparent 11px 13px)}
 .back{font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--fg);background:none;border:1px solid var(--line);padding:11px 14px;cursor:pointer}
+
+/* computer printout: a slot under the screen, continuous dot-matrix paper the same width as the screen */
+.pc .pslot{position:absolute;left:44px;width:528px;top:462px;height:10px;border-radius:3px;background:#2B2824;box-shadow:inset 0 3px 4px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.5);z-index:3}
+.fan{position:absolute;left:50px;width:516px;top:467px;max-height:0;overflow:hidden;z-index:2;background:#F7F3E8;color:#1F1E1D;font:400 15px/1.6 var(--crt);text-transform:uppercase;
+  padding:0 38px;box-shadow:0 10px 18px -8px rgba(0,0,0,.6);
+  background-image:radial-gradient(circle,#111210 3.2px,transparent 3.6px),radial-gradient(circle,#111210 3.2px,transparent 3.6px),
+    linear-gradient(90deg,transparent 26px,rgba(0,0,0,.18) 26px 27px,transparent 27px calc(100% - 27px),rgba(0,0,0,.18) calc(100% - 27px) calc(100% - 26px),transparent 0);
+  background-size:26px 24px,26px 24px,100% 100%;background-position:0 6px,100% 6px,0 0;background-repeat:repeat-y,repeat-y,no-repeat}
+.fan.on{padding:18px 38px 22px}
+.fan .ln{display:flex;gap:12px;cursor:pointer}
+.fan .ln b{font-weight:400;color:#6E6A60}
+.fan .ln.done .tx{color:#8A8478;text-decoration:line-through;text-decoration-color:#C83B2B;text-decoration-thickness:2px}
+.fan .ln .mk{margin-left:auto;color:#6E6A60}.fan .ln.done .mk{color:#C83B2B}
+.fan .dim{color:#6E6A60}
+/* typewriter printout: the typed page itself */
+.pg{width:540px;min-height:640px;background:#F7F1E4;background-image:radial-gradient(rgba(120,100,60,.05) 1px,transparent 1px);background-size:5px 5px;
+  border-top-left-radius:46px 22px;box-shadow:0 30px 50px -24px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.08);padding:52px 56px;font:400 18px/1.7 var(--type);color:#2A2722;display:flex;flex-direction:column}
+.pg .head{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid #2A2722;padding-bottom:4px;margin-bottom:22px}
+.pg .ln{display:flex;gap:12px;cursor:pointer}
+.pg .ln b{font-weight:400;color:#9A917F}
+.pg .ln.done .tx{color:#8A8478;text-decoration:line-through;text-decoration-color:#C83B2B;text-decoration-thickness:2px}
+.pg .sp{flex:1}
+.pg .foot{border-top:1px dotted #2A2722;padding-top:8px;font-size:14px;display:flex;justify-content:space-between}
 </style>
+
 </head>
 <body data-mode="type">
 <div class="corner"></div><div class="rx"></div><div class="ry"></div>
@@ -189,7 +210,7 @@ body.receipt .stage{display:none}
   <!-- COMPUTER -->
   <section class="device" id="computer" aria-label="Computer"><span class="x tl"></span><span class="x tr"></span><span class="x bl"></span><span class="x br"></span>
     <div class="pc">
-      <div class="feed" id="feed"></div><div class="slot"></div><div class="slot-l">PRINTER</div>
+      <div class="pslot"></div><div class="fan" id="fan"></div>
       <div class="vents"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="hood"><div class="bezel"><div class="crt" id="crt"></div></div>
         <div class="model"><span>WORKING ORDER</span><span>WO·04 CLI</span></div></div>
@@ -201,7 +222,7 @@ body.receipt .stage{display:none}
   </section>
 </main>
 <section class="rview" aria-live="polite"><div class="rwrap"><div id="receipt"></div>
-  <button class="back" id="back">← Back to the machine · N</button></div></section>
+  <button class="back" id="back">← Back to the typewriter · N</button></div></section>
 
 <span class="label caption" id="cap">Fig. 04 — Typewriter</span>
 <span class="label hint" id="hint">Type on your keyboard · Enter adds a line · ⌘↵ pulls the sheet</span>
@@ -270,7 +291,8 @@ function submit(){
   if(!t)return;
   if(t.startsWith("/")){const c=t.slice(1).split(" ")[0];
     if(c==="print")return doPrint();
-    state.log.push(c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT /CLEAR /MOVE TOMORROW /BACKLOG":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
+    if(c==="tear"){const f=document.getElementById("fan");f.classList.remove("on");f.style.maxHeight="0px";f.innerHTML="";state.fan=null;play("twPull");state.log.push("TORN OFF.");return}
+    state.log.push(c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT /TEAR /CLEAR /MOVE TOMORROW":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
   state.lines.push(t);
 }
 const norm=e=>e.key==="Backspace"?"backspace":e.key==="Enter"?"enter":e.key==="Tab"?"tab":e.key.length===1?e.key.toLowerCase():null;
@@ -278,26 +300,35 @@ const norm=e=>e.key==="Backspace"?"backspace":e.key==="Enter"?"enter":e.key==="T
 let printing=false,sheetNo=0;
 function doPrint(){
   if(printing)return;const items=state.lines.slice();
-  if(!items.length){state.log.push(state.mode==="type"?"":"?NOTHING QUEUED.");render();return}
-  printing=true;const tw=state.mode==="type";
-  if(tw){const w=document.querySelector(".tw-paperwrap"),p=document.getElementById("paper");play("twPull");w.classList.add("pulling");p.classList.add("out");
-    setTimeout(()=>{showReceipt(items,"type");w.classList.remove("pulling");p.classList.remove("out")},800)}
-  else{const f=document.getElementById("feed");state.log.push(`PRINTING ${items.length} LINES...`);render();
-    f.innerHTML=`<div>WORKING ORDER</div><div>::::::::::::::::::::::</div>`+items.map((l,i)=>`<div>${String(i+1).padStart(2,"0")} ${esc(l).toUpperCase()}</div>`).join("");
-    play("dotMatrix",items.length+3);f.classList.add("on");setTimeout(()=>{showReceipt(items,"cli");f.classList.remove("on");state.log.push("READY.")},1700)}
+  if(!items.length){if(state.mode==="cli"){state.log.push("?NOTHING QUEUED.");render()}return}
+  printing=true;sheetNo++;const now=new Date(),hh=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const sheet={items:items.map(t=>({t,done:false})),no:`WO-1130-${String(sheetNo).padStart(2,"0")}`,time:hh};
+  state.lines=[];state.cur="";
+  if(state.mode==="type"){
+    const w=document.querySelector(".tw-paperwrap"),p=document.getElementById("paper");play("twPull");w.classList.add("pulling");p.classList.add("out");
+    setTimeout(()=>{state.page=sheet;document.body.classList.add("receipt");renderPage();w.classList.remove("pulling");p.classList.remove("out");printing=false;render()},800);
+  }else{
+    state.fan=sheet;state.log.push(`PRINTING ${items.length} LINES...`);render();renderFan();
+    const f=document.getElementById("fan");f.style.maxHeight="0px";f.classList.add("on");play("dotMatrix",items.length+4);
+    const h=f.scrollHeight;f.animate([{maxHeight:"0px"},{maxHeight:h+"px"}],{duration:300+items.length*170,easing:`steps(${items.length+4})`,fill:"forwards"})
+      .onfinish=()=>{f.style.maxHeight=h+"px";state.log.push("READY.");printing=false;render()};
+  }
 }
-function showReceipt(items,font){
-  sheetNo++;const now=new Date(),hh=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-  state.receipt={items:items.map(t=>({t,done:false})),font,no:`WO-1130-${String(sheetNo).padStart(2,"0")}`,time:hh};
-  state.lines=[];state.cur="";printing=false;document.body.classList.add("receipt");renderReceipt();render()}
-function renderReceipt(){
-  const r=state.receipt,d=r.items.filter(i=>i.done).length,rule="::::::::::::::::::::::::::::::::::::::::::::";
-  document.getElementById("receipt").innerHTML=`<div class="rc ${r.font}"><div class="h">WORKING ORDER</div>
-    <div class="s">${r.no} · MON 30 NOV 2026 · ${r.time}<br>ORDER FOR THE DAY</div><div class="rule">${rule}</div>
-    ${r.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${String(i+1).padStart(2,"0")}</b><span class="tx">${esc(it.t)}</span><span class="mk">${it.done?"✓":"·"}</span></div>`).join("")}
-    <div class="rule">${rule}</div><div class="tot"><span>ITEMS ${String(r.items.length).padStart(2,"0")}</span><span>DONE ${String(d).padStart(2,"0")}</span><span>LEFT ${String(r.items.length-d).padStart(2,"0")}</span></div>
-    <div class="foot">${d===r.items.length?"ALL SERVED · THANK YOU":"NO REFUNDS ON UNFINISHED DAYS"}</div><div class="bc"></div></div>`;
-  document.querySelectorAll(".rc .ln").forEach(el=>el.onclick=()=>{const it=state.receipt.items[+el.dataset.i];it.done=!it.done;play("pen");renderReceipt()});
+function tally(sh){const d=sh.items.filter(i=>i.done).length;return{d,l:sh.items.length-d,n:sh.items.length}}
+const p2=n=>String(n).padStart(2,"0");
+function renderFan(){
+  const sh=state.fan,t=tally(sh),f=document.getElementById("fan");
+  f.innerHTML=`<div>WORKING ORDER · ${sh.no}</div><div class="dim">MON 30 NOV 2026 · ${sh.time}</div><div class="dim">${"-".repeat(40)}</div>`+
+    sh.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${p2(i+1)}</b><span class="tx">${esc(it.t)}</span><span class="mk">${it.done?"[X]":"[ ]"}</span></div>`).join("")+
+    `<div class="dim">${"-".repeat(40)}</div><div>ITEMS ${p2(t.n)} · DONE ${p2(t.d)} · LEFT ${p2(t.l)}</div>`;
+  f.querySelectorAll(".ln").forEach(el=>el.onclick=()=>{const it=state.fan.items[+el.dataset.i];it.done=!it.done;play("cliKey");const keep=f.style.maxHeight;renderFan();f.style.maxHeight="none"})
+}
+function renderPage(){
+  const sh=state.page,t=tally(sh);
+  document.getElementById("receipt").innerHTML=`<div class="pg"><div class="head"><span>working order · ${sh.no.toLowerCase()}</span><span>mon 30 nov 2026 · ${sh.time}</span></div>`+
+    sh.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${p2(i+1)}</b><span class="tx">${esc(it.t)}</span></div>`).join("")+
+    `<div class="sp"></div><div class="foot"><span>${t.n} items · ${t.d} done · ${t.l} left</span><span>${t.l?"onward.":"all done."}</span></div></div>`;
+  document.querySelectorAll(".pg .ln").forEach(el=>el.onclick=()=>{const it=state.page.items[+el.dataset.i];it.done=!it.done;play("pen");renderPage()});
 }
 function closeReceipt(){document.body.classList.remove("receipt");render()}
 document.getElementById("back").onclick=closeReceipt;
@@ -308,7 +339,7 @@ addEventListener("keydown",e=>{
 addEventListener("keyup",e=>{const k=norm(e);if(k)release(k)});
 function setMode(m){state.mode=m;document.body.dataset.mode=m;const t=m==="type"?"Typewriter":"Computer";
   document.getElementById("modeLabel").textContent=t;document.getElementById("cap").textContent="Fig. 04 — "+t;
-  document.getElementById("hint").textContent=m==="type"?"Type on your keyboard · Enter adds a line · ⌘↵ or PULL prints":"Type a task or a /command · Enter runs it · /print or PRINT prints";render()}
+  document.getElementById("hint").textContent=m==="type"?"Type on your keyboard · Enter adds a line · ⌘↵ or PULL prints":"Type a task or a /command · Enter runs it · /print or PRINT prints below the screen";render()}
 document.getElementById("sw").onclick=()=>setMode(state.mode==="type"?"cli":"type");
 const q=new URLSearchParams(location.search);setMode(q.get("mode")==="cli"?"cli":"type");
 </script>
