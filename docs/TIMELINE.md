@@ -14,6 +14,7 @@ Internal only. Not linked from the preview site or the hub. Every version stays 
 | `abf1cd7` | 30 Nov 2026 | The page around the machine in D52 Paper/Ink, contrast fixes, D52 canvas chrome (rulers, crosshairs, Fig. caption) | `apps/working-order` |
 | `ba3e771` | 30 Nov 2026 | Four machine shapes to choose from (A–D) | `docs/mock/working-order-machines.html` |
 | `ef3793c` | 1 Dec 2026 | The rethink: a typewriter (Paper) and a retro computer (Ink) sharing one sheet; sounds, ⌘P, write back / discard; glossy orange typewriter with sculpted keys; receipt tears free and centres | `docs/mock/working-order-devices.html` — live at `/order/` |
+| `163dd02` | 1 Dec 2026 | Three rooms: kraft desk calendar (file with ⌘S), the machine, a striped bin in a corner (discard with ⌘⌫); icon-only room tabs; shortcuts card | `docs/mock/working-order-devices.html` — live at `/order/` |
 
 `apps/working-order` (the original React app) stays in the repo for reference but is no longer deployed. The two-machine design is rebuilt into it in a later step.
 
