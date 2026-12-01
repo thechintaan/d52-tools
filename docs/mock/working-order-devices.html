@@ -519,7 +519,7 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
   <h3>Writing</h3>
   <dl><dt><kbd>a–z</kbd></dt><dd>Type on the machine</dd>
     <dt><kbd>Enter</kbd></dt><dd>Next item</dd>
-    <dt><kbd>Delete</kbd></dt><dd>Erase; on an empty line, step back into the last item</dd>
+    <dt><kbd>Delete</kbd></dt><dd>Erase; on the typewriter, an empty line steps back into the last item</dd>
     <dt><kbd class="cmdk">⌘</kbd><kbd>P</kbd></dt><dd>Pull the sheet (print)</dd></dl>
   <h3>When a sheet is out</h3>
   <dl><dt><kbd>click</kbd></dt><dd>Tick a line done</dd>
@@ -638,9 +638,9 @@ function render(){
     state.lines.map((l,i)=>`<div class="ln${l.done?" done":""}"><b>${p2(i+1)}</b><span class="tx">${ink(l.t,i)}</span></div>`).join("")+
     `<div class="ln"><b>${p2(state.lines.length+1)}</b>${ink(state.cur,state.lines.length)}<i class="caret-mark"></i>${state.cur?"":'<span class="ph">what do we want to finish today?</span>'}</div>`;
   updateCarriage();
-  $("crt").innerHTML=`<div class="dim">WORKING ORDER CLI · READY.</div><br>`+
+  $("crt").innerHTML=`<div class="dim">WORKING ORDER · ${shortDate(new Date()).toUpperCase()}${state.lines.length?` · ${p2(state.lines.length)} QUEUED`:""}</div><br>`+
     state.lines.map((l,i)=>`<div style="padding-left:7ch;text-indent:-7ch">${p2(i+1)} ${l.done?"[X]":"[ ]"} ${esc(l.t).toUpperCase()}</div>`).join("")+
-    state.log.slice(-3).map(l=>`<div class="dim">${esc(l)}</div>`).join("")+
+    state.log.slice(-1).map(l=>`<div class="dim">${esc(l)}</div>`).join("")+
     `<div>&gt; ${esc(state.cur).toUpperCase()}<span class="curs"></span></div>`;
   save();
 }
@@ -651,6 +651,7 @@ let ctx2d=null;function marginLeft(t){const p=$("paper"),cs=getComputedStyle(p),
   const ch=ctx2d.measureText("m").width,free=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(n?n.offsetWidth+10:40);
   return Math.floor((free-ctx2d.measureText(t).width)/ch)}
 function press(k){
+  if(state.log.length&&k!=="print")state.log=[];
   if(isOut())return;
   keyEls(k).forEach(e=>e.classList.add("down"));
   if(k==="print")return doPrint();
@@ -659,7 +660,7 @@ function press(k){
   if(tw&&k.length===1&&k!==" ")strike(k);
   if(tw&&k==="enter")carriageReturn();
   if(tw&&k.length===1&&marginLeft(state.cur+k)===4)play("bell");          // margin bell, a few characters before the right margin
-  if(k==="backspace"){if(state.cur)state.cur=state.cur.slice(0,-1);else if(state.lines.length)state.cur=state.lines.pop().t}   // delete on an empty line steps back into the previous item
+  if(k==="backspace"){if(state.cur)state.cur=state.cur.slice(0,-1);else if(state.lines.length&&state.mode==="type")state.cur=state.lines.pop().t}   // delete on an empty line steps back into the previous item
   else if(k==="enter")submit();
   else if(k==="tab"||k==="lock"||k==="shift")return;
   else if(k.length===1&&state.cur.length<(tw?140:44))state.cur+=k;   // at the margin the typewriter quietly wraps onto the next row; only Enter starts a new item
@@ -672,7 +673,7 @@ function submit(){
   if(!t)return;
   if(t.startsWith("/")){const c=t.slice(1).split(" ")[0];
     if(c==="print")return doPrint();
-    state.log.push(c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT /CLEAR /MOVE TOMORROW":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
+    state.log.push(c==="clear"?(state.lines=[],"QUEUE CLEARED."):c==="help"?"/PRINT  /CLEAR  /HELP":`?SYNTAX ERROR: ${c.toUpperCase()}`);return}
   state.lines.push({t,done:false});
 }
 
@@ -727,13 +728,13 @@ function doPrint(){
     c.animate([{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px"}],
       {duration:D(650),easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}).onfinish=()=>{pg.style.opacity="1";c.remove();document.body.classList.remove("printing");busy=false};
   }else{
-    state.log.push(`PRINTING ${state.lines.length} LINES...`);placeMachines();state.lines=[];state.cur="";
+    state.log.push(`PRINTING ${state.lines.length} LINE${state.lines.length>1?"S":""}...`);placeMachines();state.lines=[];state.cur="";
     document.body.classList.add("receipt","printing");render();renderSheet();
     const r=document.querySelector(".rcpt"),h=r.scrollHeight,n=state.sheet.items.length;
     r.style.maxHeight="0px";r.style.paddingTop="0px";r.style.paddingBottom="0px";         // nothing shows until the slot has arrived
     setTimeout(()=>{play("dotMatrix",n+4);r.style.maxHeight=r.style.paddingTop=r.style.paddingBottom="";
       r.animate([{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"},{maxHeight:h+"px"}],{duration:D(500+n*150),easing:`steps(${n+5})`})
-        .onfinish=()=>{state.log.push("READY.");play("tear");settle(()=>document.body.classList.remove("printing"));busy=false;render()}},D(600));
+        .onfinish=()=>{state.log=[];play("tear");settle(()=>document.body.classList.remove("printing"));busy=false;render()}},D(600));
   }
 }
 
@@ -753,7 +754,7 @@ function writeBack(){
     settle(()=>document.body.classList.add("printing"));
     const r=document.querySelector(".rcpt"),h=r.offsetHeight;setTimeout(()=>play("dotMatrix",4),D(500));
     r.animate([{maxHeight:h+"px"},{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:D(500),delay:D(500),easing:"steps(8)",fill:"forwards"}).onfinish=()=>{
-      state.lines=sh.items.map(i=>({...i}));state.sheet=null;state.log.push("SHEET RELOADED.");document.body.classList.remove("receipt","printing");render();renderSheet();busy=false};
+      state.lines=sh.items.map(i=>({...i}));state.sheet=null;state.log=[];document.body.classList.remove("receipt","printing");render();renderSheet();busy=false};
   }
 }
 /* ⌘S files the sheet into today's square on the calendar; ⌘⌫ drops it in the bin. Either way the machine comes back empty. */
@@ -770,7 +771,7 @@ function fileSheet(kind){
       const rec={...sh,items:sh.items.map(i=>({...i}))};
       if(kind==="cal"){store.cal.push({...rec,filedAt:Date.now()});calSel=rec.date}else store.bin.unshift({...rec,binnedAt:Date.now()});
       tray.classList.remove("bump");void tray.offsetWidth;tray.classList.add("bump");
-      state.sheet=null;state.lines=[];if(!tw)state.log.push(kind==="cal"?"FILED TO CALENDAR. READY.":"BINNED. READY.");
+      state.sheet=null;state.lines=[];if(!tw)state.log=[];
       document.body.classList.remove("receipt");renderSheet();el.getAnimations().forEach(x=>x.cancel());render();updateTrays();
       if(tw)setTimeout(()=>{const p=$("paper");p.style.visibility="";p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")},380);
       busy=false};
@@ -784,7 +785,7 @@ function fileToBin(){
   document.body.append(c);el.style.visibility="hidden";requestAnimationFrame(()=>{c.style.transform="scale(.94)";c.style.filter="drop-shadow(0 30px 30px rgba(0,0,0,.35))"});
   go(1);
   setTimeout(()=>{
-    state.sheet=null;state.lines=[];if(!tw)state.log.push("BINNED. READY.");
+    state.sheet=null;state.lines=[];if(!tw)state.log=[];
     document.body.classList.remove("receipt");renderSheet();el.style.visibility="";render();
     const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;play("crumple");c.style.transition="none";
     c.animate([{transform:"scale(.94)",borderRadius:"0"},{transform:"scale(.42) rotate(-24deg)",borderRadius:"30%",filter:"contrast(1.3) brightness(.92)"},{transform:`scale(${66/r.width}) rotate(-140deg)`,borderRadius:"50%",filter:"contrast(1.5) brightness(.9)"}],
@@ -830,7 +831,7 @@ function fileToCalendar(){
   const d=fromKey(rec.date);calMonth=new Date(d.getFullYear(),d.getMonth(),1);renderCal();
   go(-1);
   setTimeout(()=>{   // the machine is off screen now: reset it quietly
-    state.sheet=null;state.lines=[];if(!tw)state.log.push("FILED TO CALENDAR. READY.");
+    state.sheet=null;state.lines=[];if(!tw)state.log=[];
     document.body.classList.remove("receipt");renderSheet();el.style.visibility="";render();
     const cell=document.querySelector(`#pad [data-day="${rec.date}"]`),b=cell.getBoundingClientRect(),r=c.getBoundingClientRect();
     const dx=b.left+b.width-20-(r.left+r.width/2),dy=b.top+b.height-20-(r.top+r.height/2),k=22/r.width;
