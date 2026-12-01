@@ -71,7 +71,7 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 .tw-paper .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(1.3em + 10px);text-indent:calc(-1.3em - 10px)}   /* long items wrap under their own text */
 .tw-paper .ln b{display:inline-block;width:1.3em;text-indent:0;font-weight:400;color:#9A917F;margin-right:10px}
 .tw-paper .ph{color:#A59C8A}
-.caret-mark{display:inline-block;width:0;height:1px}
+.caret-mark{display:inline-block;width:0;height:1px;text-indent:0}
 .caret-mark::after{content:"";position:absolute;width:2px;height:18px;background:#2A2722;margin-top:-15px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 /* carriage: line scale, paper bail with rubber rollers, grained rubber platen, chrome caps, knurled knobs, return lever */
@@ -312,7 +312,7 @@ body[data-mode="cli"] .finishes{display:none}
 <script>
 const ROWS=[["1","2","3","4","5","6","7","8","9","0","-"],["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l",";"],["z","x","c","v","b","n","m",",",".","/"]];
 /* lines: what is on the machine. sheet: the printed sheet, when one is out. Same items on both machines. */
-const state={mode:"type",lines:[{t:"design review deck",done:false},{t:"reply to recruiter",done:false}],cur:"",log:[],sheet:null};
+const state={mode:"type",lines:[],cur:"",log:[],sheet:null};
 let busy=false,sheetNo=0;
 const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,"0"),isOut=()=>document.body.classList.contains("receipt");
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,D=ms=>reduce()?1:ms;
@@ -392,7 +392,7 @@ function render(){
     `<div class="ln"><b>${p2(state.lines.length+1)}</b>${ink(state.cur,state.lines.length)}<i class="caret-mark"></i>${state.cur?"":'<span class="ph">what do we want to finish today?</span>'}</div>`;
   updateCarriage();
   $("crt").innerHTML=`<div class="dim">WORKING ORDER CLI · READY.</div><br>`+
-    state.lines.map((l,i)=>`<div>${p2(i+1)} ${l.done?"[X]":"[ ]"} ${esc(l.t).toUpperCase()}</div>`).join("")+
+    state.lines.map((l,i)=>`<div style="padding-left:7ch;text-indent:-7ch">${p2(i+1)} ${l.done?"[X]":"[ ]"} ${esc(l.t).toUpperCase()}</div>`).join("")+
     state.log.slice(-3).map(l=>`<div class="dim">${esc(l)}</div>`).join("")+
     `<div>&gt; ${esc(state.cur).toUpperCase()}<span class="curs"></span></div>`;
 }
@@ -411,7 +411,7 @@ function press(k){
   if(tw&&k.length===1&&k!==" ")strike(k);
   if(tw&&k==="enter")carriageReturn();
   if(tw&&k.length===1&&room(state.cur+k)===4)play("bell");          // margin bell, a few characters before the right margin
-  if(k==="backspace")state.cur=state.cur.slice(0,-1);
+  if(k==="backspace"){if(state.cur)state.cur=state.cur.slice(0,-1);else if(state.lines.length)state.cur=state.lines.pop().t}   // delete on an empty line steps back into the previous item
   else if(k==="enter")submit();
   else if(k==="tab"||k==="lock"||k==="shift")return;
   else if(k.length===1&&state.cur.length<(tw?140:44))state.cur+=k;   // at the margin the typewriter quietly wraps onto the next row; only Enter starts a new item
