@@ -279,6 +279,75 @@ body[data-mode="cli"] .finishes{display:none}
 .note{color:var(--muted);font:13px/1.5 var(--sans)}
 .wbhint{text-align:center;margin-top:10px;transition:opacity .2s}
 body.printing .wbhint{opacity:0}
+/* ================= ROOMS: calendar | machine | bin, one strip ================= */
+:root{--room:0}
+.slide{transition:transform .7s cubic-bezier(.65,0,.35,1);transform:translateX(calc(var(--room) * -100vw))}
+.room{position:fixed;inset:24px 0 0 24px;transition:transform .7s cubic-bezier(.65,0,.35,1)}
+#calRoom{transform:translateX(calc((-1 - var(--room)) * 100vw));display:grid;justify-items:center;align-items:start;padding-top:92px;overflow:hidden}
+.rooms-nav{display:flex}.rooms-nav .tray+.tray{border-left:0}
+.tray[aria-current="true"]{background:var(--fg);color:var(--bg)}
+.caption2{position:absolute;left:16px;bottom:16px}
+
+/* the desk calendar: kraft board, printed in two inks, a tear-off month pad clipped on */
+.board{--ink:#2E2118;--red:#D4430E;position:relative;width:860px;padding:26px 34px 22px;border-radius:24px;transform-origin:50% 0;transform:scale(var(--fit,1));color:var(--ink);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .17 0 0 0 0 .08 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 50% 30%,#D2AD84,#C49A6C 60%,#B48A5D);
+  box-shadow:0 2px 0 #9E7850,0 40px 70px -30px rgba(0,0,0,.55),0 14px 24px -12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.board::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130% 100% at 50% -10%,transparent 55%,rgba(40,20,5,.18))}
+body[data-mode="cli"] .board::after{background:radial-gradient(90% 70% at 50% 8%,rgba(255,220,160,.12),transparent 55%,rgba(0,0,0,.42))}   /* night: the desk lamp */
+.board .hole{position:absolute;left:50%;top:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.3)}
+.print{mix-blend-mode:multiply}
+.b-top{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+.b-top span{padding:0 10px;border-right:1.5px solid var(--ink)}.b-top span:last-child{border-right:0;border-left:1.5px solid var(--ink)}
+.b-title{text-align:center;font:800 30px/1 var(--sans);letter-spacing:.22em;margin-top:18px}
+.b-year{display:flex;align-items:center;justify-content:center;gap:34px;color:var(--red);margin-top:2px}
+.b-year b{font:900 124px/.95 var(--sans);letter-spacing:-.04em}
+.b-year .sm{display:flex;flex-direction:column;align-items:center;font:800 34px/1 var(--sans);letter-spacing:-.02em;width:120px}
+.b-year .sm small{font:700 9px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.b-sub{text-align:center;font:800 17px/1 var(--sans);letter-spacing:.2em;margin-top:6px}
+.b-rule{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin:14px 0 20px;padding:6px 0;
+  font:700 10px/1.3 var(--sans);letter-spacing:.02em}
+.b-rule span:nth-child(2){text-align:center;border-left:1.5px dashed var(--ink);border-right:1.5px dashed var(--ink);font-size:12px;padding:0 10px}
+.b-rule span:last-child{text-align:right}
+.b-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;border-top:1.5px solid var(--ink);padding-top:10px;font:700 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.b-foot button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:rgba(255,255,255,.14);border:1.5px solid var(--ink);padding:8px 12px;cursor:pointer}
+.b-foot button:hover{background:rgba(255,255,255,.3)}
+.b-foot .mid{color:var(--red)}
+/* the month pad */
+.pad{position:relative;background:#FBFAF6;padding:22px 26px 14px;box-shadow:0 1px 0 #DCD6C9,0 2px 0 #FBFAF6,0 3px 0 #D6D0C2,0 4px 0 #FBFAF6,0 5px 0 #D0C9BA,0 12px 18px -8px rgba(0,0,0,.45)}
+.pad .clip{position:absolute;top:-7px;width:56px;height:12px;border-radius:2px;background:linear-gradient(#F4F6F8,#9AA2AA);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.pad .clip.l{left:22%}.pad .clip.r{right:22%}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;color:var(--red);border-bottom:2px solid var(--red);padding-bottom:8px}
+.p-head span{font:800 26px/1 var(--sans)}.p-head b{font:900 46px/1 var(--sans);letter-spacing:.01em}
+.p-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.p-grid .dow{font:700 12px/1 var(--sans);letter-spacing:.06em;text-align:center;padding:9px 0 7px;color:#1A1714;border-bottom:1.5px solid #1A1714}
+.cd{position:relative;height:86px;border:0;border-right:1px solid #D9D4C8;border-bottom:1px solid #D9D4C8;background:none;text-align:center;font:inherit;color:#141210;padding:0;cursor:default}
+.cd:nth-child(7n){border-right:0}
+.cd.we{background:#EDEAE3}
+.cd .num{display:inline-grid;place-items:center;width:52px;height:52px;margin-top:6px;font:800 36px/1 var(--sans);letter-spacing:-.03em}
+.cd.sun .num{color:var(--red)}
+.cd.today .num{border:2.5px solid var(--red);border-radius:52% 46% 50% 48%;transform:rotate(-6deg)}
+.cd.has{cursor:pointer}.cd.has:hover{background:#F3EFE6}.cd.we.has:hover{background:#E5E1D8}
+.slips{position:absolute;right:6px;bottom:6px;width:26px;height:30px}
+.slip{position:absolute;right:calc(var(--o) * 5px);bottom:calc(var(--o) * 2px);width:18px;height:24px;transform:rotate(var(--r));background:#F7F1E4;border:1px solid rgba(40,30,20,.35);box-shadow:0 1px 2px rgba(0,0,0,.25);
+  background-image:repeating-linear-gradient(transparent 0 4px,rgba(40,30,20,.35) 4px 5px);background-size:12px 100%;background-position:3px 4px;background-repeat:no-repeat}
+.slip.cli{background-color:#FFFFFF;width:16px;border-left:2px dotted rgba(40,30,20,.45);border-right:2px dotted rgba(40,30,20,.45)}
+.slips em{position:absolute;left:-16px;bottom:0;font:700 10px/1 var(--mono);font-style:normal;color:#6A6457}
+.stamp{position:absolute;left:6px;bottom:6px;font:800 9px/1 var(--mono);letter-spacing:.08em;color:var(--red);border:1.5px solid var(--red);padding:2px 3px;transform:rotate(-10deg);opacity:.9}
+.cd.landed{animation:landed .6s cubic-bezier(.3,.7,.3,1)}@keyframes landed{30%{background:#FFE3D4}}
+.p-foot{display:flex;justify-content:space-between;font:600 10px/1 var(--mono);letter-spacing:.06em;color:#6A6457;text-transform:uppercase;padding-top:9px}
+/* a filed sheet, opened from the calendar: exactly as it came out */
+.viewer{position:fixed;inset:24px 0 0 24px;z-index:9;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);display:flex;flex-direction:column;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.viewer[hidden]{display:none}
+.v-top{display:flex;align-items:center;gap:12px;padding:72px 40px 16px}
+.v-top .sp{flex:1}
+.v-body{flex:1;overflow:auto;display:flex;gap:44px;justify-content:safe center;align-items:flex-start;padding:10px 40px 50px}
+.v-body .vs{zoom:.5;flex:none;cursor:zoom-in;transition:transform .2s;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
+.v-body .vs:hover{transform:translateY(-12px)}
+.v-body .one{animation:in .35s cubic-bezier(.22,1,.36,1)}
+.viewer .ln{cursor:default}
+.vs .pg,.vs .rcpt{box-shadow:0 30px 50px -24px rgba(0,0,0,.5)}
 </style>
 
 </head>
@@ -288,8 +357,11 @@ body.printing .wbhint{opacity:0}
   <span class="chip">Working Order</span><span class="label">Tool 04 · two machines</span><span class="sp"></span>
   <span class="label" id="modeLabel">Typewriter</span>
   <span class="finishes" id="finishes" aria-label="Typewriter finish"><button data-f="orange" aria-label="Orange finish" style="--c:#E2642A"></button><button data-f="blue" aria-label="Blue finish" style="--c:#8FB0CC"></button></span>
-  <button class="tray" id="calBtn" aria-label="Calendar" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="n" id="calN"></span></button>
+  <nav class="rooms-nav" aria-label="Rooms">
+  <button class="tray" id="calBtn" aria-label="Calendar" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="n" id="calN"></span></button>
+  <button class="tray" id="macBtn" aria-label="Machine" aria-current="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M7 9V4h10v5M7 13h1M11 13h2M16 13h1M8 17h8"/></svg></button>
   <button class="tray" id="binBtn" aria-label="Bin" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span class="n" id="binN"></span></button>
+  </nav>
   <button class="snd" id="snd" aria-label="Sound on or off"><svg class="on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><svg class="off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
   <button class="sw" id="sw" aria-label="Switch machine: typewriter or computer">
     <span class="ghost g-r"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5-5 5M12 19h8"/></svg></span>
@@ -298,7 +370,7 @@ body.printing .wbhint{opacity:0}
   </button>
 </header>
 
-<main class="stage">
+<main class="stage slide">
   <!-- TYPEWRITER -->
   <section class="device" id="typewriter" aria-label="Typewriter"><span class="x tl"></span><span class="x tr"></span><span class="x bl"></span><span class="x br"></span>
     <div class="tw-car" id="car">
@@ -336,15 +408,28 @@ body.printing .wbhint{opacity:0}
     </div>
   </section>
 </main>
-<section class="rview" aria-live="polite"><div class="rwrap"><div id="receipt"></div>
+<section class="rview slide" aria-live="polite"><div class="rwrap"><div id="receipt"></div>
   <div class="choices">
     <button class="back" id="fileBtn">File to calendar · <span class="cmdk">⌘</span>S</button>
     <button class="back" id="discard">Discard to bin · <span class="cmdk">⌘</span>⌫</button>
   </div><p class="label wbhint" id="wbHint">or click the machine to write back · <span class="cmdk">⌘</span>E</p></div></section>
 <aside class="drawer" id="drawer" aria-hidden="true"><div class="top"><span class="label" id="drTitle"></span><button class="sq" id="drClose" aria-label="Close">✕</button></div><div class="body" id="drBody"></div></aside>
 
-<span class="label caption" id="cap">Fig. 04 — Typewriter</span>
-<span class="label hint" id="hint">Type on your keyboard · Enter adds a line · ⌘P or PULL pulls the sheet</span>
+<section class="room" id="calRoom" aria-label="Calendar">
+  <div class="board" id="board"><span class="hole"></span>
+    <div class="b-top print"><span>365 days a year</span><span>WO·04 — Desk calendar</span></div>
+    <div class="b-title print">WORKING ORDER</div>
+    <div class="b-year print"><span class="sm" id="yPrev"></span><b id="yBig"></b><span class="sm" id="yNext"></span></div>
+    <div class="b-sub print">PROOF-OF-WORK CALENDAR</div>
+    <div class="b-rule print"><span>One sheet,<br>one day</span><span>Every sheet you file lands on its day. Open any day to read it again.</span><span>Kept in<br>this browser</span></div>
+    <div class="pad" id="pad"></div>
+    <div class="b-foot print"><button id="mPrev">‹ Previous month</button><span class="mid" id="mStat"></span><button id="mNext">Next month ›</button></div>
+  </div>
+  <span class="label caption2">Fig. 04·A — Calendar · ⌘→ back to the machine</span>
+</section>
+<div class="viewer" id="viewer" hidden><div class="v-top"><button class="back" id="vBack" hidden>‹ All sheets that day</button><span class="label" id="vTitle"></span><span class="sp"></span><button class="sq" id="vClose" aria-label="Close">✕</button></div><div class="v-body" id="vBody"></div></div>
+<span class="label caption slide" id="cap">Fig. 04 — Typewriter</span>
+<span class="label hint slide" id="hint">Type on your keyboard · Enter adds a line · ⌘P or PULL pulls the sheet</span>
 
 <script>
 const ROWS=[["1","2","3","4","5","6","7","8","9","0","-"],["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l",";"],["z","x","c","v","b","n","m",",",".","/"]];
@@ -407,6 +492,7 @@ const SND={
   dotMatrix(n){for(let l=0;l<n;l++){for(let i=0;i<16;i++)burst({t:l*.1+i*.005,dur:.006,f:1500,q:5,g:.28});}burst({t:n*.1,dur:.12,f:500,q:1,g:.1})},
   tear(){burst({dur:.35,f:2600,q:.5,g:.3,type:"highpass"});burst({t:.05,dur:.25,f:1200,q:.7,g:.18})},
   pen(){burst({dur:.2,f:1400,q:.6,g:.16})},
+  swish(){burst({dur:.5,f:700,q:.45,g:.07,type:"bandpass"})},
   stamp(){burst({dur:.07,f:420,q:.8,g:.55,type:"lowpass"});tone({f:85,dur:.14,g:.3,type:"sine"})},
 };
 const play=(n,a)=>{if(!muted)try{SND[n](a)}catch(e){}};
@@ -447,7 +533,7 @@ function render(){
 }
 function keyEls(k){return document.querySelectorAll(`#${state.mode==="type"?"twKeys":"pcKeys"} [data-k="${CSS.escape(k)}"]`)}
 // characters left before the right margin of the paper (measured, so it holds in any font)
-let ctx2d=null;function room(t){const p=$("paper"),cs=getComputedStyle(p),n=p.querySelector(".ln b");
+let ctx2d=null;function marginLeft(t){const p=$("paper"),cs=getComputedStyle(p),n=p.querySelector(".ln b");
   ctx2d=ctx2d||document.createElement("canvas").getContext("2d");ctx2d.font=`${cs.fontSize} ${cs.fontFamily}`;
   const ch=ctx2d.measureText("m").width,free=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(n?n.offsetWidth+10:40);
   return Math.floor((free-ctx2d.measureText(t).width)/ch)}
@@ -459,7 +545,7 @@ function press(k){
   play(k==="enter"?(tw?"twReturn":"cliBeep"):(tw?"twKey":"cliKey"));
   if(tw&&k.length===1&&k!==" ")strike(k);
   if(tw&&k==="enter")carriageReturn();
-  if(tw&&k.length===1&&room(state.cur+k)===4)play("bell");          // margin bell, a few characters before the right margin
+  if(tw&&k.length===1&&marginLeft(state.cur+k)===4)play("bell");          // margin bell, a few characters before the right margin
   if(k==="backspace"){if(state.cur)state.cur=state.cur.slice(0,-1);else if(state.lines.length)state.cur=state.lines.pop().t}   // delete on an empty line steps back into the previous item
   else if(k==="enter")submit();
   else if(k==="tab"||k==="lock"||k==="shift")return;
@@ -493,15 +579,17 @@ function placeMachines(){
 
 /* ---------- the sheet ---------- */
 function tally(sh){const d=sh.items.filter(i=>i.done).length;return{d,l:sh.items.length-d,n:sh.items.length}}
-function renderSheet(){
-  const sh=state.sheet,box=$("receipt");if(!sh){box.innerHTML="";return}const t=tally(sh);
-  box.innerHTML=state.mode==="type"
+function sheetHTML(sh,mode){const t=tally(sh);
+  return mode==="type"
     ? `<div class="pg"><div class="head"><span>working order · ${sh.no.toLowerCase()}</span><span>${shortDate(fromKey(sh.date))} ${sh.date.slice(0,4)} · ${sh.time}</span></div>`+
       sh.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${p2(i+1)}</b><span class="tx">${esc(it.t)}</span></div>`).join("")+
       `<div class="sp"></div><div class="foot"><span>${t.n} item${t.n===1?"":"s"} · ${t.d} done · ${t.l} left</span><span>${t.l?"onward.":"all done."}</span></div></div>`
     : `<div class="rcpt"><div>WORKING ORDER · ${sh.no}</div><div class="dim">${shortDate(fromKey(sh.date)).toUpperCase()} ${sh.date.slice(0,4)} · ${sh.time}</div><div class="dim">${"-".repeat(44)}</div>`+
       sh.items.map((it,i)=>`<div class="ln${it.done?" done":""}" data-i="${i}"><b>${p2(i+1)}</b><span class="tx">${esc(it.t)}</span><span class="mk">${it.done?"[X]":"[ ]"}</span></div>`).join("")+
-      `<div class="dim">${"-".repeat(44)}</div><div>ITEMS ${p2(t.n)} · DONE ${p2(t.d)} · LEFT ${p2(t.l)}</div></div>`;
+      `<div class="dim">${"-".repeat(44)}</div><div>ITEMS ${p2(t.n)} · DONE ${p2(t.d)} · LEFT ${p2(t.l)}</div></div>`}
+function renderSheet(){
+  const sh=state.sheet,box=$("receipt");if(!sh){box.innerHTML="";return}
+  box.innerHTML=sheetHTML(sh,state.mode);
   box.querySelectorAll(".ln").forEach(el=>el.onclick=()=>{const it=state.sheet.items[+el.dataset.i];it.done=!it.done;play(state.mode==="type"?"pen":"cliKey");renderSheet()});
   save();
 }
@@ -557,7 +645,9 @@ function writeBack(){
 }
 /* ⌘S files the sheet into today's square on the calendar; ⌘⌫ drops it in the bin. Either way the machine comes back empty. */
 function fileSheet(kind){
-  if(busy||!isOut()||document.body.classList.contains("printing"))return;busy=true;const tw=state.mode==="type";
+  if(busy||!isOut()||room!==0||document.body.classList.contains("printing"))return;
+  if(kind==="cal")return fileToCalendar();
+  busy=true;const tw=state.mode==="type";
   const sh=state.sheet,el=$("receipt"),tray=$(kind==="cal"?"calBtn":"binBtn"),a=el.getBoundingClientRect(),b=tray.getBoundingClientRect();
   const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
   play(kind==="cal"?"stamp":"tear");
@@ -572,6 +662,26 @@ function fileSheet(kind){
       busy=false};
 }
 const discard=()=>fileSheet("bin");
+/* ⌘S: you carry the sheet left to the calendar, it lands on its day, and you come back to an empty machine */
+function fileToCalendar(){
+  busy=true;const tw=state.mode==="type",sh=state.sheet,rec={...sh,items:sh.items.map(i=>({...i})),mode:state.mode,filedAt:Date.now()};
+  const el=$("receipt"),a=el.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute("id");
+  Object.assign(c.style,{position:"fixed",left:a.left+"px",top:a.top+"px",width:a.width+"px",margin:"0",zIndex:"20",pointerEvents:"none",transition:"transform .3s,filter .3s"});
+  document.body.append(c);el.style.visibility="hidden";requestAnimationFrame(()=>{c.style.transform="scale(.94)";c.style.filter="drop-shadow(0 30px 30px rgba(0,0,0,.35))"});
+  const d=fromKey(rec.date);calMonth=new Date(d.getFullYear(),d.getMonth(),1);renderCal();
+  go(-1);
+  setTimeout(()=>{   // the machine is off screen now: reset it quietly
+    state.sheet=null;state.lines=[];if(!tw)state.log.push("FILED TO CALENDAR. READY.");
+    document.body.classList.remove("receipt");renderSheet();el.style.visibility="";render();
+    const cell=document.querySelector(`#pad [data-day="${rec.date}"]`),b=cell.getBoundingClientRect(),r=c.getBoundingClientRect();
+    const dx=b.left+b.width-20-(r.left+r.width/2),dy=b.top+b.height-20-(r.top+r.height/2),k=22/r.width;
+    c.style.transition="none";
+    c.animate([{transform:"scale(.94)"},{transform:`translate(${dx}px,${dy}px) scale(${k}) rotate(-8deg)`}],{duration:D(620),easing:"cubic-bezier(.55,0,.3,1)",fill:"forwards"}).onfinish=()=>{
+      c.remove();store.cal.push(rec);updateTrays();renderCal();play("stamp");
+      const nc=document.querySelector(`#pad [data-day="${rec.date}"]`);nc&&nc.classList.add("landed");
+      setTimeout(()=>{go(0);setTimeout(()=>{if(tw){const p=$("paper");p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")}busy=false},D(720))},D(900));
+    }},D(760));
+}
 $("fileBtn").onclick=()=>fileSheet("cal");$("discard").onclick=()=>fileSheet("bin");
 if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll(".cmdk").forEach(m=>m.textContent="Ctrl+");
 
@@ -612,9 +722,65 @@ function renderDrawer(){
     const e=$("emptyBin");if(e)e.onclick=()=>{store.bin=[];play("tear");updateTrays()};
   }
 }
-$("calBtn").onclick=()=>openDrawer("cal");$("binBtn").onclick=()=>openDrawer("bin");$("drClose").onclick=()=>openDrawer(null);
+$("calBtn").onclick=()=>go(room===-1?0:-1);$("macBtn").onclick=()=>go(0);$("binBtn").onclick=()=>{go(0);openDrawer("bin")};
+
+/* ---------- rooms: calendar | machine | bin, slid side by side ---------- */
+let room=0;
+function go(r){if(r===room)return;room=r;document.documentElement.style.setProperty("--room",r);document.body.dataset.room=r;play("swish");
+  $("calBtn").setAttribute("aria-current",r===-1);$("macBtn").setAttribute("aria-current",r===0);
+  if(drawer)openDrawer(null);if(r===-1){renderCal();fitBoard()}else closeViewer()}
+function fitBoard(){const b=$("board"),h=b.offsetHeight,w=b.offsetWidth;b.style.setProperty("--fit",Math.min(1,(innerHeight-24-140)/h,(innerWidth-24-60)/w).toFixed(3))}
+addEventListener("resize",fitBoard);
+let swipe=0,swipeLock=0;   // two-finger swipe on a trackpad moves between rooms
+addEventListener("wheel",e=>{if(!$("viewer").hidden||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||Date.now()<swipeLock)return;swipe+=e.deltaX;
+  if(Math.abs(swipe)>140){const r=Math.max(-1,Math.min(0,room+(swipe>0?1:-1)));swipe=0;swipeLock=Date.now()+900;if(!busy)go(r)}},{passive:true});
+
+/* ---------- the desk calendar ---------- */
+function renderCal(){
+  const now=new Date(),today=dayKey(now);calMonth=calMonth||new Date(now.getFullYear(),now.getMonth(),1);
+  const y=calMonth.getFullYear(),m=calMonth.getMonth(),lead=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),by={};
+  store.cal.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
+  $("yBig").textContent=y;
+  const pm=new Date(y,m-1,1),nm=new Date(y,m+1,1);
+  $("yPrev").innerHTML=`<small>${MONTHS[pm.getMonth()].slice(0,3)}</small>${pm.getFullYear()}`;$("yNext").innerHTML=`<small>${MONTHS[nm.getMonth()].slice(0,3)}</small>${nm.getFullYear()}`;
+  let h=`<span class="clip l"></span><span class="clip r"></span><div class="p-head"><span>${y}</span><b>${MONTHS[m].toUpperCase()}</b><span>${y}</span></div><div class="p-grid">`+
+    ["SUN","MON","TUE","WED","THUR","FRI","SAT"].map(d=>`<span class="dow">${d}</span>`).join("");
+  for(let i=0;i<lead;i++)h+=`<span class="cd${i===0?" we":""}"></span>`;
+  let fs=0,fi=0,fd=0;
+  for(let d=1;d<=days;d++){const k=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,l=by[k]||[],t=tallyOf(l),wd=(lead+d-1)%7;fs+=l.length;fi+=t.n;fd+=t.d;
+    const slips=l.slice(-3).map((x,i)=>`<i class="slip${x.mode==="cli"?" cli":""}" style="--o:${i};--r:${[-6,4,-2][i]}deg"></i>`).join("")+(l.length>3?`<em>+${l.length-3}</em>`:"");
+    h+=`<button class="cd${wd===0||wd===6?" we":""}${wd===0?" sun":""}${k===today?" today":""}${l.length?" has":""}" data-day="${k}" ${l.length?"":'tabindex="-1"'} aria-label="${d} ${MONTHS[m]}${l.length?`: ${l.length} sheet${l.length>1?"s":""}, ${t.d} of ${t.n} done`:""}">`+
+      `<span class="num">${d}</span>${l.length?`<span class="slips">${slips}</span>`:""}${l.length&&t.d===t.n?'<span class="stamp">DONE</span>':""}</button>`}
+  const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)h+=`<span class="cd${i===tail-1?" we":""}"></span>`;
+  h+=`</div><div class="p-foot"><span>WO-04</span><span>${fs?`${fs} sheet${fs>1?"s":""} filed · ${fd} of ${fi} done`:"nothing filed yet"}</span><span>${p2(m+1)}/${String(y).slice(2)}</span></div>`;
+  $("pad").innerHTML=h;$("mStat").textContent=fs?`${fd}/${fi} done this month`:"";
+  $("pad").querySelectorAll(".cd.has").forEach(b=>b.onclick=()=>openDay(b.dataset.day));
+}
+function turnMonth(dir){   // forward: the page tears off the pad; back: the old page comes back down
+  const pad=$("pad");
+  if(dir>0){const c=pad.cloneNode(true);c.removeAttribute("id");const r=pad.getBoundingClientRect(),f=+getComputedStyle($("board")).getPropertyValue("--fit")||1;
+    Object.assign(c.style,{position:"absolute",left:pad.offsetLeft+"px",top:pad.offsetTop+"px",width:pad.offsetWidth+"px",zIndex:"3",transformOrigin:"0 0"});
+    pad.parentNode.append(c);play("tear");
+    c.animate([{transform:"none",opacity:1},{transform:"translate(-60px,560px) rotate(-14deg)",opacity:0}],{duration:D(650),easing:"cubic-bezier(.5,0,.75,0)",fill:"forwards"}).onfinish=()=>c.remove()}
+  calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+dir,1);renderCal();
+  if(dir<0){play("pen");pad.animate([{transform:"translateY(-40px)",opacity:0},{transform:"none",opacity:1}],{duration:D(380),easing:"cubic-bezier(.22,1,.36,1)"})}
+}
+$("mPrev").onclick=()=>turnMonth(-1);$("mNext").onclick=()=>turnMonth(1);
+/* opening a day: its sheets side by side; opening a sheet: full size, exactly as typed or printed */
+let vDay=null;
+function openDay(k){vDay=k;const l=store.cal.filter(x=>x.date===k);if(l.length===1)return openSheet(k,0);
+  const d=fromKey(k);$("vTitle").textContent=`${shortDate(d)} ${d.getFullYear()} · ${l.length} sheets`;$("vBack").hidden=true;
+  $("vBody").innerHTML=l.map((x,i)=>`<button class="vs" data-i="${i}" aria-label="Open ${x.no}">${sheetHTML(x,x.mode)}</button>`).join("");
+  $("vBody").querySelectorAll(".vs").forEach(b=>b.onclick=()=>openSheet(k,+b.dataset.i));showViewer()}
+function openSheet(k,i){const l=store.cal.filter(x=>x.date===k),x=l[i],d=fromKey(k);vDay=k;
+  $("vTitle").textContent=`Filed ${shortDate(d)} ${d.getFullYear()} · ${x.no} · ${x.mode==="cli"?"printed on the computer":"typed on the typewriter"}`;$("vBack").hidden=l.length<2;
+  $("vBody").innerHTML=`<div class="one">${sheetHTML(x,x.mode)}</div>`;play(x.mode==="cli"?"cliKey":"pen");showViewer()}
+function showViewer(){$("viewer").hidden=false}
+function closeViewer(){$("viewer").hidden=true}
+$("vClose").onclick=closeViewer;$("vBack").onclick=()=>openDay(vDay);
+$("viewer").addEventListener("click",e=>{if(e.target.id==="vBody"||e.target.id==="viewer")closeViewer()});$("drClose").onclick=()=>openDrawer(null);
 updateTrays();
-["typewriter","computer"].forEach(id=>$(id).addEventListener("click",e=>{if(isOut()){e.stopPropagation();writeBack()}},true));
+["typewriter","computer"].forEach(id=>$(id).addEventListener("click",e=>{if(isOut()&&room===0){e.stopPropagation();writeBack()}},true));
 function setFinish(f){$("typewriter").dataset.finish=f;document.querySelectorAll("#finishes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));try{localStorage.setItem("wo.finish",f)}catch(e){}}
 document.querySelectorAll("#finishes button").forEach(b=>b.onclick=()=>setFinish(b.dataset.f));
 setFinish(new URLSearchParams(location.search).get("finish")||(()=>{try{return localStorage.getItem("wo.finish")}catch(e){return null}})()||"orange");
@@ -640,6 +806,9 @@ const norm=e=>e.key==="Backspace"?"backspace":e.key==="Enter"?"enter":e.key==="T
 addEventListener("keydown",e=>{
   const cmd=e.metaKey||e.ctrlKey,lk=e.key.toLowerCase();
   if(e.key==="Escape"&&drawer){openDrawer(null);return}
+  if(e.key==="Escape"&&!$("viewer").hidden){closeViewer();return}
+  if(cmd&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();if(!busy)go(Math.max(-1,Math.min(0,room+(e.key==="ArrowLeft"?-1:1))));return}
+  if(room!==0){if(e.key==="Escape"&&!busy)go(0);if(room===-1&&!cmd&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&$("viewer").hidden)turnMonth(e.key==="ArrowLeft"?-1:1);return}
   if(cmd&&lk==="p"){e.preventDefault();if(!isOut())doPrint();return}
   if(cmd&&lk==="s"){e.preventDefault();fileSheet("cal");return}                 // file to calendar (never the browser's save dialog)
   if(cmd&&e.key==="Backspace"&&isOut()){e.preventDefault();fileSheet("bin");return}
