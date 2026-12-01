@@ -95,41 +95,47 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
 .tw-lever::after{content:"";position:absolute;left:-9px;top:-6px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--chrome) 45%,var(--chrome-lo) 80%);box-shadow:0 3px 5px rgba(0,0,0,.35)}
 .tw-lever.pull{transform:rotate(-26deg)}
 /* body: glossy shell, chrome trim, screws, ribbon spools, the type basket and the keyboard well */
-.tw-body{position:relative;margin-top:-10px;background:linear-gradient(var(--tb-hi),var(--tb) 26%,var(--tb-lo) 88%,var(--tb-deep));border-radius:40px 40px 26px 26px;padding:24px 38px 34px;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -8px 16px rgba(0,0,0,.2),inset 0 0 0 1px rgba(0,0,0,.08)}
+.tw-body{position:relative;margin-top:-10px;background:linear-gradient(var(--tb-hi),var(--tb) 26%,var(--tb-lo) 88%,var(--tb-deep));border-radius:30px 30px 18px 18px;padding:24px 38px 30px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -8px 16px rgba(0,0,0,.2),inset 0 0 0 1px rgba(0,0,0,.08),0 10px 0 var(--tb-lo),0 18px 0 var(--tb-deep),0 34px 30px -10px rgba(0,0,0,.45)}
 .tw-body::before{content:"";position:absolute;left:34px;right:34px;top:7px;height:20px;border-radius:14px;background:linear-gradient(rgba(255,255,255,var(--gloss)),rgba(255,255,255,0))}  /* gloss */
 .tw-body::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,calc(var(--gloss)*.32)) 24%,transparent 34%,transparent 62%,rgba(255,255,255,calc(var(--gloss)*.18)) 68%,transparent 74%),
     linear-gradient(transparent 70%,rgba(0,0,0,.14))}   /* lacquer sheen */
 .tw-screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--chrome) 50%,var(--chrome-lo));box-shadow:0 1px 1px rgba(0,0,0,.35)}
 .tw-screw::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:1px;background:rgba(0,0,0,.45);transform:rotate(35deg)}
-.tw-spool{position:absolute;top:26px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#2B2C2F 0 22%,#1A1B1D 23% 30%,#3B3536 31% 58%,#2A2526 59% 62%,transparent 63%),radial-gradient(var(--tb-hi),var(--tb) 60%,var(--tb-lo));
+.tw-spool{position:absolute;top:22px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle,#2B2C2F 0 22%,#1A1B1D 23% 30%,#3B3536 31% 58%,#2A2526 59% 62%,transparent 63%),radial-gradient(var(--tb-hi),var(--tb) 60%,var(--tb-lo));
   box-shadow:inset 0 2px 3px rgba(255,255,255,.4),0 3px 6px rgba(0,0,0,.3)}
-.tw-spool.l{left:44px}.tw-spool.r{right:44px}
+.tw-spool.l{left:40px}.tw-spool.r{right:40px}
 .tw-spool i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40deg,rgba(255,255,255,.18) 40deg 50deg,transparent 50deg 160deg,rgba(255,255,255,.18) 160deg 170deg,transparent 170deg 280deg,rgba(255,255,255,.18) 280deg 290deg,transparent 290deg);transition:transform .1s}
-.tw-basket{position:relative;height:128px;margin:-6px 150px 10px;border-radius:0 0 240px 240px / 0 0 128px 128px;background:radial-gradient(ellipse at 50% 0,#3A3C41,#17181B 70%);box-shadow:inset 0 4px 10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.4)}
-.tw-bar{position:absolute;left:50%;top:6px;width:4px;height:118px;margin-left:-2px;transform-origin:50% 0;border-radius:2px;
-  background:linear-gradient(transparent 0 30%,#F1ECDF 30% 34%,#CFC8B6 34% 92%,#9C978B 92%)}
+.tw-basket{position:relative;height:128px;margin:-6px 150px 10px;border-radius:0 0 50% 50% / 0 0 100% 100%;background:radial-gradient(ellipse at 50% 0,#3A3C41,#17181B 70%);box-shadow:inset 0 4px 10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.4)}
+.tw-bar{position:absolute;left:50%;top:0;width:4px;margin-left:-2px;transform-origin:50% 0;border-radius:2px;
+  background:linear-gradient(transparent 0 40px,#F1ECDF 40px 44px,#CFC8B6 44px calc(100% - 9px),#9C978B calc(100% - 9px))}
 .tw-guide{position:absolute;left:50%;top:-14px;width:56px;height:30px;margin-left:-28px;background:linear-gradient(var(--chrome-hi),var(--chrome) 45%,var(--chrome-lo));
   clip-path:polygon(0 0,100% 0,82% 100%,62% 100%,56% 42%,44% 42%,38% 100%,18% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));z-index:3}
 .tw-ribbon{position:absolute;left:50%;top:-6px;width:84px;height:8px;margin-left:-42px;background:linear-gradient(#1D1D1F 0 50%,#9E2A22 50%);border-radius:1px;z-index:2;transition:transform .06s}
 .tw-ribbon.up{transform:translateY(-7px)}
-.tw-plate{text-align:center;font:800 15px/1 var(--sans);letter-spacing:.24em;color:var(--tb-deep);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.2);margin:4px 0 14px}
-.tw-keys{width:fit-content;margin:0 auto;background:linear-gradient(#232428,#141518);border-radius:18px;padding:18px 22px 20px;box-shadow:inset 0 4px 10px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.35)}
-.tw-row{display:flex;gap:10px;width:534px;margin-bottom:10px;position:relative}
+.tw-plate{text-align:center;font:800 13px/1 var(--sans);letter-spacing:.3em;color:var(--tb-deep);text-shadow:0 1px 0 rgba(255,255,255,.45),0 -1px 0 rgba(0,0,0,.25);margin:0 0 10px}
+/* keyboard: flat, Apple-style staggered rows on a 14-unit grid (1u = 42px, 6px gaps) */
+.tw-well{width:fit-content;margin:0 auto;padding:16px 22px 20px;border-radius:14px;background:linear-gradient(#232427,#0D0E10 70%);
+  box-shadow:inset 0 8px 16px rgba(0,0,0,.9),inset 0 -2px 0 rgba(255,255,255,.06),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.25);}
+.tw-keys{--u:42px}
+.tw-row{display:flex;gap:6px;width:calc(14 * var(--u) - 6px);margin-bottom:8px}
 .tw-row:last-child{margin-bottom:0}
-/* one grid: every key 34px, every gap 10px, every row the same width; wide keys stretch to fill */
-/* a key: round ivory glass top, chrome rim, standing on its stem */
-.k{position:relative;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:600 12px/1 var(--sans);color:#1F2A35;cursor:pointer;user-select:none;
-  background:radial-gradient(circle at 50% 38%,#FFFFFF,#F0EADB 58%,#D9D0BB 78%);
-  box-shadow:0 0 0 3px #D5DADF,0 0 0 4px #7D858D,0 0 0 5px #EEF1F4,0 7px 8px rgba(0,0,0,.6),inset 0 -3px 4px rgba(0,0,0,.14),inset 0 2px 1px rgba(255,255,255,.95);
+.tw-row .sp{flex:none;width:calc(var(--w) * var(--u) - 6px)}
+/* a keycap: square sculpted ivory top, a solid skirt underneath (the box-shadow stack), a soft contact shadow on the deck */
+.k{--w:1;position:relative;flex:none;display:grid;place-items:center;width:calc(var(--w) * var(--u) - 6px);height:34px;border-radius:7px;
+  font:600 13px/1 var(--sans);color:#2B2925;cursor:pointer;user-select:none;
+  background:radial-gradient(120% 90% at 50% 20%,#FFFDF8,#F1ECDF 70%,#E6DFCF);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 4px rgba(120,105,80,.18),inset 0 0 0 1px rgba(255,255,255,.6),
+    0 2px 0 #DCD4C2,0 4px 0 #CFC6B2,0 6px 0 #BDB39D,0 7px 0 #8E8573,0 11px 12px -2px rgba(0,0,0,.75);
   transition:transform .05s,box-shadow .05s}
-.k::before{content:"";position:absolute;inset:3px 7px auto;height:11px;border-radius:50%;background:linear-gradient(rgba(255,255,255,1),rgba(255,255,255,0));pointer-events:none}   /* glass glint */
-.k.wide{flex:1;width:auto;border-radius:17px;font-size:8.5px;letter-spacing:.12em;color:#4A5560}
-.k.space{flex:1;width:auto;height:34px;border-radius:17px;background:radial-gradient(ellipse at 50% 30%,#FFFFFF,#EFE8D8 60%,#D5CCB7)}
-.k.space::before{inset:3px 30px auto;height:6px}
-.k.act{width:96px;border-radius:17px;font-size:9px;letter-spacing:.14em;color:#3B1A12;background:radial-gradient(circle at 50% 38%,#FFE2D2,#F2A684 60%,#D9785A)}
-.k.down{transform:translateY(5px) scale(.97);box-shadow:0 0 0 3px #D5DADF,0 0 0 4px #7D858D,0 0 0 5px #EEF1F4,0 2px 3px rgba(0,0,0,.6),inset 0 -1px 2px rgba(0,0,0,.14),inset 0 2px 3px rgba(0,0,0,.12)}
+.k.mod{font:600 8.5px/1 var(--sans);letter-spacing:.08em;text-transform:lowercase;color:#6A6457;place-items:end start;padding:0 0 7px 8px}
+.k.mod.rt{place-items:end end;padding:0 8px 7px 0}
+.k.space{height:30px;margin-top:3px;border-radius:15px;background:linear-gradient(#FFFDF8,#E9E2D2)}
+.k.act{font:700 9px/1 var(--sans);letter-spacing:.16em;color:#fff;background:radial-gradient(120% 90% at 50% 20%,#FF8A55,#EC5717 65%,#D8470B);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 4px rgba(0,0,0,.18),0 2px 0 #C94409,0 4px 0 #B33C07,0 6px 0 #9A3305,0 7px 0 #5E1E02,0 11px 12px -2px rgba(0,0,0,.75)}
+.k.down{transform:translateY(5px);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 3px rgba(120,105,80,.2),0 1px 0 #BDB39D,0 2px 0 #8E8573,0 4px 5px rgba(0,0,0,.7)}
+.k.act.down{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #9A3305,0 2px 0 #5E1E02,0 4px 5px rgba(0,0,0,.7)}
 /* ================= COMPUTER (CLI) ================= */
 #computer{--cb:#E3DAC5;--cb-hi:#F0E9D8;--cb-lo:#C9BEA4;--cb-line:#B5A98D;width:1080px;position:relative}
 .pc{position:relative;height:516px;border-radius:22px;background:linear-gradient(160deg,var(--cb-hi),var(--cb) 45%,var(--cb-lo));
@@ -276,7 +282,7 @@ body[data-mode="cli"] .finishes{display:none}
       <div class="tw-spool l"><i></i></div><div class="tw-spool r"><i></i></div>
       <div class="tw-basket" id="basket"><div class="tw-ribbon" id="ribbon"></div><div class="tw-guide"></div></div>
       <div class="tw-plate">WORKING ORDER</div>
-      <div class="tw-keys" id="twKeys"></div>
+      <div class="tw-well"><div class="tw-keys" id="twKeys"></div></div>
     </div>
   </section>
 
@@ -313,14 +319,16 @@ const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,D=ms=>re
 
 function buildKeys(el,cls){
   el.innerHTML="";
-  if(cls==="k"){   // typewriter: an even grid, wide keys stretch so every row ends on the same edge
-    const K=k=>({k,t:k.toUpperCase()}),W=(k,t)=>({k,t,w:1});
-    const rows=[[..."1234567890-"].map(K).concat(W("backspace","⌫")),
-      [W("tab","TAB")].concat([..."qwertyuiop["].map(K)),
-      [W("lock","LOCK")].concat([..."asdfghjkl;"].map(K),[W("enter","RETURN")]),
-      [W("shift","SHIFT")].concat([..."zxcvbnm,./"].map(K),[W("shift","SHIFT")]),
-      [{k:" ",t:"",c:"space"},{k:"print",t:"PULL",c:"act"}]];
-    rows.forEach(r=>{const row=document.createElement("div");row.className="tw-row";r.forEach(x=>row.append(mk("k"+(x.w?" wide":"")+(x.c?" "+x.c:""),x.k,x.t)));el.append(row)});
+  if(cls==="k"){   // typewriter: Apple-style stagger, every row 14 units wide so both edges line up
+    const K=k=>({k,t:k.toUpperCase()}),M=(k,t,w,rt)=>({k,t,w,c:"mod"+(rt?" rt":"")});
+    const rows=[[..."1234567890-="].map(K).concat(M("backspace","delete",2,1)),
+      [M("tab","tab",1.5)].concat([..."qwertyuiop["].map(K),[{k:"]",t:"]",w:1.5}]),
+      [M("lock","caps lock",1.75)].concat([..."asdfghjkl;"].map(K),[M("enter","return",2.25,1)]),
+      [M("shift","shift",2.25)].concat([..."zxcvbnm,./"].map(K),[M("shift","shift",1.75,1)]),
+      [{sp:3},{k:" ",t:"",w:8,c:"space"},{sp:1},{k:"print",t:"PULL",w:2,c:"act"}]];
+    rows.forEach(r=>{const row=document.createElement("div");row.className="tw-row";
+      r.forEach(x=>{if(x.sp){const g=document.createElement("i");g.className="sp";g.style.setProperty("--w",x.sp);row.append(g);return}
+        const e=mk("k"+(x.c?" "+x.c:""),x.k,x.t);if(x.w)e.style.setProperty("--w",x.w);row.append(e)});el.append(row)});
     return;
   }
   const rowCls="kr";
@@ -360,7 +368,9 @@ const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const hash=n=>{n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return (n^(n>>>15))>>>0};
 const ink=(text,li)=>[...text].map((c,ci)=>{const h=hash(li*131+ci+7);return `<span style="opacity:${(.9+((h>>4)%11)/100).toFixed(2)}">${esc(c)}</span>`}).join("");   // one baseline; ink weight varies very slightly
 // type bars: a fan in the basket; the struck bar swings to the centre
-const BARS=40;(function(){const bk=$("basket");for(let i=0;i<BARS;i++){const b=document.createElement("i");b.className="tw-bar";const a=-78+156*i/(BARS-1);b.dataset.a=a;b.style.transform=`rotate(${a}deg)`;bk.append(b)}})();
+const BARS=41;(function(){const bk=$("basket"),rx=bk.offsetWidth/2||192,ry=bk.offsetHeight||128;   // each bar runs right to the basket's elliptical rim, so the fan fills the well symmetrically
+  for(let i=0;i<BARS;i++){const b=document.createElement("i");b.className="tw-bar";const a=-84+168*i/(BARS-1),t=a*Math.PI/180;
+    const r=1/Math.hypot(Math.sin(t)/rx,Math.cos(t)/ry);b.style.height=(r-6)+"px";b.dataset.a=a;b.style.transform=`rotate(${a}deg)`;bk.append(b)}})();
 let spin=0;
 function strike(k){
   const bars=document.querySelectorAll(".tw-bar"),b=bars[hash(k.charCodeAt(0))%BARS],a=+b.dataset.a;
