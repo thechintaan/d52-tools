@@ -286,7 +286,7 @@ body.printing .wbhint{opacity:0}
 #calRoom{transform:translateX(calc((-1 - var(--room)) * 100vw));display:grid;justify-items:center;align-items:start;padding-top:92px;overflow:hidden}
 .rooms-nav{display:flex;position:fixed;top:36px;left:calc(24px + (100vw - 24px) / 2);transform:translateX(-50%);z-index:5;background:var(--bg)}
 .rooms-nav .tray+.tray{border-left:0}
-.rooms-nav .tray{width:auto;padding:0 16px;display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.rooms-nav .tray{width:auto;min-width:56px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .tray[aria-current="true"]{background:var(--fg);color:var(--bg)}
 .caption2{position:absolute;left:16px;bottom:16px}
 
@@ -424,9 +424,9 @@ body[data-mode="cli"] .flr::after{background:radial-gradient(circle at 0 0,rgba(
   <span class="label" id="modeLabel">Typewriter</span>
   <span class="finishes" id="finishes" aria-label="Typewriter finish"><button data-f="orange" aria-label="Orange finish" style="--c:#E2642A"></button><button data-f="blue" aria-label="Blue finish" style="--c:#8FB0CC"></button></span>
   <nav class="rooms-nav" aria-label="Rooms">
-  <button class="tray" id="calBtn" aria-label="Calendar" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span><span class="n" id="calN"></span></button>
-  <button class="tray" id="macBtn" aria-label="Machine" aria-current="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M7 9V4h10v5M7 13h1M11 13h2M16 13h1M8 17h8"/></svg><span>Machine</span></button>
-  <button class="tray" id="binBtn" aria-label="Bin" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Bin</span><span class="n" id="binN"></span></button>
+  <button class="tray" id="calBtn" aria-label="Calendar" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="n" id="calN"></span></button>
+  <button class="tray" id="macBtn" aria-label="Machine" aria-current="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M7 9V4h10v5M7 13h1M11 13h2M16 13h1M8 17h8"/></svg></button>
+  <button class="tray" id="binBtn" aria-label="Bin" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span class="n" id="binN"></span></button>
   </nav>
   <button class="snd" id="snd" aria-label="Sound on or off"><svg class="on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><svg class="off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
   <button class="sw" id="sw" aria-label="Switch machine: typewriter or computer">
@@ -504,7 +504,7 @@ body[data-mode="cli"] .flr::after{background:radial-gradient(circle at 0 0,rgba(
 </section>
 <div class="viewer" id="viewer" hidden><div class="v-top"><button class="back" id="vBack" hidden>‹ All sheets that day</button><span class="label" id="vTitle"></span><span class="sp"></span><button class="sq" id="vClose" aria-label="Close">✕</button></div><div class="v-body" id="vBody"></div></div>
 <span class="label caption slide" id="cap">Fig. 04 — Typewriter</span>
-<span class="label hint slide" id="hint">Type on your keyboard · Enter adds a line · ⌘P or PULL pulls the sheet</span>
+
 
 <script>
 const ROWS=[["1","2","3","4","5","6","7","8","9","0","-"],["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l",";"],["z","x","c","v","b","n","m",",",".","/"]];
@@ -917,7 +917,6 @@ function setMode(m){
   if(busy||m===state.mode&&document.body.dataset.mode===m)return;
   const apply=()=>{state.mode=m;document.body.dataset.mode=m;const t=m==="type"?"Typewriter":"Computer";
     $("modeLabel").textContent=t;$("cap").textContent="Fig. 04 — "+t;
-    $("hint").textContent=m==="type"?"Type on your keyboard · Enter adds a line · ⌘P or PULL pulls the sheet":"Type a task or a /command · Enter runs it · ⌘P, /print or PRINT prints";
     render();if(isOut()){requestAnimationFrame(()=>{placeMachines();renderSheet()})}};
   const box=$("receipt");
   if(isOut()&&box.firstElementChild){busy=true;box.animate([{opacity:1},{opacity:0}],{duration:D(140),fill:"forwards"}).onfinish=()=>{apply();
