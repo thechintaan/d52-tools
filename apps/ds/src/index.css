@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "@d52/tokens/tokens.css";
+@import "@d52/ui/theme.css";
+@source "../../../packages/ui/src";
+@source "../../../packages/kit/src";
+
+/* Tool faces: only the machines use these (Working Order). */
+@font-face { font-family: "Special Elite"; src: url("/fonts/special-elite-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Departure Mono"; src: url("/fonts/departure-mono-regular.woff2") format("woff2"); font-display: swap; }
+
+@layer base {
+  html, body, #root { height: auto; }
+  body { background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 16px 16px; }
+}
+
+/* ---------- patterns lifted from the tools, shown as built ---------- */
+
+/* Wordmark chip: the tool name on a Signal block */
+.p-chip { background: var(--accent); color: #111210; font: 700 16px/1.2 var(--font-display); letter-spacing: -.03em; padding: 2px 6px; }
+
+/* Square icon button and segmented tabs (Working Order header) */
+.p-tray { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); background: none; color: var(--foreground); }
+.p-seg { display: flex; } .p-seg .p-tray { width: 56px; } .p-seg .p-tray + .p-tray { border-left: 0; }
+.p-tray[aria-current="true"] { background: var(--foreground); color: var(--background); }
+
+/* Mode switch: recessed track, ridged knob carrying the mode icon (tactile, no text) */
+.p-sw { width: 92px; height: 44px; border-radius: 10px; background: linear-gradient(#2A2927, #1C1B19); box-shadow: inset 0 2px 5px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.6); position: relative; border: 0; flex: none; }
+.p-sw .knob { position: absolute; top: 4px; left: 4px; width: 46px; height: 36px; border-radius: 7px; display: grid; place-items: center; color: #2B2A27; transition: left .18s cubic-bezier(.3,.7,.3,1);
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 1px, transparent 1px 4px), linear-gradient(#FBF8F0, #D9D3C3); box-shadow: 0 2px 0 #9C968A, 0 4px 6px rgba(0,0,0,.45), inset 0 1px 0 #fff; }
+.p-sw .ghost { position: absolute; top: 50%; transform: translateY(-50%); color: rgba(241,239,233,.4); }
+.p-sw[aria-checked="true"] .knob { left: 42px; }
+
+/* Finish swatches */
+.p-fin { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 35% 30%, #fff8, var(--c) 55%); }
+.p-fin[aria-pressed="true"] { outline: 2px solid var(--foreground); outline-offset: 2px; }
+
+/* Choice button (under a printed sheet) */
+.p-back { font: 500 11px/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--foreground); background: none; border: 1px solid var(--line); padding: 11px 14px; }
+
+/* Keycaps and the floating shortcuts button */
+.p-kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; font: 500 11px/1 var(--font-mono); color: var(--foreground); background: color-mix(in srgb, var(--foreground) 4%, var(--background)); }
+.p-fab { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--foreground); background: var(--background); border: 1px solid var(--line); box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); }
+
+/* Typewriter key (sculpted ivory cap) */
+.p-key { display: inline-grid; place-items: center; width: 36px; height: 34px; border-radius: 7px; font: 600 13px/1 var(--font-display); color: #2B2925;
+  background: radial-gradient(120% 90% at 50% 20%, #FFFDF8, #F1ECDF 70%, #E6DFCF);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 4px rgba(120,105,80,.18), 0 2px 0 #DCD4C2, 0 4px 0 #CFC6B2, 0 6px 0 #BDB39D, 0 7px 0 #8E8573, 0 11px 12px -2px rgba(0,0,0,.6); }
+.p-key.wide { width: 78px; place-items: end start; padding: 0 0 7px 8px; font-size: 8.5px; letter-spacing: .08em; color: #6A6457; }
+.p-key.act { width: 78px; font-size: 9px; letter-spacing: .16em; color: #fff; background: radial-gradient(120% 90% at 50% 20%, #FF8A55, #EC5717 65%, #D8470B);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 0 #C94409, 0 4px 0 #B33C07, 0 6px 0 #9A3305, 0 7px 0 #5E1E02, 0 11px 12px -2px rgba(0,0,0,.6); }
+.p-well { display: inline-flex; gap: 8px; padding: 16px 18px 22px; border-radius: 12px; background: linear-gradient(#232427, #0D0E10 70%); box-shadow: inset 0 8px 16px rgba(0,0,0,.9); }
+
+/* Computer key */
+.p-ckey { display: inline-grid; place-items: center; width: 31px; height: 44px; border-radius: 6px; font: 500 13px/1 var(--font-mono); color: #E6DECB; background: linear-gradient(#4A4541, #35312E); box-shadow: 0 3px 0 #1A1816, 0 4px 4px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12); }
+
+/* Paper: the typed page and the dot-matrix receipt */
+.p-page { width: 100%; max-width: 420px; background: #F7F1E4 radial-gradient(rgba(120,100,60,.05) 1px, transparent 1px) 0 0/5px 5px; border-top-left-radius: 46px 22px; padding: 28px 32px; color: #2A2722;
+  font: 400 16px/1.7 "Special Elite", "Courier Prime", monospace; box-shadow: 0 30px 50px -24px rgba(0,0,0,.45); }
+.p-page .head { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #2A2722; padding-bottom: 4px; margin-bottom: 16px; }
+.p-page b, .p-rcpt b { font-weight: 400; color: #9A917F; margin-right: 10px; }
+.p-done { color: #8A8478; text-decoration: line-through; text-decoration-color: #C83B2B; text-decoration-thickness: 2px; }
+.p-rcpt { width: 100%; max-width: 460px; background: #F7F3E8; color: #1F1E1D; font: 400 16px/1.65 "Departure Mono", "VT323", monospace; text-transform: uppercase; padding: 20px 44px 24px;
+  box-shadow: 0 18px 26px -14px rgba(0,0,0,.6);
+  background-image: radial-gradient(circle, #111210 3px, transparent 3.4px), radial-gradient(circle, #111210 3px, transparent 3.4px);
+  background-size: 28px 26px, 28px 26px; background-position: -1px 8px, calc(100% + 1px) 8px; background-repeat: repeat-y, repeat-y; }
+.p-rcpt .dim { color: #6E6A60; }
+.p-crt { width: 100%; max-width: 420px; height: 170px; border-radius: 14px; padding: 16px 18px; font: 400 16px/1.6 "Departure Mono", "VT323", monospace; color: #E8E4FF;
+  background: radial-gradient(ellipse at 50% 40%, #5A4FD0, #3A2FA8 60%, #2A2290); box-shadow: inset 0 0 30px rgba(0,0,0,.45); position: relative; overflow: hidden; }
+.p-crt::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.18) 2px 3px); }
+.p-crt .dim { color: #B9B2F0; }
+
+/* Crumpled paper ball */
+.p-ball { width: 66px; height: 62px; border-radius: 46% 54% 50% 48% / 52% 46% 54% 48%; position: relative; transform: rotate(var(--a, 20deg));
+  background: radial-gradient(circle at 34% 28%, #FFFDF6, #EFE8DA 42%, #D3C9B5 78%, #B9AE98); box-shadow: inset -7px -9px 14px rgba(70,55,30,.28), inset 4px 5px 8px rgba(255,255,255,.7), 0 5px 8px rgba(0,0,0,.35); }
+.p-ball::after { content: ""; position: absolute; inset: 0; border-radius: inherit; filter: blur(.7px);
+  background: linear-gradient(48deg, transparent 44%, rgba(90,70,40,.28) 45.5%, rgba(255,255,255,.75) 47%, transparent 49%), linear-gradient(-32deg, transparent 31%, rgba(90,70,40,.24) 32.5%, rgba(255,255,255,.6) 34%, transparent 36%),
+    conic-gradient(from 20deg at 42% 58%, rgba(70,55,30,.16) 0 38deg, transparent 38deg 92deg, rgba(255,255,255,.42) 92deg 128deg, transparent 128deg 196deg, rgba(70,55,30,.2) 196deg 247deg, transparent 247deg); }
