@@ -286,7 +286,7 @@ body.printing .wbhint{opacity:0}
 #calRoom{transform:translateX(calc((-1 - var(--room)) * 100vw));display:grid;justify-items:center;align-items:start;padding-top:92px;overflow:hidden}
 .rooms-nav{display:flex;position:fixed;top:36px;left:calc(24px + (100vw - 24px) / 2);transform:translateX(-50%);z-index:5;background:var(--bg)}
 .rooms-nav .tray+.tray{border-left:0}
-.rooms-nav .tray{width:auto;min-width:56px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.rooms-nav .tray{width:56px;padding:0;display:grid;place-items:center;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .tray[aria-current="true"]{background:var(--fg);color:var(--bg)}
 .caption2{position:absolute;left:16px;bottom:16px}
 
@@ -412,8 +412,20 @@ body[data-mode="cli"] .flr::after{background:radial-gradient(circle at 0 0,rgba(
 .vs .pg,.vs .rcpt{box-shadow:0 30px 50px -24px rgba(0,0,0,.5)}
 @media (max-width:1180px){header>.label{display:none}}
 .hint.slide{transform:translateX(calc(-50% - var(--room) * 100vw))}
-.rooms-nav .tray .n{position:static;min-width:18px;height:18px;line-height:18px;margin-left:2px}
-.rooms-nav .tray[aria-current="true"] .n{background:var(--bg);color:var(--fg)}
+.rooms-nav .tray .n{display:none}   /* icons only up top */
+/* shortcuts: a small FAB, bottom right, opens a card of every control */
+.fab{position:fixed;right:24px;bottom:16px;z-index:7;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--fg);background:var(--bg);border:1px solid var(--line);
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.35);transition:transform .15s}
+.fab:hover{transform:translateY(-2px)}.fab[aria-expanded="true"]{background:var(--fg);color:var(--bg)}
+.keys{position:fixed;right:24px;bottom:72px;z-index:7;width:360px;max-height:calc(100vh - 170px);overflow:auto;background:var(--bg);border:1px solid var(--line);padding:16px 18px 6px;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.5);transform-origin:100% 100%;animation:keysin .2s cubic-bezier(.22,1,.36,1)}
+@keyframes keysin{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.keys[hidden]{display:none}
+.keys h3{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.keys dl{display:grid;grid-template-columns:104px 1fr;gap:7px 14px;align-items:center;margin:0 0 16px}
+.keys dt{display:flex;gap:4px;justify-content:flex-end;white-space:nowrap}
+.keys dd{margin:0;font:13px/1.35 var(--sans);color:var(--fg)}
+kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;font:500 11px/1 var(--mono);color:var(--fg);background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
 </style>
 
 </head>
@@ -502,6 +514,29 @@ body[data-mode="cli"] .flr::after{background:radial-gradient(circle at 0 0,rgba(
   <div class="bin-meta"><span class="label" id="binStat"></span><button class="back" id="emptyBtn" hidden>Empty the bin</button></div>
   <span class="label caption2">Fig. 04·B — Bin · ⌘← back to the machine</span>
 </section>
+<button class="fab" id="fab" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="keys"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="1"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg></button>
+<aside class="keys" id="keys" hidden aria-label="Keyboard shortcuts">
+  <h3>Writing</h3>
+  <dl><dt><kbd>a–z</kbd></dt><dd>Type on the machine</dd>
+    <dt><kbd>Enter</kbd></dt><dd>Next item</dd>
+    <dt><kbd>Delete</kbd></dt><dd>Erase; on an empty line, step back into the last item</dd>
+    <dt><kbd class="cmdk">⌘</kbd><kbd>P</kbd></dt><dd>Pull the sheet (print)</dd></dl>
+  <h3>When a sheet is out</h3>
+  <dl><dt><kbd>click</kbd></dt><dd>Tick a line done</dd>
+    <dt><kbd class="cmdk">⌘</kbd><kbd>S</kbd></dt><dd>File it to the calendar</dd>
+    <dt><kbd class="cmdk">⌘</kbd><kbd>⌫</kbd></dt><dd>Discard it to the bin</dd>
+    <dt><kbd class="cmdk">⌘</kbd><kbd>E</kbd></dt><dd>Write back on it (or click the machine)</dd></dl>
+  <h3>Rooms</h3>
+  <dl><dt><kbd class="cmdk">⌘</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Calendar · Machine · Bin</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Back to the machine</dd>
+    <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Change month, on the calendar</dd></dl>
+  <h3>Computer commands</h3>
+  <dl><dt><kbd>/print</kbd></dt><dd>Print the sheet</dd>
+    <dt><kbd>/clear</kbd></dt><dd>Clear the queue</dd>
+    <dt><kbd>/help</kbd></dt><dd>List the commands</dd></dl>
+  <h3>This card</h3>
+  <dl><dt><kbd class="cmdk">⌘</kbd><kbd>/</kbd></dt><dd>Show or hide shortcuts</dd></dl>
+</aside>
 <div class="viewer" id="viewer" hidden><div class="v-top"><button class="back" id="vBack" hidden>‹ All sheets that day</button><span class="label" id="vTitle"></span><span class="sp"></span><button class="sq" id="vClose" aria-label="Close">✕</button></div><div class="v-body" id="vBody"></div></div>
 <span class="label caption slide" id="cap">Fig. 04 — Typewriter</span>
 
@@ -807,7 +842,7 @@ function fileToCalendar(){
     }},D(760));
 }
 $("fileBtn").onclick=()=>fileSheet("cal");$("discard").onclick=()=>fileSheet("bin");
-if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll(".cmdk").forEach(m=>m.textContent="Ctrl+");
+if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll(".cmdk").forEach(m=>m.textContent=m.tagName==="KBD"?"Ctrl":"Ctrl+");
 
 /* ---------- calendar and bin drawer ---------- */
 let drawer=null,calMonth=null,calSel=null;
@@ -846,6 +881,9 @@ function renderDrawer(){
     const e=$("emptyBin");if(e)e.onclick=()=>{store.bin=[];play("tear");updateTrays()};
   }
 }
+function toggleKeys(open){const k=$("keys"),o=open??k.hidden;k.hidden=!o;$("fab").setAttribute("aria-expanded",o)}
+$("fab").onclick=()=>toggleKeys();
+document.addEventListener("pointerdown",e=>{if(!$("keys").hidden&&!e.target.closest("#keys,#fab"))toggleKeys(false)});
 $("calBtn").onclick=()=>go(room===-1?0:-1);$("macBtn").onclick=()=>go(0);$("binBtn").onclick=()=>go(room===1?0:1);
 
 /* ---------- rooms: calendar | machine | bin, slid side by side ---------- */
@@ -930,6 +968,8 @@ addEventListener("resize",()=>{if(isOut())placeMachines()});
 const norm=e=>e.key==="Backspace"?"backspace":e.key==="Enter"?"enter":e.key==="Tab"?"tab":e.key==="Shift"?"shift":e.key==="CapsLock"?"lock":e.key.length===1?e.key.toLowerCase():null;
 addEventListener("keydown",e=>{
   const cmd=e.metaKey||e.ctrlKey,lk=e.key.toLowerCase();
+  if(cmd&&e.key==="/"){e.preventDefault();toggleKeys();return}
+  if(!$("keys").hidden){if(e.key==="Escape")toggleKeys(false);return}
   if(e.key==="Escape"&&drawer){openDrawer(null);return}
   if(e.key==="Escape"&&!$("viewer").hidden){closeViewer();return}
   if(cmd&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();if(!busy)go(Math.max(-1,Math.min(1,room+(e.key==="ArrowLeft"?-1:1))));return}
