@@ -1,0 +1,242 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=DM+Serif+Text:ital@0;1&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Uses the user's locally installed Departure Mono when present, else DM Mono. */
+@font-face {
+    font-family: "Departure Mono";
+    src:
+        local("Departure Mono"),
+        local("DepartureMono-Regular"),
+        local("DepartureMono"),
+        url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
+/* Script mode writes in the user's local Papernotes when installed. */
+@font-face {
+    font-family: "Papernotes";
+    src:
+        local("Papernotes"),
+        local("Papernotes Regular"),
+        local("PapernotesRegular"),
+        local("Papernote"),
+        url("/fonts/Papernotes.woff2") format("woff2");
+    font-display: swap;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    min-height: 100%;
+    background: #151413;
+}
+
+body {
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+    background: #d94e34;
+    color: #fdfbf7;
+}
+
+@keyframes blink {
+    0%,
+    49% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.blink {
+    animation: blink 1.05s steps(1) infinite;
+}
+
+@keyframes feed {
+    0% {
+        transform: translateY(-22px);
+        opacity: 0.2;
+    }
+    60% {
+        transform: translateY(3px);
+        opacity: 1;
+    }
+    80% {
+        transform: translateY(-2px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes printLine {
+    from {
+        opacity: 0;
+        transform: translateY(-9px);
+        filter: blur(1.5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes crumple {
+    0% {
+        transform: rotate(-0.5deg) scale(1);
+        opacity: 1;
+        filter: blur(0);
+    }
+    35% {
+        transform: rotate(6deg) scale(0.82) skewX(4deg);
+        filter: blur(0.6px) contrast(1.15);
+    }
+    100% {
+        transform: translate(38vw, 46vh) rotate(46deg) scale(0.12);
+        opacity: 0;
+        filter: blur(2.4px);
+    }
+}
+
+@keyframes boxThump {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    40% {
+        transform: translateY(4px) scale(0.96);
+    }
+    70% {
+        transform: translateY(-2px) scale(1.02);
+    }
+}
+
+@keyframes inkWipe {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes pinDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-14px) rotate(-2deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-thumb {
+    background: #3a362e;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+
+/* =====================================================================
+   D52 layer (decision D16). The page and the interface follow D52 Paper / Ink.
+   The machine, receipts and archive box are objects: they keep their own design and casing finishes.
+   The machine sets its colours (--case, --paper, --ink, --accent, ...) on the app root, and some of those
+   names are also D52 token names. So D52 values are captured here at :root, under --d52-*, before the
+   machine can shadow them.
+   ===================================================================== */
+:root {
+  --d52-bg: var(--background);
+  --d52-canvas: var(--canvas);
+  --d52-surface: var(--surface);
+  --d52-line: var(--line);
+  --d52-tick: var(--tick);
+  --d52-muted: var(--muted);
+  --d52-fg: var(--foreground);
+  --d52-accent: var(--accent);
+  --d52-accent-fg: var(--accent-foreground);
+  --d52-ring: var(--ring);
+}
+
+/* page: the D52 canvas with its dot grid */
+.wo-page {
+  background-color: var(--d52-canvas) !important;
+  background-image: radial-gradient(var(--d52-line) 1px, transparent 1px) !important;
+  background-size: 16px 16px !important; /* the page's inline background shorthand would reset it */
+  background-attachment: fixed;
+}
+.wo-page :focus-visible:not(input, textarea) { outline: 2px solid var(--d52-ring); outline-offset: 2px; } /* text fields show their own caret */
+
+/* interface panels: D52 colours, Inter + JetBrains Mono, label tracking, square corners.
+   Re-pointing the machine names here means the existing markup picks up D52 without rewrites. */
+.d52-ui {
+  --case: var(--d52-bg);
+  --case-2: var(--d52-surface);
+  --stroke: var(--d52-line);
+  --paper: var(--d52-bg);
+  --paper-edge: var(--d52-line);
+  --ink: var(--d52-fg);
+  --faded: var(--d52-muted);
+  --rule: var(--d52-line);
+  --label: var(--d52-muted);
+  --pen: var(--d52-fg);
+  --accent: var(--d52-accent);
+  --accent-ink: var(--d52-accent-fg);
+  color: var(--d52-fg);
+  font-family: var(--font-display);
+}
+.d52-ui :is(.font-sans, .font-serif):not(.wo-object, .wo-object *) { font-family: var(--font-display); }
+.d52-ui .font-mono:not(.wo-object *) { font-family: var(--font-mono); }
+.d52-ui .uppercase:not(.wo-object *) { letter-spacing: var(--tracking-label); font-weight: 500; }
+.d52-ui, .d52-ui *:not(.wo-object, .wo-object *) { border-radius: 0 !important; }
+.d52-panel { background: var(--d52-bg); border: 1px solid var(--d52-line); }
+
+/* objects shown inside a panel (read-only receipts, casing swatches) get the machine's own colours back */
+.d52-ui .wo-object {
+  --paper: var(--wo-paper); --paper-edge: var(--wo-paper-edge); --ink: var(--wo-ink); --faded: var(--wo-faded);
+  --rule: var(--wo-rule); --pen: var(--wo-pen); --accent: var(--wo-accent); --label: var(--wo-label);
+  color: var(--wo-ink);
+}
+
+/* D52 primary action inside panels */
+.d52-primary { background: var(--d52-accent) !important; color: var(--d52-accent-fg) !important; border: 0 !important; }
+
+/* crosshair marks (same as the kit's Crosshairs) */
+:root { --wo-cross-inset: -20px; }
+@media (max-width: 640px) { :root { --wo-cross-inset: -10px; } }
+.wo-cross { width: 14px; height: 14px; color: var(--d52-tick); pointer-events: none; }
+.wo-cross::before, .wo-cross::after { content: ""; position: absolute; background: currentColor; }
+.wo-cross::before { left: 6px; top: 0; width: 1px; height: 14px; }
+.wo-cross::after { left: 0; top: 6px; width: 14px; height: 1px; }
