@@ -4,5 +4,31 @@
   "buildCommand": "node scripts/assemble-preview.mjs",
   "outputDirectory": "preview",
   "cleanUrls": true,
-  "trailingSlash": true
+  "redirects": [
+    {
+      "source": "/mosaic",
+      "destination": "/mosaic/",
+      "permanent": false
+    },
+    {
+      "source": "/bricks",
+      "destination": "/bricks/",
+      "permanent": false
+    },
+    {
+      "source": "/memo",
+      "destination": "/memo/",
+      "permanent": false
+    },
+    {
+      "source": "/order",
+      "destination": "/order/",
+      "permanent": false
+    },
+    {
+      "source": "/ds",
+      "destination": "/ds/",
+      "permanent": false
+    }
+  ]
 }
