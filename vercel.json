@@ -3,5 +3,6 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "node scripts/assemble-preview.mjs",
   "outputDirectory": "preview",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "trailingSlash": true
 }

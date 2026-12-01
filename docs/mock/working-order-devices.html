@@ -397,6 +397,11 @@ function render(){
     `<div>&gt; ${esc(state.cur).toUpperCase()}<span class="curs"></span></div>`;
 }
 function keyEls(k){return document.querySelectorAll(`#${state.mode==="type"?"twKeys":"pcKeys"} [data-k="${CSS.escape(k)}"]`)}
+// characters left before the right margin of the paper (measured, so it holds in any font)
+let ctx2d=null;function room(t){const p=$("paper"),cs=getComputedStyle(p),n=p.querySelector(".ln b");
+  ctx2d=ctx2d||document.createElement("canvas").getContext("2d");ctx2d.font=`${cs.fontSize} ${cs.fontFamily}`;
+  const ch=ctx2d.measureText("m").width,free=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(n?n.offsetWidth+10:40);
+  return Math.floor((free-ctx2d.measureText(t).width)/ch)}
 function press(k){
   if(isOut())return;
   keyEls(k).forEach(e=>e.classList.add("down"));
@@ -405,11 +410,12 @@ function press(k){
   play(k==="enter"?(tw?"twReturn":"cliBeep"):(tw?"twKey":"cliKey"));
   if(tw&&k.length===1&&k!==" ")strike(k);
   if(tw&&k==="enter")carriageReturn();
-  if(tw&&k.length===1&&state.cur.length===33)play("bell");          // margin bell, a few characters before the end of the line
+  if(tw&&k.length===1&&room(state.cur+k)===4)play("bell");          // margin bell, a few characters before the right margin
   if(k==="backspace")state.cur=state.cur.slice(0,-1);
   else if(k==="enter")submit();
   else if(k==="tab"||k==="lock"||k==="shift")return;
-  else if(k.length===1&&state.cur.length<44)state.cur+=k;
+  else if(k.length===1&&(tw?room(state.cur+k)>=0:state.cur.length<44))state.cur+=k;   // the typewriter stops at the right margin, whatever the font
+  else if(k.length===1&&tw){play("bell");return}
   render();
 }
 function release(k){keyEls(k).forEach(e=>e.classList.remove("down"))}
