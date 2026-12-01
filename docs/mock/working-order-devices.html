@@ -226,6 +226,9 @@ body.receipt #typewriter:hover{transform:translateY(calc(var(--down,560px) - 14p
 body.receipt #computer{transform:translate(var(--cx,0px),var(--cy,-300px));cursor:pointer}
 .rview{transition:padding .5s cubic-bezier(.22,1,.36,1)}
 body[data-mode="cli"] .rview{bottom:0;padding-top:var(--cli-top,156px)}
+/* once printed, the receipt is torn free: the computer rises a little further and the receipt settles in the middle of the space below it */
+body.receipt[data-mode="cli"]:not(.printing) #computer{transform:translate(var(--cx,0px),calc(var(--cy,-300px) - 70px))}
+body.receipt[data-mode="cli"]:not(.printing) .rview{padding-top:calc(var(--cli-top,156px) - 30px);align-content:safe center}
 .rcpt{width:684px;background:#F7F3E8;color:#1F1E1D;font:400 19px/1.65 var(--crt);text-transform:uppercase;padding:24px 56px 30px;overflow:hidden;
   box-shadow:0 18px 26px -14px rgba(0,0,0,.6);
   background-image:radial-gradient(circle,#111210 3.2px,transparent 3.6px),radial-gradient(circle,#111210 3.2px,transparent 3.6px),
@@ -456,6 +459,10 @@ function renderSheet(){
   box.querySelectorAll(".ln").forEach(el=>el.onclick=()=>{const it=state.sheet.items[+el.dataset.i];it.done=!it.done;play(state.mode==="type"?"pen":"cliKey");renderSheet()});
 }
 
+function settle(change){   // FLIP the sheet between "hanging from the slot" and "detached in the centre"
+  const w=document.querySelector(".rwrap"),v=document.querySelector(".rview");if(!w){change();return}
+  const a=w.getBoundingClientRect().top;v.style.transition="none";change();const b=w.getBoundingClientRect().top;void v.offsetWidth;v.style.transition="";
+  w.animate([{transform:`translateY(${a-b}px)`},{transform:"none"}],{duration:D(560),easing:"cubic-bezier(.22,1,.36,1)"})}
 function doPrint(){
   if(busy||isOut())return;
   if(!state.lines.length){if(state.mode==="cli"){state.log.push("?NOTHING QUEUED.");render()}return}
@@ -477,7 +484,7 @@ function doPrint(){
     r.style.maxHeight="0px";r.style.paddingTop="0px";r.style.paddingBottom="0px";         // nothing shows until the slot has arrived
     setTimeout(()=>{play("dotMatrix",n+4);r.style.maxHeight=r.style.paddingTop=r.style.paddingBottom="";
       r.animate([{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"},{maxHeight:h+"px"}],{duration:D(500+n*150),easing:`steps(${n+5})`})
-        .onfinish=()=>{state.log.push("READY.");document.body.classList.remove("printing");busy=false;render()}},D(600));
+        .onfinish=()=>{state.log.push("READY.");play("tear");settle(()=>document.body.classList.remove("printing"));busy=false;render()}},D(600));
   }
 }
 
@@ -494,9 +501,10 @@ function writeBack(){
     c.animate([{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},{left:pr.left+"px",top:to+"px",width:pr.width+"px",height:pr.height+"px"}],
       {duration:D(600),easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}).onfinish=()=>{p.style.visibility="";c.remove();busy=false};
   }else{
-    const r=document.querySelector(".rcpt"),h=r.offsetHeight;play("dotMatrix",4);
-    r.animate([{maxHeight:h+"px"},{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:D(500),easing:"steps(8)",fill:"forwards"}).onfinish=()=>{
-      state.lines=sh.items.map(i=>({...i}));state.sheet=null;state.log.push("SHEET RELOADED.");document.body.classList.remove("receipt");render();renderSheet();busy=false};
+    settle(()=>document.body.classList.add("printing"));
+    const r=document.querySelector(".rcpt"),h=r.offsetHeight;setTimeout(()=>play("dotMatrix",4),D(500));
+    r.animate([{maxHeight:h+"px"},{maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:D(500),delay:D(500),easing:"steps(8)",fill:"forwards"}).onfinish=()=>{
+      state.lines=sh.items.map(i=>({...i}));state.sheet=null;state.log.push("SHEET RELOADED.");document.body.classList.remove("receipt","printing");render();renderSheet();busy=false};
   }
 }
 /* N: the sheet is filed (page lifts away) or torn off (receipt drops); the machine comes back empty */
