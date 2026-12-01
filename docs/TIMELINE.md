@@ -26,5 +26,6 @@ Internal only. Not linked from the preview site or the hub. Every version stays 
 | `2a08fc0` | 30 Nov 2026 | Brick Studio reskinned to D52 and renamed Bricks (merged) |
 | `5c29b4d` | 30 Nov 2026 | Mosaic v0.1 built on the kit (merged) |
 | `0e3e566` | 30 Nov 2026 | Pookie Memo as a website, D52 Paper/Ink (merged) |
+| `ef12d3f` | 1 Dec 2026 | Design system page at `/ds/` (tokens, type, every component, patterns, machines, paper); tools index trimmed to the four tools |
 
 Add a row whenever something meaningful lands.
