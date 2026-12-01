@@ -35,7 +35,7 @@ header{position:fixed;left:40px;right:24px;top:36px;display:flex;align-items:cen
 .chip{background:var(--accent);color:#111210;font:700 16px/1.2 var(--sans);letter-spacing:-.03em;padding:2px 6px}
 header .sp{flex:1}
 .caption{position:fixed;left:40px;bottom:16px;z-index:4}
-.hint{position:fixed;right:24px;bottom:16px;z-index:4;text-align:right}
+.hint{position:fixed;top:92px;left:calc(24px + (100vw - 24px) / 2);z-index:4;text-align:center;white-space:nowrap}
 
 /* mode switch: recessed track, ridged knob with the mode icon, no text */
 .sw{width:92px;height:44px;border-radius:10px;background:linear-gradient(#2A2927,#1C1B19);box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.6);position:relative;cursor:pointer;border:0;flex:none}
@@ -58,13 +58,13 @@ body[data-mode="type"] #typewriter, body[data-mode="cli"] #computer{display:bloc
    bars that strike, a grained rubber platen with knurled knobs, ball-topped return lever, paper bail and scale,
    glossy body with a floor shadow. The artwork is our own (blue Working Order machine); only the mechanisms are shared.
    Mechanism: letters are struck at the centre; the carriage (platen + paper) moves left one character per key. */
-#typewriter{--tb:#8FB0CC;--tb-hi:#B9D0E3;--tb-lo:#5F82A3;--tb-deep:#47657F;--gloss:.55;--chrome-hi:#FBFCFD;--chrome:#C3C9CF;--chrome-lo:#7B838B;width:760px;position:relative}
+#typewriter{--pw:clamp(190px,calc(100vh - 632px),330px);--tb:#8FB0CC;--tb-hi:#B9D0E3;--tb-lo:#5F82A3;--tb-deep:#47657F;--gloss:.55;--chrome-hi:#FBFCFD;--chrome:#C3C9CF;--chrome-lo:#7B838B;width:760px;position:relative}
 #typewriter[data-finish="orange"]{--tb:#E2642A;--tb-hi:#FFA266;--tb-lo:#B8441A;--tb-deep:#7E2C0D;--gloss:.85}
 #typewriter::after{content:"";position:absolute;left:4%;right:4%;bottom:-34px;height:70px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,.18) 60%,transparent);z-index:-1;filter:blur(6px)} /* floor shadow */
 .tw-car{position:relative;z-index:2;transition:transform .07s linear}
 .tw-car.ret{transition:transform .42s cubic-bezier(.3,.7,.25,1)}
-.tw-paperwrap{position:relative;height:330px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:-30px;z-index:1;clip-path:inset(0 -600px 0 -600px)}
-.tw-paper{width:450px;min-height:300px;background:#F7F1E4;background-image:radial-gradient(rgba(120,100,60,.06) 1px,transparent 1px);background-size:5px 5px;
+.tw-paperwrap{position:relative;height:var(--pw);display:flex;justify-content:center;align-items:flex-end;margin-bottom:-30px;z-index:1;clip-path:inset(0 -600px 0 -600px)}
+.tw-paper{width:450px;min-height:calc(var(--pw) - 30px);background:#F7F1E4;background-image:radial-gradient(rgba(120,100,60,.06) 1px,transparent 1px);background-size:5px 5px;
   border-top-left-radius:46px 22px;box-shadow:0 -2px 10px rgba(0,0,0,.08),inset 0 -40px 30px -30px rgba(70,55,30,.28);padding:26px 30px 44px;font:400 17px/1.55 var(--type);color:#2A2722;
   transition:transform .25s cubic-bezier(.22,1,.36,1)}
 .tw-paper .head{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #2A2722;padding-bottom:3px;margin-bottom:14px}
@@ -284,7 +284,9 @@ body.printing .wbhint{opacity:0}
 .slide{transition:transform .7s cubic-bezier(.65,0,.35,1);transform:translateX(calc(var(--room) * -100vw))}
 .room{position:fixed;inset:24px 0 0 24px;transition:transform .7s cubic-bezier(.65,0,.35,1)}
 #calRoom{transform:translateX(calc((-1 - var(--room)) * 100vw));display:grid;justify-items:center;align-items:start;padding-top:92px;overflow:hidden}
-.rooms-nav{display:flex}.rooms-nav .tray+.tray{border-left:0}
+.rooms-nav{display:flex;position:fixed;top:36px;left:calc(24px + (100vw - 24px) / 2);transform:translateX(-50%);z-index:5;background:var(--bg)}
+.rooms-nav .tray+.tray{border-left:0}
+.rooms-nav .tray{width:auto;padding:0 16px;display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .tray[aria-current="true"]{background:var(--fg);color:var(--bg)}
 .caption2{position:absolute;left:16px;bottom:16px}
 
@@ -408,6 +410,10 @@ body[data-mode="cli"] .flr::after{background:radial-gradient(circle at 0 0,rgba(
 .v-body .one{animation:in .35s cubic-bezier(.22,1,.36,1)}
 .viewer .ln{cursor:default}
 .vs .pg,.vs .rcpt{box-shadow:0 30px 50px -24px rgba(0,0,0,.5)}
+@media (max-width:1180px){header>.label{display:none}}
+.hint.slide{transform:translateX(calc(-50% - var(--room) * 100vw))}
+.rooms-nav .tray .n{position:static;min-width:18px;height:18px;line-height:18px;margin-left:2px}
+.rooms-nav .tray[aria-current="true"] .n{background:var(--bg);color:var(--fg)}
 </style>
 
 </head>
@@ -418,9 +424,9 @@ body[data-mode="cli"] .flr::after{background:radial-gradient(circle at 0 0,rgba(
   <span class="label" id="modeLabel">Typewriter</span>
   <span class="finishes" id="finishes" aria-label="Typewriter finish"><button data-f="orange" aria-label="Orange finish" style="--c:#E2642A"></button><button data-f="blue" aria-label="Blue finish" style="--c:#8FB0CC"></button></span>
   <nav class="rooms-nav" aria-label="Rooms">
-  <button class="tray" id="calBtn" aria-label="Calendar" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="n" id="calN"></span></button>
-  <button class="tray" id="macBtn" aria-label="Machine" aria-current="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M7 9V4h10v5M7 13h1M11 13h2M16 13h1M8 17h8"/></svg></button>
-  <button class="tray" id="binBtn" aria-label="Bin" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span class="n" id="binN"></span></button>
+  <button class="tray" id="calBtn" aria-label="Calendar" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span><span class="n" id="calN"></span></button>
+  <button class="tray" id="macBtn" aria-label="Machine" aria-current="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M7 9V4h10v5M7 13h1M11 13h2M16 13h1M8 17h8"/></svg><span>Machine</span></button>
+  <button class="tray" id="binBtn" aria-label="Bin" aria-current="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Bin</span><span class="n" id="binN"></span></button>
   </nav>
   <button class="snd" id="snd" aria-label="Sound on or off"><svg class="on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><svg class="off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
   <button class="sw" id="sw" aria-label="Switch machine: typewriter or computer">
@@ -753,7 +759,7 @@ function fileToBin(){
         b.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${(tx-cx)*.5}px,${Math.min(ty,cy)-cy-140}px) rotate(200deg)`,offset:.5},{transform:`translate(${tx-cx}px,${ty-cy}px) rotate(380deg)`}],
           {duration:D(620),easing:"cubic-bezier(.45,0,.55,1)",fill:"forwards"}).onfinish=()=>{
             b.remove();store.bin.unshift(rec);updateTrays();renderBin(true);play("thump");
-            setTimeout(()=>{go(0);setTimeout(()=>{if(tw){const p=$("paper");p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")}busy=false},D(720))},D(800))}}
+            setTimeout(()=>{go(0);setTimeout(()=>{if(tw){const p=$("paper");p.style.visibility="";p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")}busy=false},D(720))},D(800))}}
   },D(760));
 }
 /* the bin room */
@@ -797,7 +803,7 @@ function fileToCalendar(){
     c.animate([{transform:"scale(.94)"},{transform:`translate(${dx}px,${dy}px) scale(${k}) rotate(-8deg)`}],{duration:D(620),easing:"cubic-bezier(.55,0,.3,1)",fill:"forwards"}).onfinish=()=>{
       c.remove();store.cal.push(rec);updateTrays();renderCal();play("stamp");
       const nc=document.querySelector(`#pad [data-day="${rec.date}"]`);nc&&nc.classList.add("landed");
-      setTimeout(()=>{go(0);setTimeout(()=>{if(tw){const p=$("paper");p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")}busy=false},D(720))},D(900));
+      setTimeout(()=>{go(0);setTimeout(()=>{if(tw){const p=$("paper");p.style.visibility="";p.classList.remove("rollin");void p.offsetWidth;p.classList.add("rollin");play("twPull")}busy=false},D(720))},D(900));
     }},D(760));
 }
 $("fileBtn").onclick=()=>fileSheet("cal");$("discard").onclick=()=>fileSheet("bin");
