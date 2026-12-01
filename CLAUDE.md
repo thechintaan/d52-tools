@@ -22,6 +22,7 @@ This repo holds all D52 side tools: one shared design system and kit, many small
 - `packages/ui` — D52 components (Button, Chip/ChipGroup, Switch/SwitchRow, Card, Note, Select, Ruler, icons). Tokens only.
 - `packages/kit` — shared experience: `GeneratorShell`, `useProject` (undo, autosave, Save/Open), `saveFile`, `readImage`, `useCamera`, `useHotkeys`, `useTheme`.
 - `apps/<tool>` — each tool: its cards, renderer and download formats only. `apps/demo` is Tool 00, the kit's reference.
+- `apps/ds` — the design-system page (`/ds/` on the preview): every token and component, live. Update it when the kit changes.
 - `apps/hub` — the tools index for the preview site.
 
 ## Commands
