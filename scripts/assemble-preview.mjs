@@ -21,4 +21,7 @@ cpSync("apps/memo", "preview/memo", { recursive: true, filter: f => !/(package\.
 mkdirSync("preview/order", { recursive: true });
 cpSync("docs/mock/working-order-devices.html", "preview/order/index.html");
 cpSync("docs/mock/fonts", "preview/order/fonts", { recursive: true });
+mkdirSync("preview/floppies", { recursive: true });
+cpSync("docs/mock/floppies.html", "preview/floppies/index.html");
+cpSync("docs/mock/fonts", "preview/floppies/fonts", { recursive: true });
 console.log("preview/ assembled");

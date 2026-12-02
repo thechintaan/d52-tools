@@ -29,6 +29,11 @@
       "source": "/ds",
       "destination": "/ds/",
       "permanent": false
+    },
+    {
+      "source": "/floppies",
+      "destination": "/floppies/",
+      "permanent": false
     }
   ]
 }
