@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D52 Builds — bands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Serif:ital@0;1&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Special Elite";src:url("fonts/special-elite-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Departure Mono";src:url("fonts/departure-mono-regular.woff2") format("woff2")}
+:root{--bg:#F1EFE9;--line:rgba(17,18,16,.18);--mono:"JetBrains Mono",monospace;--sans:"Inter",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg) radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px;font-family:var(--sans);overflow-x:hidden}
+.band{position:relative;height:min(78vh,620px);min-height:440px;border-top:1px solid var(--line);overflow:hidden;cursor:pointer}
+.band:last-child{border-bottom:1px solid var(--line)}
+.stripes{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none}
+.stripes i{flex:1;position:relative;background:var(--c);transform:scaleX(0);transform-origin:0 50%;transition:transform .55s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--k) * 45ms)}
+.band.on .stripes i{transform:scaleX(1)}
+.stripes i::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.26) 0 1.6px,transparent 1.9px) 0 0/7px 7px;
+  -webkit-mask:linear-gradient(transparent 15%,#000);mask:linear-gradient(transparent 15%,#000);mix-blend-mode:multiply}
+.dock{position:absolute;left:max(6vw,24px);top:50%;width:clamp(200px,24vw,300px);transform:translateY(-50%);z-index:3}
+.dock .stage{padding:0}
+.world{position:absolute;inset:0;z-index:2;pointer-events:none}
+.obj{position:absolute;left:0;top:0;will-change:transform;opacity:0}
+@media (max-width:700px){.dock{left:50%;top:24%;width:280px;transform:translate(-50%,-50%) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.stripes i{transition:none}}
+.tile{width:var(--s);height:var(--s);border-radius:4px;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 6px 10px -4px rgba(0,0,0,.45);display:grid;place-items:center}
+.tile::after{content:"";width:58%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.4)}
+.stud{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 3px 5px -2px rgba(0,0,0,.5)}
+.stamp{position:absolute;width:var(--w);height:calc(var(--w) * 1.25);background:#FBF6EA;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));
+  -webkit-mask:radial-gradient(circle,#000 62%,transparent 66%) -4px -4px/10px 10px,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;
+  mask:radial-gradient(circle,#000 62%,transparent 66%) -4px -4px/10px 10px,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat}
+.stamp div{position:absolute;inset:9%;background:var(--g);display:grid;place-items:end center;font:400 italic 15px "Instrument Serif",serif;color:#fff;padding-bottom:8%}
+.postmark{width:150px;aspect-ratio:1;border-radius:50%;border:3px solid rgba(122,30,58,.75);display:grid;place-items:center;text-align:center;font:500 12px/1.4 var(--mono);letter-spacing:.14em;color:rgba(122,30,58,.85);text-transform:uppercase}
+.receipt{width:300px;background:#F7F3E8;color:#1F1E1D;font:400 15px/1.6 "Departure Mono",monospace;text-transform:uppercase;padding:18px 34px 22px;box-shadow:0 16px 26px -12px rgba(0,0,0,.55);
+  background-image:radial-gradient(circle,#111210 2.6px,transparent 3px),radial-gradient(circle,#111210 2.6px,transparent 3px);background-size:22px 22px,22px 22px;background-position:-3px 6px,calc(100% + 3px) 6px;background-repeat:repeat-y}
+.receipt .d{color:#6E6A60}.receipt s{text-decoration-color:#C83B2B;text-decoration-thickness:2px;color:#8A8478}
+.card{width:270px;background:#FBF8EF;padding:16px 20px 20px;box-shadow:0 14px 24px -12px rgba(0,0,0,.5);border-top:3px solid #C4362B;
+  background-image:repeating-linear-gradient(transparent 0 25px,rgba(64,120,180,.3) 25px 26px);background-position:0 44px}
+.card div{font:400 16px/26px "Special Elite",monospace;color:#1E1C18}
+.card b{font:800 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:8px;line-height:18px}
+.filed{font:800 26px/1 var(--sans);letter-spacing:.16em;color:#C4362B;border:3px solid #C4362B;padding:8px 14px}
+/* ================= the disk: one shell, shared by every tool ================= */
+.stage{perspective:1100px;display:grid;place-items:center;padding:14px 0 22px}
+.disk{--shell:#2B2C2F;--shell-hi:#45474C;--shell-lo:#17181A;--rx:0deg;--ry:0deg;--lift:0px;
+  position:relative;width:min(100%,320px);aspect-ratio:90/94;transform-style:preserve-3d;
+  transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--lift));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.disk.live{transition:transform .08s linear}
+.disk::after{content:"";position:absolute;left:6%;right:6%;bottom:-9%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.38),transparent);filter:blur(6px);
+  transform:translateZ(-40px) translateY(calc(var(--lift) * .4));z-index:-1}
+.shell{position:absolute;inset:0;border-radius:3.2% 0 3.2% 3.2%;clip-path:polygon(0 0,94.5% 0,100% 5.3%,100% 100%,0 100%);
+  background:linear-gradient(160deg,var(--shell-hi),var(--shell) 38%,var(--shell-lo));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.35),inset 2px 0 0 rgba(255,255,255,.06)}
+.shell::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+/* moulded details */
+.recess{position:absolute;left:7%;right:7%;bottom:3.5%;height:58%;border-radius:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.1)}
+.wp{position:absolute;width:6.5%;aspect-ratio:1;bottom:4%;border-radius:1px;background:#0B0B0C;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.wp.l{left:2.6%}.wp.r{right:2.6%}
+.wp.l::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(var(--shell-hi),var(--shell))}
+.arrow{position:absolute;left:4%;top:3.4%;width:5%;opacity:.5}
+/* metal shutter */
+.shutter{position:absolute;top:0;left:22%;width:56%;height:34%;transition:transform .45s cubic-bezier(.3,.7,.2,1);
+  background:linear-gradient(90deg,#9EA4AB,#E7EAEE 18%,#BFC4CA 40%,#F2F4F6 60%,#AAB0B7 85%,#8E949B);border-radius:0 0 2px 2px;
+  box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.25)}
+.shutter::before{content:"";position:absolute;left:58%;top:13%;width:16%;height:66%;background:#151517;border-radius:1px;box-shadow:inset 0 2px 3px #000}  /* window */
+.shutter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px)}
+.media{position:absolute;top:4.5%;left:48.6%;width:9%;height:22%;background:radial-gradient(circle at 50% 60%,#6B4A2E,#3B2716);opacity:0;transition:opacity .2s}  /* the brown disk seen through the window */
+.disk:hover .shutter,.disk.open .shutter{transform:translateX(-30%)}
+.disk:hover .media,.disk.open .media{opacity:1}
+.hub{position:absolute;left:50%;bottom:-100%;}
+/* gloss sweeps across as it tilts */
+.gloss{position:absolute;inset:0;clip-path:polygon(0 0,94.5% 0,100% 5.3%,100% 100%,0 100%);pointer-events:none;
+  background:linear-gradient(calc(115deg + var(--ry) * 2),transparent 30%,rgba(255,255,255,.16) 45%,transparent 58%);mix-blend-mode:screen}
+/* the label sticker: each maker prints their own */
+.sticker{position:absolute;left:8.5%;right:8.5%;bottom:5%;height:55%;border-radius:2px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.25);transform:translateZ(1px)}
+.sticker::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.16),transparent 40%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='1.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.series{position:absolute;right:8.5%;top:37.2%;font:500 7.5px/1 var(--mono);letter-spacing:.12em;color:rgba(255,255,255,.55);transform:translateZ(1px)}
+
+/* ---------- 01 Mosaic — "Chromatic Bricks" — a 1980s graphics-software house ---------- */
+.mosaic{--shell:#1C1C1E;--shell-hi:#38383C;--shell-lo:#0C0C0D}
+.mosaic .sticker{background:#0E0E10;color:#F4F1EA;padding:7% 8% 6%;display:flex;flex-direction:column}
+.mo-bars{display:flex;flex-direction:column;gap:2px;margin:0 -9%}
+.mo-bars i{height:5px;background:var(--c)}
+.mo-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:7%}
+.mo-name{font:700 25px/1 "Silkscreen",monospace;letter-spacing:.02em}
+.mo-maker{font:400 7px/1.3 "Silkscreen",monospace;text-align:right;color:#B9B6AE}
+.mo-pix{margin-top:auto;display:grid;grid-template-columns:repeat(24,1fr);gap:1px}
+.mo-pix i{aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
+.mo-foot{display:flex;justify-content:space-between;margin-top:6%;font:400 7px "Silkscreen",monospace;color:#B9B6AE}
+
+/* ---------- 02 Bricks — "Studworks" — a toy company ---------- */
+.bricks{--shell:#1F57C8;--shell-hi:#4C82EA;--shell-lo:#123A8C}
+.bricks .series{color:rgba(255,255,255,.7)}
+.bricks .sticker{background:#FFD21F;color:#141414}
+.br-band{background:#E2231A;height:34%;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:relative}
+.br-band::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:radial-gradient(circle at 6px 0,#E2231A 5px,transparent 5.5px) 0 0/14px 6px repeat-x}
+.br-logo{font:400 24px/1 "Bowlby One",sans-serif;color:#FFD21F;letter-spacing:.01em;text-shadow:0 2px 0 #8F110C,0 -1px 0 #fff4}
+.br-maker{font:800 7px/1.15 var(--sans);color:#fff;text-transform:uppercase;letter-spacing:.06em;text-align:right}
+.br-body{display:flex;gap:7%;padding:9% 7% 0;align-items:flex-end}
+.br-studs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:44%}
+.br-studs i{aspect-ratio:1;border-radius:3px;background:var(--c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22);display:grid;place-items:center}
+.br-studs i::after{content:"";width:58%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 1px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.br-copy{font:800 8px/1.3 var(--sans);text-transform:uppercase;flex:1;padding-right:22%}
+.br-copy b{display:block;font:400 15px/1 "Bowlby One",sans-serif;text-transform:none;margin-bottom:5px}
+.br-badge{position:absolute;right:5%;bottom:6%;width:19%;aspect-ratio:1;border-radius:50%;background:#E2231A;color:#fff;display:grid;place-items:center;text-align:center;font:800 6.5px/1.1 var(--sans);text-transform:uppercase;transform:rotate(-12deg);box-shadow:0 0 0 2px #FFD21F,0 0 0 3px #E2231A}
+
+/* ---------- 03 Pookie Memo — "Pookie Post" — a stationery & post office ---------- */
+.memo{--shell:#F2B8C6;--shell-hi:#FBD8E1;--shell-lo:#D9899D}
+.memo .series{color:rgba(120,30,55,.6)}
+.memo .shell{background:linear-gradient(160deg,rgba(255,226,234,.95),rgba(242,184,198,.92) 40%,rgba(214,132,154,.95))}
+.memo .sticker{background:#FBF6EA;color:#7A1E3A;padding:7%;}
+.me-perf{position:absolute;inset:4%;border:2px dotted rgba(122,30,58,.35);border-radius:2px}
+.me-name{font:400 italic 30px/0.92 "Instrument Serif",serif;letter-spacing:-.01em;position:relative}
+.me-maker{font:500 6.8px/1.3 var(--mono);letter-spacing:.12em;max-width:58%;text-transform:uppercase;margin-top:5px;position:relative;color:#9C4A63}
+.me-stamp{position:absolute;right:9%;top:11%;width:23%;aspect-ratio:4/5;background:#E8F0E6;padding:5%;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 64%,transparent 66%) -2.5px -2.5px/7px 7px,linear-gradient(#000,#000) 3px 3px/calc(100% - 6px) calc(100% - 6px) no-repeat;
+  mask:radial-gradient(circle,#000 64%,transparent 66%) -2.5px -2.5px/7px 7px,linear-gradient(#000,#000) 3px 3px/calc(100% - 6px) calc(100% - 6px) no-repeat;transform:rotate(6deg)}
+.me-stamp div{width:100%;height:100%;background:linear-gradient(#F3A3B5 0 45%,#86B78F 45% 70%,#3F7D59 70%);display:grid;place-items:end center;font:400 italic 9px "Instrument Serif",serif;color:#fff;padding-bottom:6%}
+.me-post{position:absolute;right:30%;top:52%;width:24%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(122,30,58,.55);display:grid;place-items:center;text-align:center;
+  font:500 5.5px/1.3 var(--mono);letter-spacing:.1em;color:rgba(122,30,58,.7);text-transform:uppercase;transform:rotate(-14deg)}
+.me-post::before,.me-post::after{content:"";position:absolute;left:100%;width:70%;height:1.5px;background:repeating-linear-gradient(90deg,rgba(122,30,58,.5) 0 10px,transparent 10px 13px)}
+.me-post::before{top:40%}.me-post::after{top:58%}
+.me-foot{position:absolute;left:7%;right:7%;bottom:8%;display:flex;justify-content:space-between;font:500 6.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#9C4A63}
+
+/* ---------- 04 Working Order — "Working Order Business Machines" — office equipment ---------- */
+.order{--shell:#E7E0CF;--shell-hi:#F6F1E4;--shell-lo:#C8BFA8}
+.order .series{color:rgba(60,50,30,.55)}
+.order .arrow{filter:invert(1)}
+.order .sticker{background:#FBF8EF;color:#1E1C18}
+.wo-ribbon{height:16%;display:flex}
+.wo-ribbon i{flex:1}.wo-ribbon i:first-child{background:#1E1C18}.wo-ribbon i:last-child{background:#C4362B}
+.wo-head{display:flex;justify-content:space-between;align-items:flex-start;padding:5% 7% 3%}
+.wo-mark{font:800 8px/1.15 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.wo-mark small{display:block;font:500 6px var(--mono);letter-spacing:.1em;color:#7A7262;margin-top:2px}
+.wo-model{font:400 6.5px/1.3 var(--mono);text-align:right;color:#7A7262;text-transform:uppercase;letter-spacing:.08em}
+.wo-card{margin:0 7%;border-top:1.5px solid #C4362B;background:repeating-linear-gradient(transparent 0 12px,rgba(64,120,180,.28) 12px 13px);padding-top:2px}
+.wo-card div{font:400 10px/13px "Special Elite",monospace;white-space:nowrap}
+.wo-card div b{font-weight:400;color:#9A917F;margin-right:6px}
+.wo-card .done{text-decoration:line-through;text-decoration-color:#C4362B;text-decoration-thickness:1.5px;color:#7A7262}
+.wo-name{position:absolute;left:7%;bottom:6%;font:400 15px/1 "Special Elite",monospace;letter-spacing:.02em}
+.wo-stamp{position:absolute;right:6%;bottom:6%;font:800 7px/1 var(--sans);letter-spacing:.14em;color:#C4362B;border:1.5px solid #C4362B;padding:3px 5px;transform:rotate(-8deg);opacity:.85}
+
+@media (prefers-reduced-motion:reduce){.disk,.shutter{transition:none}}
+
+</style>
+</head>
+<body>
+<section class="band" data-tool="mosaic" aria-label="mosaic"><div class="stripes"></div><div class="world"></div><div class="dock"><div class="stage"><div class="disk mosaic">
+    <div class="shell"></div><div class="recess"></div><span class="wp l"></span><span class="wp r"></span>
+    <svg class="arrow" viewBox="0 0 10 10"><path d="M1 5h7M5 2l3 3-3 3" stroke="#fff" fill="none" stroke-width="1.3"/></svg>
+    <div class="media"></div><div class="shutter"></div><span class="series">D52 · 01</span>
+    <div class="sticker">
+      <div class="mo-bars"><i style="--c:#E2231A"></i><i style="--c:#F7941D"></i><i style="--c:#FFD21F"></i><i style="--c:#3DAE49"></i><i style="--c:#1F57C8"></i></div>
+      <div class="mo-head"><span class="mo-name">MOSAIC</span><span class="mo-maker">CHROMATIC<br>BRICKS CO.</span></div>
+      <div class="mo-pix" id="moPix"></div>
+      <div class="mo-foot"><span>V0.1 · 64×48</span><span>3,072 BRICKS</span></div>
+    </div><div class="gloss"></div></div></div></div></section>
+<section class="band" data-tool="bricks" aria-label="bricks"><div class="stripes"></div><div class="world"></div><div class="dock"><div class="stage"><div class="disk bricks">
+    <div class="shell"></div><div class="recess"></div><span class="wp l"></span><span class="wp r"></span>
+    <svg class="arrow" viewBox="0 0 10 10"><path d="M1 5h7M5 2l3 3-3 3" stroke="#fff" fill="none" stroke-width="1.3"/></svg>
+    <div class="media"></div><div class="shutter"></div><span class="series">D52 · 02</span>
+    <div class="sticker">
+      <div class="br-band"><span class="br-logo">Bricks</span><span class="br-maker">Studworks<br>Toy Co.</span></div>
+      <div class="br-body"><div class="br-studs" id="brStuds"></div><div class="br-copy"><b>Build it flat.</b>Layers · groups<br>parts list<br>8×8 → 48×48</div></div>
+      <div class="br-badge">Ages<br>8 to<br>108</div>
+    </div><div class="gloss"></div></div></div></div></section>
+<section class="band" data-tool="memo" aria-label="memo"><div class="stripes"></div><div class="world"></div><div class="dock"><div class="stage"><div class="disk memo">
+    <div class="shell"></div><div class="recess"></div><span class="wp l"></span><span class="wp r"></span>
+    <svg class="arrow" viewBox="0 0 10 10"><path d="M1 5h7M5 2l3 3-3 3" stroke="#7A1E3A" fill="none" stroke-width="1.3"/></svg>
+    <div class="media"></div><div class="shutter"></div><span class="series">D52 · 03</span>
+    <div class="sticker"><div class="me-perf"></div>
+      <div class="me-name">Pookie<br>Memo</div><div class="me-maker">Pookie Post<br>&amp; Stationery</div>
+      <div class="me-stamp"><div>wanders</div></div>
+      <div class="me-post">Pookie<br>Post<br>· 2026 ·</div>
+      <div class="me-foot"><span>Punch · Pin · Keep</span><span>No. 03</span></div>
+    </div><div class="gloss"></div></div></div></div></section>
+<section class="band" data-tool="order" aria-label="order"><div class="stripes"></div><div class="world"></div><div class="dock"><div class="stage"><div class="disk order">
+    <div class="shell"></div><div class="recess"></div><span class="wp l"></span><span class="wp r"></span>
+    <svg class="arrow" viewBox="0 0 10 10"><path d="M1 5h7M5 2l3 3-3 3" stroke="#000" fill="none" stroke-width="1.3"/></svg>
+    <div class="media"></div><div class="shutter"></div><span class="series">D52 · 04</span>
+    <div class="sticker">
+      <div class="wo-ribbon"><i></i><i></i></div>
+      <div class="wo-head"><span class="wo-mark">Working Order<small>Business Machines</small></span><span class="wo-model">System disk<br>Model 04</span></div>
+      <div class="wo-card"><div class="done"><b>01</b>ship the build</div><div><b>02</b>file today's sheet</div><div><b>03</b>call the printer</div></div>
+      <span class="wo-stamp">FILED</span>
+    </div><div class="gloss"></div></div></div></div></section>
+<script>
+/* a tiny pixel sunset for the Mosaic label, in real brick colours */
+(()=>{const el=document.getElementById("moPix"),W=24,H=8;const sky=["#3A2F6B","#5B3C7E","#9C4A7A","#D8607A","#F2925A","#F7B95C","#FCE7A4","#FCE7A4"];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let c=sky[y];const sun=Math.hypot(x-15.5,y-6)<2.6;if(sun)c="#FFF3C4";
+  const hill=y>=7-Math.round(2.2*Math.max(0,1-Math.abs(x-8)/6))||y>=7-Math.round(1.6*Math.max(0,1-Math.abs(x-20)/5));if(hill&&y>=5)c="#3A1F2E";
+  const i=document.createElement("i");i.style.setProperty("--c",c);el.append(i)}})();
+/* Bricks label: a little stud plate */
+(()=>{const el=document.getElementById("brStuds"),P=["#E2231A","#1F57C8","#3DAE49","#F7941D","#FFFFFF","#E2231A","#1F57C8","#F7941D","#E2231A","#3DAE49","#1F57C8","#FFFFFF","#3DAE49","#FFFFFF","#F7941D","#1F57C8","#E2231A","#3DAE49"];
+ P.forEach(c=>{const i=document.createElement("i");i.style.setProperty("--c",c);el.append(i)})})();
+/* ---------- bands: hover (or tap, or scroll into view on phones) ejects the tool's world from its disk ---------- */
+const STRIPES={
+  mosaic:["#E2231A","#F7941D","#FFD21F","#3DAE49","#1F57C8"],
+  bricks:["#C81E16","#E2231A","#FFD21F","#F5C400","#1F57C8"],
+  memo:["#F9D3DC","#F2B8C6","#EBA4B7","#DE8CA3","#CF7590"],
+  order:["#F3EEE2","#E7E0CF","#D9D0BA","#1E1C18","#C4362B"]};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el=(cls,css,html)=>{const e=document.createElement("div");e.className="obj "+cls;if(css)e.style.cssText=css;if(html)e.innerHTML=html;return e};
+/* each builder returns [{node, x, y, r}] with targets in px from the world's centre-right point */
+const BUILD={
+  bricks(W,H){const P=["..XXX...XXX..",".XXXXX.XXXXX.","XXXXXXXXXXXXX","XXXXXXXXXXXXX","XXXXXXXXXXXXX",".XXXXXXXXXXX.","..XXXXXXXXX..","...XXXXXXX...","....XXXXX....",".....XXX.....","......X......"];
+    const C=["#E2231A","#1F57C8","#FFFFFF","#F7941D","#3DAE49","#FFD21F"],s=Math.min(H*.06,W*.058,40),g=s*1.1,out=[];let n=0;
+    P.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=="X")return;const c=C[(x*7+y*3+n++)%C.length];
+      out.push({node:el("tile",`--s:${s}px;--c:${c}`),x:(x-6)*g,y:(y-5)*g,r:0})}));return out},
+  mosaic(W,H){const cols=30,rows=16,s=Math.min(H*.034,W*.029,22),g=s*1.08,out=[];
+    const sky=["#2E2660","#3A2F6B","#4B3577","#5B3C7E","#7A4380","#9C4A7A","#BA5478","#D8607A","#E8766E","#F2925A","#F5A85A","#F7B95C","#F9CF7A","#FCE7A4","#FCE7A4","#FCE7A4"];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let c=sky[y];if(Math.hypot(x-19,y-12.5)<4.2)c="#FFF3C4";
+      const h1=rows-1-Math.round(6*Math.max(0,1-Math.abs(x-9)/9)),h2=rows-1-Math.round(4.5*Math.max(0,1-Math.abs(x-25)/7));if(y>=Math.min(h1,h2)&&y>=8)c=y%2?"#3A1F2E":"#2E1824";
+      out.push({node:el("stud",`--s:${s}px;--c:${c}`),x:(x-(cols-1)/2)*g,y:(y-(rows-1)/2)*g,r:0})}return out},
+  memo(W,H){const w=Math.min(H*.25,W*.22,150),G=["linear-gradient(#F3A3B5 0 45%,#86B78F 45% 70%,#3F7D59 70%)","linear-gradient(#A8D0E6 0 55%,#E9D8A6 55% 75%,#C9A86A 75%)","linear-gradient(#FFD6A5 0 40%,#F08A5D 40% 70%,#6B3A2E 70%)","linear-gradient(#CDB4DB 0 50%,#FFC8DD 50% 72%,#8E5572 72%)","linear-gradient(#BDE0FE 0 35%,#FFFFFF 35% 55%,#457B9D 55%)","linear-gradient(#E9EDC9 0 45%,#CCD5AE 45% 70%,#606C38 70%)"];
+    const T=["wanders","friends","die cast","sundays","beach","garden"],S=[[-1.55,-.55,-8],[-.5,-.75,5],[.6,-.5,-4],[-1.1,.55,7],[.05,.45,-6],[1.15,.6,4]];
+    const out=S.map(([x,y,r],i)=>({node:el("stamp",`--w:${w}px;--g:${G[i]}`,`<div>${T[i]}</div>`),x:x*w*1.05,y:y*w*1.15,r}));
+    out.push({node:el("postmark","",`Pookie<br>Post<br>· 2026 ·`),x:w*.55,y:w*.05,r:-14});return out},
+  order(W,H){const k=Math.min(1,H/560,W/640);return [
+    {node:el("receipt","",`<div>Working order · WO-1202-01</div><div class="d">Wed 2 Dec 2026 · 09:14</div><div class="d">------------------------</div><div>01 <s>Ship the build</s></div><div>02 File today's sheet</div><div>03 Call the printer</div><div class="d">------------------------</div><div>Items 03 · Done 01</div>`),x:-150*k,y:-20*k,r:-4,s:k},
+    {node:el("card","",`<b>Working Order · Business Machines</b><div>01 write the case file</div><div>02 pick a finish</div><div>03 buy oat milk</div>`),x:170*k,y:30*k,r:5,s:k},
+    {node:el("filed","","FILED"),x:40*k,y:120*k,r:-10,s:k}]}};
+
+document.querySelectorAll(".band").forEach(band=>{
+  const tool=band.dataset.tool,stripes=band.querySelector(".stripes"),world=band.querySelector(".world"),disk=band.querySelector(".disk");
+  STRIPES[tool].forEach((c,k)=>{const i=document.createElement("i");i.style.setProperty("--c",c);i.style.setProperty("--k",k);stripes.append(i)});
+  let items=[],on=false;
+  const layout=()=>{world.innerHTML="";const W=band.clientWidth,H=band.clientHeight;items=BUILD[tool](W,H);items.forEach(it=>world.append(it.node))};
+  const centre=()=>{const W=band.clientWidth,H=band.clientHeight,phone=W<700;return phone?{x:W/2,y:H*.66}:{x:Math.max(W*.64,W-(W*.36)),y:H/2}};
+  const origin=()=>{const b=band.getBoundingClientRect(),d=disk.getBoundingClientRect();return{x:d.left-b.left+d.width*.5,y:d.top-b.top+d.height*.16}};
+  function open(){if(on)return;on=true;band.classList.add("on");disk.classList.add("open");layout();
+    const o=origin(),c=centre(),n=items.length,stagger=Math.min(14,560/n);
+    items.forEach((it,i)=>{const w=it.node.offsetWidth,h=it.node.offsetHeight,s=it.s||1,tx=c.x+it.x-w/2,ty=c.y+it.y-h/2,ox=o.x-w/2,oy=o.y-h/2,mx=(ox+tx)/2,my=Math.min(oy,ty)-80-Math.random()*60;
+      const end=`translate(${tx}px,${ty}px) rotate(${it.r}deg) scale(${s})`;
+      if(reduce){it.node.style.transform=end;it.node.style.opacity=1;return}
+      it.node.animate([{transform:`translate(${ox}px,${oy}px) rotate(0deg) scale(.12)`,opacity:0},{transform:`translate(${mx}px,${my}px) rotate(${it.r*2+(i%2?14:-14)}deg) scale(${s*.8})`,opacity:1,offset:.55},{transform:end,opacity:1}],
+        {duration:720,delay:120+i*stagger,easing:"cubic-bezier(.2,.8,.25,1)",fill:"both"})})}
+  function close(){if(!on)return;on=false;band.classList.remove("on");disk.classList.remove("open");
+    const o=origin(),n=items.length;items.forEach((it,i)=>{const w=it.node.offsetWidth,h=it.node.offsetHeight;
+      it.node.getAnimations().forEach(a=>a.cancel());const cur=it.node.style.transform;
+      it.node.animate([{transform:getComputedStyle(it.node).transform,opacity:1},{transform:`translate(${o.x-w/2}px,${o.y-h/2}px) scale(.1)`,opacity:0}],{duration:reduce?1:320,delay:(n-i)*Math.min(4,200/n),easing:"cubic-bezier(.6,0,.8,.4)",fill:"forwards"})})}
+  const fine=matchMedia("(hover:hover)").matches;
+  if(fine){band.addEventListener("pointerenter",open);band.addEventListener("pointerleave",close)}
+  else new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?open():close()),{threshold:.6}).observe(band);
+  band.addEventListener("click",()=>on?close():open());
+  addEventListener("resize",()=>{if(on){on=false;open()}});
+});
+
+</script>
+</body>
+</html>
