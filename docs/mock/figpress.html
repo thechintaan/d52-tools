@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figpress — proof of concept</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--paper:#F1EFE9;--ink:#111210;--muted:#6E6B64;--line:#D6D2C8;--signal:#E8480C;--card:#FBFAF6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.mono{font:500 11px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font:800 20px/1 Inter;letter-spacing:-.03em}
+.tabs{display:flex;border:1px solid var(--line);overflow-x:auto;max-width:100%}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.tabs button+button{border-left:1px solid var(--line)}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(300px,1fr) 400px;min-height:calc(100vh - 62px)}
+.stage{display:grid;place-items:center;padding:24px;border-right:1px solid var(--line);position:relative;min-height:420px}
+.stage>.view{width:100%;display:none;place-items:center;gap:16px}
+.stage>.view.on{display:grid}
+#fig{width:min(320px,70vw);height:auto;filter:drop-shadow(0 18px 16px rgba(0,0,0,.18))}
+.panel{padding:18px 20px 40px;overflow:auto;max-height:calc(100vh - 62px)}
+.grp{padding:14px 0;border-bottom:1px solid var(--line)}
+.grp>.mono{color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);padding:7px 10px;cursor:pointer;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sw{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer;background:var(--c)}
+.sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:11px 16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btn.ghost{background:none;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+canvas.out{width:100%;max-width:440px;height:auto;box-shadow:0 20px 40px -24px rgba(0,0,0,.45);background:#fff}
+.circle-wrap{position:relative;width:min(440px,100%)}
+.circle-wrap canvas{display:block;width:100%}
+.circle-wrap.ring::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(241,239,233,.78);pointer-events:none}
+.stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:620px;padding:14px;background:repeating-conic-gradient(#e6e3da 0 25%,#f4f2ec 0 50%) 0 0/18px 18px}
+.stickers canvas{width:100%;height:auto}
+.chat{width:100%;max-width:340px;background:#E5DDD5;border-radius:14px;padding:14px;display:grid;gap:8px}
+.bubble{justify-self:start;background:#fff;padding:7px 11px;border-radius:9px;font-size:14px;max-width:80%}
+.bubble.me{justify-self:end;background:#D9FDD3}
+.chat img{width:120px;justify-self:end}
+.note{color:var(--muted);font-size:13px}
+.photo{position:relative;width:100%;max-width:420px}
+.photo img{width:100%;display:block;cursor:crosshair}
+.dot{position:absolute;width:18px;height:18px;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #000}
+.meter{font:500 11px "JetBrains Mono",monospace;color:var(--muted)}
+input[type=text]{font:inherit;padding:9px 10px;border:1px solid var(--line);background:var(--card);width:100%}
+@media (max-width:860px){main{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--line);min-height:auto;padding:18px 12px}.panel{max-height:none}#fig{width:min(240px,62vw)}.stickers{grid-template-columns:repeat(3,1fr)}header{flex-wrap:wrap;padding:12px}.tabs{width:100%;display:grid;grid-template-columns:repeat(6,1fr)}.tabs button{padding:10px 2px;font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Figpress</b><span class="mono">You, as a collectible · POC</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-v="build" aria-current="true">Build</button>
+    <button data-v="photo">Photo</button>
+    <button data-v="portrait">Portrait</button>
+    <button data-v="stickers">Stickers</button>
+    <button data-v="mono">Mono</button>
+    <button data-v="card">Card</button>
+  </nav>
+</header>
+<main>
+  <section class="stage">
+    <div class="view on" data-view="build"><div id="figHost"></div><div class="row"><button class="btn ghost" id="shuffle">Shuffle</button><button class="btn ghost" id="share">Copy link</button></div><div class="meter" id="buildMeter"></div></div>
+    <div class="view" data-view="photo">
+      <div class="photo" id="photoBox"><div class="note" style="padding:40px 0;text-align:center">Pick a photo. It stays on this device — nothing is uploaded.</div></div>
+      <div class="row"><label class="btn">Choose photo<input type="file" id="file" accept="image/*" hidden></label><button class="btn ghost" id="tapHair">Tap hair</button><button class="btn ghost" id="tapTop">Tap top</button></div>
+      <div class="note" id="photoNote"></div>
+    </div>
+    <div class="view" data-view="portrait"><div class="circle-wrap ring" id="pWrap"><canvas id="pCan" width="1080" height="1080"></canvas></div><div class="row"><button class="btn" data-dl="portrait">Download 1080 PNG</button><button class="btn ghost" id="ringT">Toggle circle crop</button></div></div>
+    <div class="view" data-view="stickers"><div class="stickers" id="stk"></div><div class="row"><button class="btn" data-dl="stickers">Download pack (.wastickers)</button><span class="meter" id="stkMeter"></span></div>
+      <div class="chat" id="chat"><div class="bubble">are we still on for tonight?</div><div class="bubble me">yes!! booked the table</div></div></div>
+    <div class="view" data-view="mono"><canvas class="out" id="mCan" width="1170" height="2532" style="max-width:260px"></canvas><div class="row"><button class="btn" data-dl="mono">Download phone wallpaper</button></div></div>
+    <div class="view" data-view="card"><canvas class="out" id="cCan" width="1080" height="1350" style="max-width:380px"></canvas><div class="row"><button class="btn" data-dl="card">Download card</button></div></div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+<script>
+/* ---------------- data ---------------- */
+const SKIN = { classic:"#F6C514", light:"#F3D2B3", tan:"#E0AC69", golden:"#C68642", brown:"#8D5524", deep:"#5C3A21" }
+const HAIRC = { black:"#1F1B18", brown:"#5A3A22", auburn:"#9A3F1F", blonde:"#E2B65B", grey:"#A3A19C", pink:"#E87FA8", blue:"#3E6FD3", white:"#F2F0EA" }
+const CLOTH = { ink:"#1C1C1E", white:"#F4F3EE", red:"#D7261E", orange:"#F07E1D", yellow:"#F6C514", lime:"#97C93D", green:"#2E8B4E", teal:"#159A9C", sky:"#6FB3E0", blue:"#1F57C8", navy:"#1E2A4A", purple:"#6B3FA0", pink:"#EE86B0", tan:"#D9BD8C", brown:"#6B4226", grey:"#8B8C8E" }
+const HAIR = ["none","short","side","long","bun","curly","cap","beanie","helmet"]
+const FACE = ["smile","grin","wink","laugh","wow","sad","angry","cool","sleepy","tongue","love","meh"]
+const PRINT = ["plain","sash","tie","hoodie","jacket","star","overalls"]
+const PROP = ["none","coffee","camera","brush","controller","bat","phone","laptop"]
+const GLASS = ["none","round","square"]
+const BEARD = ["none","stubble","full"]
+const DEF = { skin:"classic", hair:"side", hairC:"brown", face:"smile", glasses:"none", beard:"none", top:"blue", print:"jacket", accent:"white", legs:"navy", prop:"coffee", bg:"#F6C514", name:"Chintan", num:"07", fact:"Refines things until they feel right." }
+let S = { ...DEF }
+try { const h = location.hash.slice(1); if (h) S = { ...DEF, ...JSON.parse(decodeURIComponent(escape(atob(h)))) } } catch (e) {}
+
+/* ---------------- colour helpers ---------------- */
+const hex2 = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16))
+const toHex = a => "#" + a.map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("")
+const mix = (a,b,t) => toHex(hex2(a).map((v,i) => v + (hex2(b)[i]-v)*t))
+const shade = (c,t) => t < 0 ? mix(c,"#000000",-t) : mix(c,"#ffffff",t)
+const lum = c => { const [r,g,b] = hex2(c); return (0.299*r+0.587*g+0.114*b)/255 }
+const nearest = (rgb, pal) => Object.entries(pal).reduce((best,[k,v]) => { const d = hex2(v).reduce((s,x,i)=>s+(x-rgb[i])**2,0); return d < best[1] ? [k,d] : best }, [null,1e12])[0]
+
+/* ---------------- figure (original design, SVG) ---------------- */
+// opts: { gesture: rest|wave|cheer|head|point, crop: full|bust, mono: colour|null, blank: bool }
+function figure(st, o = {}) {
+  const mono = o.mono, M = c => mono ? mono : c
+  const skin = M(SKIN[st.skin]), hairC = M(HAIRC[st.hairC]), top = M(CLOTH[st.top]), acc = M(CLOTH[st.accent]), legs = M(CLOTH[st.legs])
+  const ink = mono ? shade(mono,-.55) : "#1E1B18"
+  const g = o.gesture || "rest"
+  const ang = { rest:[16,-16], wave:[16,-150], cheer:[150,-150], head:[16,-160], point:[16,-95] }[g]
+  const uid = "f" + Math.random().toString(36).slice(2,7)
+  const gl = (id,c) => `<linearGradient id="${uid}${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${shade(c,.18)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.16)}"/></linearGradient>`
+  const defs = `<defs>${gl("s",skin)}${gl("t",top)}${gl("l",legs)}${gl("h",hairC)}<clipPath id="${uid}tc"><path d="M94 98Q86 98 85 106L76 168Q75 178 85 178H155Q165 178 164 168L155 106Q154 98 146 98Z"/></clipPath></defs>`
+  const hand = c => `<ellipse cx="0" cy="76" rx="10.5" ry="11.5" fill="${c}"/><ellipse cx="-3" cy="72" rx="3.5" ry="2.5" fill="#fff" opacity=".25"/>`
+  const arm = (x, a, withProp) => `<g transform="translate(${x} 104) rotate(${a})"><rect x="-11" y="-6" width="22" height="66" rx="11" fill="url(#${uid}t)"/>${hand(skin)}${withProp ? prop(st.prop, mono, ink) : ""}</g>`
+  // torso prints
+  const P = {
+    plain: "",
+    sash: `<path d="M150 94L162 94L96 176L80 176Z" fill="${acc}"/><path d="M162 94L170 94L106 176L96 176Z" fill="${ink}" opacity=".85"/>`,
+    tie: `<path d="M106 94L120 112L134 94Z" fill="${acc}"/><path d="M117 108L123 108L127 150L120 160L113 150Z" fill="${mono ? shade(mono,-.3) : "#C8331F"}"/>`,
+    hoodie: `<path d="M98 94Q120 120 142 94" fill="none" stroke="${shade(top,-.25)}" stroke-width="5"/><path d="M112 104V132M128 104V132" stroke="${acc}" stroke-width="3" stroke-linecap="round"/><path d="M92 150H148L152 172H88Z" fill="${shade(top,-.12)}"/>`,
+    jacket: `<path d="M106 94L120 176L134 94Z" fill="${acc}"/><path d="M106 94L114 122L104 128L120 176L88 176L96 96Z" fill="${shade(top,-.1)}"/><path d="M134 94L126 122L136 128L120 176L152 176L144 96Z" fill="${shade(top,-.1)}"/>`,
+    star: `<path d="M136 110l3.5 7.2 7.9 1.1-5.7 5.6 1.3 7.9-7-3.7-7 3.7 1.3-7.9-5.7-5.6 7.9-1.1z" fill="${acc}"/>`,
+    overalls: `<path d="M96 132H144L150 176H90Z" fill="${legs}"/><path d="M98 94L104 134M142 94L136 134" stroke="${legs}" stroke-width="7"/><circle cx="104" cy="134" r="3" fill="${acc}"/><circle cx="136" cy="134" r="3" fill="${acc}"/>`,
+  }
+  const torso = `<path d="M94 98Q86 98 85 106L76 168Q75 178 85 178H155Q165 178 164 168L155 106Q154 98 146 98Z" fill="url(#${uid}t)"/><g clip-path="url(#${uid}tc)">${P[st.print] || ""}</g>`
+  const legsSvg = `<rect x="80" y="170" width="80" height="22" rx="10" fill="${shade(legs,-.08)}"/><rect x="82" y="180" width="36" height="90" rx="14" fill="url(#${uid}l)"/><rect x="122" y="180" width="36" height="90" rx="14" fill="url(#${uid}l)"/><rect x="78" y="258" width="42" height="20" rx="10" fill="${shade(legs,-.18)}"/><rect x="120" y="258" width="42" height="20" rx="10" fill="${shade(legs,-.18)}"/>`
+  const head = `<rect x="108" y="88" width="24" height="14" rx="4" fill="${shade(skin,-.12)}"/><rect x="74" y="10" width="92" height="84" rx="38" fill="url(#${uid}s)"/><ellipse cx="102" cy="28" rx="14" ry="7" fill="#fff" opacity=".22"/>`
+  const hairBack = st.hair === "long" ? `<path d="M78 100V48Q78 14 120 12Q162 14 162 48V100Q150 104 146 96L146 60H94L94 96Q90 104 78 100Z" fill="url(#${uid}h)"/>` : ""
+  const H = {
+    none: "",
+    short: `<path d="M80 54Q78 14 120 12Q162 14 160 54Q154 34 120 32Q88 34 80 54Z" fill="url(#${uid}h)"/>`,
+    side: `<path d="M79 60Q76 12 122 10Q164 12 161 52L151 40Q132 24 102 34Q88 42 79 60Z" fill="url(#${uid}h)"/>`,
+    long: `<path d="M80 56Q78 14 120 12Q162 14 160 56Q146 30 120 30Q94 30 80 56Z" fill="url(#${uid}h)"/>`,
+    bun: `<circle cx="120" cy="8" r="13" fill="${shade(hairC,-.08)}"/><path d="M80 54Q78 16 120 14Q162 16 160 54Q154 34 120 32Q88 34 80 54Z" fill="url(#${uid}h)"/>`,
+    curly: [[86,40],[94,26],[108,17],[124,15],[140,19],[152,30],[158,44],[100,30],[132,28]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="12" fill="${hairC}"/>`).join("") ,
+    cap: `<path d="M80 44Q80 10 120 10Q160 10 160 44Z" fill="${top}"/><ellipse cx="120" cy="44" rx="46" ry="7" fill="${shade(top,-.2)}"/><circle cx="120" cy="12" r="4" fill="${shade(top,-.25)}"/>`,
+    beanie: `<path d="M80 48Q80 4 120 4Q160 4 160 48Z" fill="${acc}"/><rect x="78" y="38" width="84" height="14" rx="5" fill="${shade(acc,-.14)}"/><circle cx="120" cy="2" r="9" fill="${shade(acc,-.06)}"/>`,
+    helmet: `<path fill-rule="evenodd" d="M74 98V40Q74 6 120 6Q166 6 166 40V98ZM92 36H148Q152 36 152 42V78Q152 84 146 84H94Q88 84 88 78V42Q88 36 92 36Z" fill="${hairC}"/><path d="M90 34H150" stroke="${shade(hairC,-.2)}" stroke-width="4"/>`,
+  }
+  const HX = s => s ? `<g transform="translate(120 52) scale(1.2 1.22) translate(-120 -52)">${s}</g>` : ""
+  const hairFront = HX(H[st.hair] || "")
+  const showStud = st.hair === "none"
+  // face
+  const e = (x,y,r=4.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>`
+  const arcEye = (x,y) => `<path d="M${x-6} ${y+2}Q${x} ${y-6} ${x+6} ${y+2}" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+  const line = d => `<path d="${d}" stroke="${ink}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
+  const heart = (x,y) => `<path transform="translate(${x} ${y}) scale(.55)" d="M0 6C-10-4-18 4-12 12L0 22L12 12C18 4 10-4 0 6Z" fill="${mono ? ink : "#E0313B"}"/>`
+  const E = 54, L = 106, R = 134
+  const F = {
+    smile: e(L,E)+e(R,E)+line("M104 68Q120 82 136 68"),
+    grin: e(L,E)+e(R,E)+`<path d="M101 66Q120 90 139 66Z" fill="${ink}"/><path d="M104 67H136L134 71H106Z" fill="#fff"/>`,
+    wink: e(L,E)+arcEye(R,E)+line("M104 68Q120 82 136 68"),
+    laugh: arcEye(L,E)+arcEye(R,E)+`<path d="M102 66Q120 92 138 66Z" fill="${ink}"/><path d="M112 78Q120 84 128 78" stroke="#E0607A" stroke-width="5" stroke-linecap="round"/>`,
+    wow: e(L,E-1,5.4)+e(R,E-1,5.4)+`<ellipse cx="120" cy="74" rx="7" ry="9" fill="${ink}"/>`+line("M98 40L112 42")+line("M128 42L142 40"),
+    sad: e(L,E+1)+e(R,E+1)+line("M106 78Q120 66 134 78")+line("M98 44L112 40")+line("M128 40L142 44"),
+    angry: e(L,E+2)+e(R,E+2)+line("M98 40L113 47")+line("M127 47L142 40")+line("M106 76Q120 70 134 76"),
+    cool: `<path d="M92 46H148V54Q148 62 138 62H128Q122 62 120 54Q118 62 112 62H102Q92 62 92 54Z" fill="${ink}"/>`+line("M108 72Q122 78 134 68"),
+    sleepy: line("M100 56H112")+line("M128 56H140")+`<circle cx="120" cy="74" r="4" fill="${ink}"/>`,
+    tongue: e(L,E)+arcEye(R,E)+line("M104 68Q120 80 136 68")+`<path d="M114 72Q114 84 121 84Q128 84 128 72Z" fill="#E0607A"/>`,
+    love: heart(L,E-5)+heart(R,E-5)+line("M104 68Q120 82 136 68"),
+    meh: e(L,E)+e(R,E)+line("M108 74H132"),
+  }
+  const face = o.blank ? "" : (F[st.face] || F.smile)
+  const glasses = o.blank || st.face === "cool" || st.glasses === "none" ? "" :
+    st.glasses === "round" ? `<g fill="none" stroke="${ink}" stroke-width="2.6"><circle cx="${L}" cy="${E}" r="10"/><circle cx="${R}" cy="${E}" r="10"/><path d="M116 ${E}H124"/></g>` :
+    `<g fill="none" stroke="${ink}" stroke-width="2.6"><rect x="${L-11}" y="${E-8}" width="22" height="16" rx="3"/><rect x="${R-11}" y="${E-8}" width="22" height="16" rx="3"/><path d="M117 ${E}H123"/></g>`
+  const beard = o.blank || st.beard === "none" ? "" : HX(`<path d="M84 62Q86 92 120 92Q154 92 156 62Q150 76 140 80Q120 70 100 80Q90 76 84 62Z" fill="${hairC}" opacity="${st.beard === "stubble" ? .35 : .95}"/>`)
+  // assemble
+  const leftArmProp = false, rightArmProp = (g === "rest" || g === "point") && st.prop !== "none"
+  const body = `${legsSvg}${arm(90, ang[0], leftArmProp)}${torso}${HX(hairBack)}${head}${beard}${face}${glasses}${hairFront}${arm(150, ang[1], rightArmProp)}`
+  const vb = o.crop === "bust" ? "0 -10 240 216" : "0 -12 240 300"
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${o.w || 240}" height="${o.h || (o.crop === "bust" ? 216 : 300)}">${defs}${body}</svg>`
+}
+function prop(p, mono, ink) {
+  const C = (c) => mono ? shade(mono, -.2) : c
+  const at = s => `<g transform="translate(0 78)">${s}</g>`
+  return {
+    none: "",
+    coffee: at(`<path d="M-12 -4H12L9 24H-9Z" fill="${C("#F4F1E8")}"/><rect x="-13" y="-8" width="26" height="6" rx="2" fill="${C("#6B4226")}"/><rect x="-10" y="6" width="20" height="8" fill="${C("#C9A36A")}"/>`),
+    camera: at(`<rect x="-20" y="-12" width="40" height="26" rx="4" fill="${C("#1E1E20")}"/><circle cx="0" cy="1" r="9" fill="${C("#5D6470")}"/><circle cx="0" cy="1" r="5" fill="${C("#0E0F12")}"/><rect x="8" y="-16" width="8" height="5" fill="${C("#1E1E20")}"/>`),
+    brush: at(`<rect x="-3" y="-38" width="6" height="40" fill="${C("#B07A3B")}"/><rect x="-4" y="-46" width="8" height="10" fill="${C("#B9BCC2")}"/><path d="M-4 -46Q0 -62 4 -46Z" fill="${C("#2E8B4E")}"/>`),
+    controller: at(`<path d="M-24 -6Q-24 -14 -14 -14H14Q24 -14 24 -6L26 8Q26 16 18 14L10 8H-10L-18 14Q-26 16 -26 8Z" fill="${C("#E7E6E1")}"/><circle cx="12" cy="-6" r="2.5" fill="${C("#D7261E")}"/><circle cx="17" cy="-1" r="2.5" fill="${C("#1F57C8")}"/><path d="M-15 -6h8M-11 -10v8" stroke="${C("#333")}" stroke-width="2.5"/>`),
+    bat: at(`<path d="M-3 -4L-6 -70Q-6 -78 0 -78Q6 -78 6 -70L3 -4Z" fill="${C("#D9BD8C")}"/><rect x="-3" y="-6" width="6" height="18" fill="${C("#2B2B2B")}"/>`),
+    phone: at(`<rect x="-9" y="-16" width="18" height="30" rx="3" fill="${C("#1E1E20")}"/><rect x="-7" y="-13" width="14" height="22" fill="${C("#6FB3E0")}"/>`),
+    laptop: at(`<rect x="-26" y="-18" width="44" height="28" rx="2" fill="${C("#B9BCC2")}"/><circle cx="-4" cy="-4" r="4" fill="${C("#F4F3EE")}"/>`),
+  }[p] || ""
+}
+
+/* ---------------- rasterising ---------------- */
+const imgCache = new Map()
+function svgImg(svg) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) })
+}
+async function drawFig(ctx, st, o, x, y, w, h) { const i = await svgImg(figure(st, { ...o, w, h })); ctx.drawImage(i, x, y, w, h) }
+
+// sticker: bust + white die-cut border + caption
+async function sticker(st, face, gesture, caption, size = 512) {
+  const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d")
+  const s2 = { ...st, face }
+  const pad = size * .06, fw = size - pad * 2, fh = fw * 216 / 240
+  const img = await svgImg(figure(s2, { gesture, crop: "bust", w: fw, h: fh }))
+  const fy = caption ? pad * .6 : (size - fh) / 2
+  // die-cut border: draw silhouette offset in a ring, filled white
+  const b = document.createElement("canvas"); b.width = b.height = size; const bx = b.getContext("2d")
+  const r = size * .028
+  for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2; bx.drawImage(img, pad + Math.cos(t) * r, fy + Math.sin(t) * r, fw, fh) }
+  bx.globalCompositeOperation = "source-in"; bx.fillStyle = "#fff"; bx.fillRect(0, 0, size, size)
+  x.shadowColor = "rgba(0,0,0,.22)"; x.shadowBlur = size * .02; x.shadowOffsetY = size * .008
+  x.drawImage(b, 0, 0); x.shadowColor = "transparent"
+  x.drawImage(img, pad, fy, fw, fh)
+  if (caption) {
+    x.font = `900 ${size * .13}px Inter, system-ui, sans-serif`; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.lineJoin = "round"
+    const ty = size - pad * .9
+    x.lineWidth = size * .045; x.strokeStyle = "#fff"; x.strokeText(caption, size / 2, ty)
+    x.fillStyle = "#111210"; x.fillText(caption, size / 2, ty)
+  }
+  return c
+}
+const STICKERS = [["smile","wave","Hi!"],["grin","cheer","Yay!"],["laugh","rest","LOL"],["wink","point","On it"],["wow","rest","Wait what"],["sad","rest","Sorry"],["angry","rest","Grr"],["cool","rest","Sorted"],["sleepy","rest","Brb"],["love","cheer","Love it"],["meh","head","Ugh"],["tongue","rest","Hehe"]]
+
+async function renderPortrait() {
+  const c = $("#pCan"), x = c.getContext("2d"), W = c.width, bg = S.bg
+  const g = x.createLinearGradient(0, 0, 0, W); g.addColorStop(0, shade(bg, .14)); g.addColorStop(.72, bg); g.addColorStop(1, shade(bg, -.12)); x.fillStyle = g; x.fillRect(0, 0, W, W)
+  const v = x.createRadialGradient(W / 2, W * .42, W * .1, W / 2, W * .5, W * .75); v.addColorStop(0, "rgba(255,255,255,.18)"); v.addColorStop(1, "rgba(0,0,0,.12)"); x.fillStyle = v; x.fillRect(0, 0, W, W)
+  const fh = W * .74, fw = fh * 240 / 300, fx = (W - fw) / 2, fy = W * .13
+  const sh = x.createRadialGradient(W / 2, fy + fh * .965, 2, W / 2, fy + fh * .965, fw * .42); sh.addColorStop(0, "rgba(0,0,0,.35)"); sh.addColorStop(1, "rgba(0,0,0,0)")
+  x.save(); x.translate(W / 2, fy + fh * .965); x.scale(1, .16); x.translate(-W / 2, -(fy + fh * .965)); x.fillStyle = sh; x.beginPath(); x.arc(W / 2, fy + fh * .965, fw * .42, 0, 7); x.fill(); x.restore()
+  await drawFig(x, S, {}, fx, fy, fw, fh)
+}
+async function renderMono() {
+  const c = $("#mCan"), x = c.getContext("2d"), W = c.width, H = c.height
+  const col = CLOTH[S.top] === CLOTH.white ? "#6FB3E0" : CLOTH[S.top]
+  x.fillStyle = shade(col, .55); x.fillRect(0, 0, W, H)
+  const fh = H * .42, fw = fh * 240 / 300, fx = (W - fw) / 2, fy = H * .46
+  const sh = x.createRadialGradient(W / 2, fy + fh * .96, 2, W / 2, fy + fh * .96, fw * .5); sh.addColorStop(0, "rgba(0,0,0,.28)"); sh.addColorStop(1, "rgba(0,0,0,0)")
+  x.save(); x.translate(W / 2, fy + fh * .96); x.scale(1, .14); x.translate(-W / 2, -(fy + fh * .96)); x.fillStyle = sh; x.beginPath(); x.arc(W / 2, fy + fh * .96, fw * .5, 0, 7); x.fill(); x.restore()
+  await drawFig(x, S, { mono: col, blank: true }, fx, fy, fw, fh)
+  x.fillStyle = shade(col, -.45); x.font = `500 ${W * .03}px "JetBrains Mono", monospace`; x.textAlign = "center"
+  x.fillText(`NO. ${S.num} — ${S.top.toUpperCase()}`, W / 2, H * .935)
+}
+async function renderCard() {
+  const c = $("#cCan"), x = c.getContext("2d"), W = c.width, H = c.height, bg = S.bg, ink = "#111210"
+  x.fillStyle = "#FBFAF6"; x.fillRect(0, 0, W, H)
+  x.fillStyle = ink; x.fillRect(0, 0, W, 130)
+  x.fillStyle = "#FBFAF6"; x.font = `800 54px Inter, sans-serif`; x.textAlign = "left"; x.fillText("Figpress", 56, 86)
+  x.font = `500 26px "JetBrains Mono", monospace`; x.textAlign = "right"; x.fillText(`SERIES 01 · NO. ${S.num}/12`, W - 56, 82)
+  const wx = 56, wy = 170, ww = W - 112, wh = 760
+  const g = x.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, shade(bg, .16)); g.addColorStop(1, shade(bg, -.08)); x.fillStyle = g; x.fillRect(wx, wy, ww, wh)
+  x.save(); x.beginPath(); x.rect(wx, wy, ww, wh); x.clip(); for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(255,255,255,${.05 + i * .01})`; x.beginPath(); x.arc(wx + ww / 2, wy + wh * .45, 420 - i * 40, 0, 7); x.fill() } x.restore()
+  const fh = wh * .88, fw = fh * 240 / 300; await drawFig(x, S, {}, wx + (ww - fw) / 2, wy + wh * .07, fw, fh)
+  x.textAlign = "left"; x.fillStyle = ink; x.font = `800 96px Inter, sans-serif`; x.fillText(S.name || "Your name", 56, 1040)
+  x.font = `500 24px "JetBrains Mono", monospace`; x.fillStyle = "#6E6B64"
+  x.fillText(`CARRIES: ${S.prop === "none" ? "NOTHING. HANDS FREE." : S.prop.toUpperCase()}`, 56, 1096)
+  x.fillStyle = ink; x.font = `400 34px Inter, sans-serif`; wrap(x, S.fact || "", 56, 1160, W - 112 - 220, 44)
+  for (let bx = W - 56 - 200, i = 0; bx < W - 56; i++) { const w = Math.min([2, 4, 6][(i * 7 + (+S.num || 0)) % 3], W - 56 - bx); x.fillRect(bx, 1210, w, 70); bx += w + 3 }
+  x.font = `500 20px "JetBrains Mono", monospace`; x.textAlign = "right"; x.fillText("COLLECT ALL 12", W - 56, 1310)
+}
+function wrap(x, t, X, Y, w, lh) { let line = ""; for (const word of t.split(" ")) { const tst = line ? line + " " + word : word; if (x.measureText(tst).width > w && line) { x.fillText(line, X, Y); Y += lh; line = word } else line = tst } x.fillText(line, X, Y) }
+
+/* ---------------- tiny zip (store) for the sticker pack ---------------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0 } return b => { let c = ~0; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0 } })()
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0
+  for (const f of files) {
+    const name = enc.encode(f.name), d = f.data, crc = CRC(d)
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, name.length, true)
+    parts.push(new Uint8Array(h.buffer), name, d)
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true)
+    central.push(new Uint8Array(c.buffer), name); off += 30 + name.length + d.length
+  }
+  const cs = central.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22))
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true)
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" })
+}
+const blobOf = (c, type, q) => new Promise(r => c.toBlob(r, type, q))
+async function webpUnder(c, limit) { for (let q = .9; q >= .3; q -= .1) { const b = await blobOf(c, "image/webp", q); if (b.size <= limit) return b } return blobOf(c, "image/webp", .25) }
+function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
+window.__last = {}
+async function buildPack() {
+  const files = [], sizes = []
+  for (let i = 0; i < STICKERS.length; i++) { const [f, g, t] = STICKERS[i]; const c = await sticker(S, f, g, t, 512); const b = await webpUnder(c, 100 * 1024); sizes.push(b.size); files.push({ name: `${String(i + 1).padStart(2, "0")}.webp`, data: new Uint8Array(await b.arrayBuffer()) }) }
+  const tray = await sticker(S, "smile", "rest", "", 96); files.push({ name: "tray.png", data: new Uint8Array(await (await blobOf(tray, "image/png")).arrayBuffer()) })
+  const enc = new TextEncoder(); files.push({ name: "title.txt", data: enc.encode(`${S.name || "My"} — Figpress`) }, { name: "author.txt", data: enc.encode("Figpress") })
+  window.__last.stickerSizes = sizes
+  return zip(files)
+}
+
+/* ---------------- UI ---------------- */
+const $ = s => document.querySelector(s)
+const panel = $("#panel")
+const label = s => s[0].toUpperCase() + s.slice(1)
+function chips(key, list, title) { return `<div class="grp"><div class="mono">${title}</div><div class="chips">${list.map(v => `<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${label(v)}</button>`).join("")}</div></div>` }
+function sws(key, pal, title) { return `<div class="grp"><div class="mono">${title}</div><div class="chips">${Object.entries(pal).map(([k, c]) => `<button class="sw" title="${k}" style="--c:${c}" data-k="${key}" data-v="${k}" aria-pressed="${S[key] === k}"></button>`).join("")}</div></div>` }
+function bgSws() { const B = ["#F6C514", "#6FB3E0", "#EE86B0", "#97C93D", "#F07E1D", "#E7E3D8", "#1F57C8", "#1C1C1E"]; return `<div class="grp"><div class="mono">Backdrop</div><div class="chips">${B.map(c => `<button class="sw" style="--c:${c}" data-k="bg" data-v="${c}" aria-pressed="${S.bg === c}"></button>`).join("")}</div></div>` }
+function drawPanel() {
+  panel.innerHTML = sws("skin", SKIN, "Skin") + chips("hair", HAIR, "Hair / hat") + sws("hairC", HAIRC, "Hair colour") + chips("face", FACE, "Face") + chips("glasses", GLASS, "Glasses") + chips("beard", BEARD, "Beard")
+    + sws("top", CLOTH, "Top") + chips("print", PRINT, "Print") + sws("accent", CLOTH, "Print colour") + sws("legs", CLOTH, "Legs") + chips("prop", PROP, "Prop") + bgSws()
+    + `<div class="grp"><div class="mono">Card</div><div style="display:grid;gap:8px"><input type="text" data-t="name" value="${S.name}" maxlength="16" placeholder="Name"><input type="text" data-t="fact" value="${S.fact}" maxlength="60" placeholder="One true fact"></div></div>`
+}
+panel.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; set({ [b.dataset.k]: b.dataset.v }) })
+panel.addEventListener("input", e => { const t = e.target.dataset.t; if (t) set({ [t]: e.target.value }, false) })
+let view = "build", pending
+function set(p, redrawPanel = true) { Object.assign(S, p); history.replaceState(null, "", "#" + btoa(unescape(encodeURIComponent(JSON.stringify(S))))); if (redrawPanel) drawPanel(); clearTimeout(pending); pending = setTimeout(render, 30) }
+async function render() {
+  $("#figHost").innerHTML = figure(S).replace("<svg ", '<svg id="fig" ')
+  if (view === "portrait") await renderPortrait()
+  if (view === "mono") await renderMono()
+  if (view === "card") await renderCard()
+  if (view === "stickers") await renderStickers()
+  window.__rendered = (window.__rendered || 0) + 1
+}
+async function renderStickers() {
+  const host = $("#stk"); host.innerHTML = ""
+  const t0 = performance.now(); const cs = []
+  for (const [f, g, t] of STICKERS) { const c = await sticker(S, f, g, t, 256); host.appendChild(c); cs.push(c) }
+  $("#stkMeter").textContent = `12 stickers in ${Math.round(performance.now() - t0)} ms`
+  const chat = $("#chat"); chat.querySelectorAll("img").forEach(i => i.remove())
+  const im = new Image(); im.src = cs[1].toDataURL(); chat.appendChild(im)
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v; document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-current", x === b)); document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.dataset.view === view)); render() })
+$("#ringT").onclick = () => $("#pWrap").classList.toggle("ring")
+$("#share").onclick = async () => { try { await navigator.clipboard.writeText(location.href) } catch (e) {} $("#share").textContent = "Link copied"; setTimeout(() => $("#share").textContent = "Copy link", 1400) }
+const pick = a => a[Math.floor(Math.random() * a.length)]
+$("#shuffle").onclick = () => set({ skin: pick(Object.keys(SKIN)), hair: pick(HAIR), hairC: pick(Object.keys(HAIRC)), face: pick(FACE), glasses: pick(GLASS), beard: pick(BEARD), top: pick(Object.keys(CLOTH)), print: pick(PRINT), accent: pick(Object.keys(CLOTH)), legs: pick(Object.keys(CLOTH)), prop: pick(PROP) })
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-dl]"); if (!b) return
+  const k = b.dataset.dl, n = (S.name || "figure").toLowerCase().replace(/\W+/g, "-")
+  if (k === "portrait") { await renderPortrait(); save(await blobOf($("#pCan"), "image/png"), `${n}-portrait.png`) }
+  if (k === "mono") { await renderMono(); save(await blobOf($("#mCan"), "image/png"), `${n}-mono-wallpaper.png`) }
+  if (k === "card") { await renderCard(); save(await blobOf($("#cCan"), "image/png"), `${n}-series-card.png`) }
+  if (k === "stickers") { b.textContent = "Packing…"; save(await buildPack(), `${n}.wastickers`); b.textContent = "Download pack (.wastickers)" }
+})
+
+/* ---------------- photo assist (on-device) ---------------- */
+let tapMode = null, photoCtx = null, photoImg = null
+$("#file").onchange = e => { const f = e.target.files[0]; if (f) loadPhoto(URL.createObjectURL(f)) }
+function loadPhoto(src) {
+  const im = new Image(); im.onload = () => {
+    photoImg = im; const c = document.createElement("canvas"); const k = Math.min(1, 600 / im.width); c.width = im.width * k; c.height = im.height * k; photoCtx = c.getContext("2d", { willReadFrequently: true }); photoCtx.drawImage(im, 0, 0, c.width, c.height)
+    const box = $("#photoBox"); box.innerHTML = ""; const show = new Image(); show.src = src; box.appendChild(show)
+    show.onclick = ev => { if (!tapMode) return; const r = show.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height; applySample(tapMode, avg(px, py, .03), px, py); tapMode = null }
+    autoAssist()
+  }; im.src = src
+}
+function avg(px, py, rad) { const c = photoCtx.canvas, x0 = Math.max(0, (px - rad) * c.width | 0), y0 = Math.max(0, (py - rad) * c.height | 0), w = Math.max(1, rad * 2 * c.width | 0), h = Math.max(1, rad * 2 * c.height | 0); const d = photoCtx.getImageData(x0, y0, Math.min(w, c.width - x0), Math.min(h, c.height - y0)).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++ } return [r / n, g / n, b / n] }
+function mark(px, py, col) { const d = document.createElement("div"); d.className = "dot"; d.style.left = px * 100 + "%"; d.style.top = py * 100 + "%"; d.style.background = col; $("#photoBox").appendChild(d) }
+function applySample(kind, rgb, px, py) { const key = kind === "hair" ? nearest(rgb, HAIRC) : nearest(rgb, CLOTH); mark(px, py, toHex(rgb)); set(kind === "hair" ? { hairC: key } : { top: key }); $("#photoNote").textContent = `${label(kind)} → ${key}. Tap again to correct.` }
+function autoAssist() {
+  // assumes a head-and-shoulders photo: hair at the top-centre, top at the bottom-centre
+  const hair = avg(.5, .09, .05), top = avg(.5, .9, .06)
+  const h = nearest(hair, HAIRC), t = nearest(top, CLOTH)
+  mark(.5, .09, toHex(hair)); mark(.5, .9, toHex(top))
+  set({ hairC: h, top: t }); window.__last.assist = { hair: h, top: t }
+  $("#photoNote").textContent = `Guessed hair: ${h}, top: ${t}. Wrong? Tap “Tap hair” or “Tap top”, then tap the photo.`
+}
+$("#tapHair").onclick = () => { tapMode = "hair"; $("#photoNote").textContent = "Tap the hair in the photo." }
+$("#tapTop").onclick = () => { tapMode = "top"; $("#photoNote").textContent = "Tap the top/shirt in the photo." }
+window.__test = { S: () => S, set, buildPack, sticker, figure, loadPhoto, renderPortrait, renderMono, renderCard }
+
+drawPanel(); render()
+</script>
+</body>
+</html>

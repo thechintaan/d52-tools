@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Journey A — build a specific person",
+    "pass": true,
+    "detail": "10 taps, 450 ms of scripted input"
+  },
+  {
+    "name": "Share link restores the exact figure (no server)",
+    "pass": true,
+    "detail": "link length 384 chars"
+  },
+  {
+    "name": "Consistency — same figure renders identically every time",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Portrait PNG is 1080×1080",
+    "pass": true,
+    "detail": "1302 KB"
+  },
+  {
+    "name": "Pack has 3–30 stickers (WhatsApp)",
+    "pass": true,
+    "detail": "12 stickers, packed in 2001 ms; preview 12 stickers in 215 ms"
+  },
+  {
+    "name": "Every sticker is exactly 512×512 WebP",
+    "pass": true,
+    "detail": "512x512"
+  },
+  {
+    "name": "Every sticker ≤ 100 KB (WhatsApp static limit)",
+    "pass": true,
+    "detail": "max 25.5 KB, avg 23.1 KB"
+  },
+  {
+    "name": "Tray icon 96×96 PNG ≤ 50 KB",
+    "pass": true,
+    "detail": "8.7 KB"
+  },
+  {
+    "name": "Pack carries title + author (.wastickers layout)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Stickers have a transparent background",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Mono wallpaper is 1170×2532 (iPhone)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Series card is 1080×1350 (Instagram portrait)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Photo assist guesses hair + top on head-and-shoulders photos",
+    "pass": true,
+    "detail": "4/4 synthetic photos correct (real photos: tap-to-correct)"
+  },
+  {
+    "name": "Range — distinct figures possible",
+    "pass": true,
+    "detail": "10,701,766,656 combinations"
+  },
+  {
+    "name": "Builder responds instantly",
+    "pass": true,
+    "detail": "6.0 ms per change"
+  },
+  {
+    "name": "No console errors on desktop",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Phone: no sideways scroll",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "Phone: tap targets ≥ 28px",
+    "pass": true,
+    "detail": "0 too small"
+  },
+  {
+    "name": "No console errors on phone",
+    "pass": true,
+    "detail": ""
+  }
+]

@@ -26,6 +26,11 @@
       "permanent": false
     },
     {
+      "source": "/figpress",
+      "destination": "/figpress/",
+      "permanent": false
+    },
+    {
       "source": "/ds",
       "destination": "/ds/",
       "permanent": false
