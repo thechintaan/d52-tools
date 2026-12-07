@@ -43,6 +43,7 @@ Build a brick-toy-style figure of yourself in about a minute, then take it every
 | Sticker pack meets WhatsApp spec | 12 × 512×512 WebP, transparent, max 25 KB (limit 100 KB), tray 96×96 PNG 9 KB |
 | Pack build time | ~2 s for all 12, in the browser |
 | Portrait | 1080×1080 PNG |
+| Figure | classic minifig proportions: stud, cylinder head, C-hands, trapezoid torso, hip block |
 | Mono wallpaper | 1170×2532 PNG (iPhone) |
 | Series card | 1080×1350 PNG (Instagram portrait) |
 | Photo assist (hair + top colour) | 4/4 on synthetic head-and-shoulders photos; tap-to-correct for real ones |
@@ -54,10 +55,10 @@ What it does **not** prove yet: that real people like the look, or that they'd s
 
 ## Risks and how we handle them
 
-1. **LEGO trademark.** EU courts upheld LEGO's 3D minifigure trademark in 2015 and again in Dec 2023; a look-alike app got a legal warning in 2025. [IPKat 2023](https://ipkitten.blogspot.com/2023/12/general-court-maintains-validity-of.html)
-   - The POC figure is our own: capsule head with no stud, round mitten hands (no C-hands), rounded torso and legs, bigger head-to-body ratio.
-   - Never use "LEGO" or "minifig/minifigure" in the name, copy or SEO. Say "brick-toy style" at most.
-   - Before launch, get a quick IP opinion on the final silhouette.
+1. **LEGO trademark — the biggest risk.** EU courts upheld LEGO's 3D minifigure trademark in 2015 and again in Dec 2023; a look-alike app got a legal warning in 2025. [IPKat 2023](https://ipkitten.blogspot.com/2023/12/general-court-maintains-validity-of.html)
+   - Decision (Chintan, Dec 2026): the figure keeps the classic minifig look (stud, C-hands, trapezoid torso). A softer original shape was tried first and rejected as "nothing like minifigs".
+   - So: keep it a free, non-commercial fan tool for the community. No "LEGO" in the name, logo or domain; add "Unofficial fan project, not affiliated with the LEGO Group".
+   - Before any public launch or paid feature: get an IP opinion. Fallback if challenged: switch to the softer original figure (already built, in git history).
 2. **AI looks more impressive at first glance.** We don't compete on realism. We compete on a consistent, editable character and on art direction. The figure must look great — that's the real work.
 3. **Stickers can't be installed from a browser.** WhatsApp only takes packs through an app. We export a `.wastickers` file (opens in common sticker-maker apps) plus the single PNG/WebP files; Telegram takes them through @Stickers. Write a 3-step guide; consider a tiny companion app later.
 4. **Trends are spiky.** Ship the evergreen uses first (profile picture, stickers), not a trend format.

@@ -2,7 +2,7 @@
   {
     "name": "Journey A — build a specific person",
     "pass": true,
-    "detail": "10 taps, 450 ms of scripted input"
+    "detail": "10 taps, 492 ms of scripted input"
   },
   {
     "name": "Share link restores the exact figure (no server)",
@@ -17,12 +17,12 @@
   {
     "name": "Portrait PNG is 1080×1080",
     "pass": true,
-    "detail": "1302 KB"
+    "detail": "1296 KB"
   },
   {
     "name": "Pack has 3–30 stickers (WhatsApp)",
     "pass": true,
-    "detail": "12 stickers, packed in 2001 ms; preview 12 stickers in 215 ms"
+    "detail": "12 stickers, packed in 2089 ms; preview 12 stickers in 249 ms"
   },
   {
     "name": "Every sticker is exactly 512×512 WebP",
@@ -32,12 +32,12 @@
   {
     "name": "Every sticker ≤ 100 KB (WhatsApp static limit)",
     "pass": true,
-    "detail": "max 25.5 KB, avg 23.1 KB"
+    "detail": "max 23.6 KB, avg 20.8 KB"
   },
   {
     "name": "Tray icon 96×96 PNG ≤ 50 KB",
     "pass": true,
-    "detail": "8.7 KB"
+    "detail": "7.8 KB"
   },
   {
     "name": "Pack carries title + author (.wastickers layout)",
@@ -72,7 +72,7 @@
   {
     "name": "Builder responds instantly",
     "pass": true,
-    "detail": "6.0 ms per change"
+    "detail": "5.1 ms per change"
   },
   {
     "name": "No console errors on desktop",

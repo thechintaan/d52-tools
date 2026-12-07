@@ -112,12 +112,12 @@ function figure(st, o = {}) {
   const skin = M(SKIN[st.skin]), hairC = M(HAIRC[st.hairC]), top = M(CLOTH[st.top]), acc = M(CLOTH[st.accent]), legs = M(CLOTH[st.legs])
   const ink = mono ? shade(mono,-.55) : "#1E1B18"
   const g = o.gesture || "rest"
-  const ang = { rest:[16,-16], wave:[16,-150], cheer:[150,-150], head:[16,-160], point:[16,-95] }[g]
+  const ang = { rest:[11,-11], wave:[11,-150], cheer:[150,-150], head:[11,-158], point:[11,-95] }[g]
   const uid = "f" + Math.random().toString(36).slice(2,7)
   const gl = (id,c) => `<linearGradient id="${uid}${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${shade(c,.18)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.16)}"/></linearGradient>`
-  const defs = `<defs>${gl("s",skin)}${gl("t",top)}${gl("l",legs)}${gl("h",hairC)}<clipPath id="${uid}tc"><path d="M94 98Q86 98 85 106L76 168Q75 178 85 178H155Q165 178 164 168L155 106Q154 98 146 98Z"/></clipPath></defs>`
-  const hand = c => `<ellipse cx="0" cy="76" rx="10.5" ry="11.5" fill="${c}"/><ellipse cx="-3" cy="72" rx="3.5" ry="2.5" fill="#fff" opacity=".25"/>`
-  const arm = (x, a, withProp) => `<g transform="translate(${x} 104) rotate(${a})"><rect x="-11" y="-6" width="22" height="66" rx="11" fill="url(#${uid}t)"/>${hand(skin)}${withProp ? prop(st.prop, mono, ink) : ""}</g>`
+  const defs = `<defs>${gl("s",skin)}${gl("t",top)}${gl("l",legs)}${gl("h",hairC)}<clipPath id="${uid}tc"><path d="M80 76H160L174 152H66Z"/></clipPath></defs>`
+  const hand = c => `<rect x="-6" y="44" width="12" height="12" fill="${shade(c,-.08)}"/><path d="M4.5 70.5A9 9 0 1 0 -4.5 70.5" fill="none" stroke="${c}" stroke-width="7.5" stroke-linecap="round"/><path d="M-6.5 58A9 9 0 0 1 4 56.5" fill="none" stroke="#fff" stroke-width="2" opacity=".35" stroke-linecap="round"/>`
+  const arm = (x, a, withProp) => `<g transform="translate(${x} 86) rotate(${a})"><path d="M-12 0Q-12 -12 0 -12Q12 -12 12 0L10 46H-10Z" fill="url(#${uid}t)"/><path d="M-7 -6Q-7 -9 -3 -10" stroke="#fff" stroke-width="2.5" opacity=".3" fill="none" stroke-linecap="round"/>${hand(skin)}${withProp ? prop(st.prop, mono, ink) : ""}</g>`
   // torso prints
   const P = {
     plain: "",
@@ -128,9 +128,9 @@ function figure(st, o = {}) {
     star: `<path d="M136 110l3.5 7.2 7.9 1.1-5.7 5.6 1.3 7.9-7-3.7-7 3.7 1.3-7.9-5.7-5.6 7.9-1.1z" fill="${acc}"/>`,
     overalls: `<path d="M96 132H144L150 176H90Z" fill="${legs}"/><path d="M98 94L104 134M142 94L136 134" stroke="${legs}" stroke-width="7"/><circle cx="104" cy="134" r="3" fill="${acc}"/><circle cx="136" cy="134" r="3" fill="${acc}"/>`,
   }
-  const torso = `<path d="M94 98Q86 98 85 106L76 168Q75 178 85 178H155Q165 178 164 168L155 106Q154 98 146 98Z" fill="url(#${uid}t)"/><g clip-path="url(#${uid}tc)">${P[st.print] || ""}</g>`
-  const legsSvg = `<rect x="80" y="170" width="80" height="22" rx="10" fill="${shade(legs,-.08)}"/><rect x="82" y="180" width="36" height="90" rx="14" fill="url(#${uid}l)"/><rect x="122" y="180" width="36" height="90" rx="14" fill="url(#${uid}l)"/><rect x="78" y="258" width="42" height="20" rx="10" fill="${shade(legs,-.18)}"/><rect x="120" y="258" width="42" height="20" rx="10" fill="${shade(legs,-.18)}"/>`
-  const head = `<rect x="108" y="88" width="24" height="14" rx="4" fill="${shade(skin,-.12)}"/><rect x="74" y="10" width="92" height="84" rx="38" fill="url(#${uid}s)"/><ellipse cx="102" cy="28" rx="14" ry="7" fill="#fff" opacity=".22"/>`
+  const torso = `<path d="M80 76H160L174 152H66Z" fill="url(#${uid}t)"/><g clip-path="url(#${uid}tc)"><g transform="translate(120 76) scale(1.15 .93) translate(-120 -94)">${P[st.print] || ""}</g></g><path d="M80 76H160L174 152H66Z" fill="none" stroke="${shade(top,-.25)}" stroke-width="1.2" opacity=".6"/><path d="M84 79H156" stroke="#fff" stroke-width="2" opacity=".25"/>`
+  const legsSvg = `<rect x="66" y="151" width="108" height="16" fill="${shade(legs,-.1)}"/><rect x="113" y="151" width="14" height="16" fill="${shade(legs,-.22)}"/><path d="M68 167H118V236H68Z" fill="url(#${uid}l)"/><path d="M122 167H172V236H122Z" fill="url(#${uid}l)"/><path d="M68 174H118M122 174H172" stroke="${shade(legs,-.22)}" stroke-width="1.5"/><path d="M66 236H119V252H66Z" fill="${shade(legs,-.16)}"/><path d="M121 236H174V252H121Z" fill="${shade(legs,-.16)}"/><path d="M72 170V232M126 170V232" stroke="#fff" stroke-width="3" opacity=".18"/>`
+  const head = `<rect x="104" y="66" width="32" height="12" fill="${shade(skin,-.18)}"/><rect x="104" y="2" width="32" height="14" rx="2" fill="url(#${uid}s)"/><ellipse cx="120" cy="3" rx="16" ry="3.5" fill="${shade(skin,.12)}"/><rect x="88" y="12" width="64" height="58" rx="11" fill="url(#${uid}s)"/><ellipse cx="120" cy="14" rx="31" ry="4" fill="${shade(skin,.1)}" opacity=".8"/><rect x="95" y="18" width="7" height="46" rx="3.5" fill="#fff" opacity=".22"/>`
   const hairBack = st.hair === "long" ? `<path d="M78 100V48Q78 14 120 12Q162 14 162 48V100Q150 104 146 96L146 60H94L94 96Q90 104 78 100Z" fill="url(#${uid}h)"/>` : ""
   const H = {
     none: "",
@@ -143,11 +143,12 @@ function figure(st, o = {}) {
     beanie: `<path d="M80 48Q80 4 120 4Q160 4 160 48Z" fill="${acc}"/><rect x="78" y="38" width="84" height="14" rx="5" fill="${shade(acc,-.14)}"/><circle cx="120" cy="2" r="9" fill="${shade(acc,-.06)}"/>`,
     helmet: `<path fill-rule="evenodd" d="M74 98V40Q74 6 120 6Q166 6 166 40V98ZM92 36H148Q152 36 152 42V78Q152 84 146 84H94Q88 84 88 78V42Q88 36 92 36Z" fill="${hairC}"/><path d="M90 34H150" stroke="${shade(hairC,-.2)}" stroke-width="4"/>`,
   }
-  const HX = s => s ? `<g transform="translate(120 52) scale(1.2 1.22) translate(-120 -52)">${s}</g>` : ""
+  const HX = s => s ? `<g transform="translate(120 41) scale(.86) translate(-120 -54)">${s}<ellipse cx="102" cy="22" rx="14" ry="5" fill="#fff" opacity=".22"/></g>` : ""
+  const FX = s => s ? `<g transform="translate(120 41) scale(.78) translate(-120 -58)">${s}</g>` : ""
   const hairFront = HX(H[st.hair] || "")
   const showStud = st.hair === "none"
   // face
-  const e = (x,y,r=4.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>`
+  const e = (x,y,r=4.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/><circle cx="${x+1.4}" cy="${y-1.6}" r="${r*.28}" fill="#fff"/>`
   const arcEye = (x,y) => `<path d="M${x-6} ${y+2}Q${x} ${y-6} ${x+6} ${y+2}" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
   const line = d => `<path d="${d}" stroke="${ink}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
   const heart = (x,y) => `<path transform="translate(${x} ${y}) scale(.55)" d="M0 6C-10-4-18 4-12 12L0 22L12 12C18 4 10-4 0 6Z" fill="${mono ? ink : "#E0313B"}"/>`
@@ -170,16 +171,16 @@ function figure(st, o = {}) {
   const glasses = o.blank || st.face === "cool" || st.glasses === "none" ? "" :
     st.glasses === "round" ? `<g fill="none" stroke="${ink}" stroke-width="2.6"><circle cx="${L}" cy="${E}" r="10"/><circle cx="${R}" cy="${E}" r="10"/><path d="M116 ${E}H124"/></g>` :
     `<g fill="none" stroke="${ink}" stroke-width="2.6"><rect x="${L-11}" y="${E-8}" width="22" height="16" rx="3"/><rect x="${R-11}" y="${E-8}" width="22" height="16" rx="3"/><path d="M117 ${E}H123"/></g>`
-  const beard = o.blank || st.beard === "none" ? "" : HX(`<path d="M84 62Q86 92 120 92Q154 92 156 62Q150 76 140 80Q120 70 100 80Q90 76 84 62Z" fill="${hairC}" opacity="${st.beard === "stubble" ? .35 : .95}"/>`)
+  const beard = o.blank || st.beard === "none" ? "" : FX(`<path d="M84 62Q86 92 120 92Q154 92 156 62Q150 76 140 80Q120 70 100 80Q90 76 84 62Z" fill="${hairC}" opacity="${st.beard === "stubble" ? .35 : .95}"/>`)
   // assemble
   const leftArmProp = false, rightArmProp = (g === "rest" || g === "point") && st.prop !== "none"
-  const body = `${legsSvg}${arm(90, ang[0], leftArmProp)}${torso}${HX(hairBack)}${head}${beard}${face}${glasses}${hairFront}${arm(150, ang[1], rightArmProp)}`
-  const vb = o.crop === "bust" ? "0 -10 240 216" : "0 -12 240 300"
+  const body = `${legsSvg}${torso}${HX(hairBack)}${head}${beard}${FX(face)}${FX(glasses)}${hairFront}${arm(81, ang[0], leftArmProp)}${arm(159, ang[1], rightArmProp)}`
+  const vb = o.crop === "bust" ? "0 -14 240 216" : "0 -38 240 300"
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${o.w || 240}" height="${o.h || (o.crop === "bust" ? 216 : 300)}">${defs}${body}</svg>`
 }
 function prop(p, mono, ink) {
   const C = (c) => mono ? shade(mono, -.2) : c
-  const at = s => `<g transform="translate(0 78)">${s}</g>`
+  const at = s => `<g transform="translate(0 66)">${s}</g>`
   return {
     none: "",
     coffee: at(`<path d="M-12 -4H12L9 24H-9Z" fill="${C("#F4F1E8")}"/><rect x="-13" y="-8" width="26" height="6" rx="2" fill="${C("#6B4226")}"/><rect x="-10" y="6" width="20" height="8" fill="${C("#C9A36A")}"/>`),
