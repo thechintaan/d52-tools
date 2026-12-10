@@ -114,7 +114,7 @@ function figure(st, o = {}) {
   const skin = M(SKIN[st.skin]), hairC = M(HAIRC[st.hairC]), top = M(CLOTH[st.top]), acc = M(CLOTH[st.accent]), legs = M(CLOTH[st.legs])
   const ink = mono ? shade(mono, -.55) : "#1E1B18"
   const g = o.gesture || "rest"
-  const ang = { rest: [18, -18], wave: [18, -150], cheer: [150, -150], head: [18, 168], point: [18, -95] }[g]
+  const ang = { rest: [10, -10], wave: [10, -170], cheer: [170, -170], head: [10, 168], point: [10, -95] }[g]
   const uid = "f" + Math.random().toString(36).slice(2, 7)
   const SW = .9, line = `stroke="${ink}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`
   const hi = (x, y, w, h, op = .32) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#fff" opacity="${op}"/>`
@@ -147,7 +147,7 @@ function figure(st, o = {}) {
     const a1 = gapAt + half, a2 = gapAt - half + 360
     return `M${P(ro, a1)}A${ro} ${ro} 0 1 1 ${P(ro, a2)}L${P(ri, a2)}A${ri} ${ri} 0 1 0 ${P(ri, a1)}Z`
   }
-  const arm = (x, a, side, withProp) => `<g transform="translate(${x} 39) rotate(${a})"><g ${line}>
+  const arm = (x, a, side, withProp) => `<g transform="translate(${x} 41.5) rotate(${a})"><g ${line}>
       <path d="M-6.4 -1Q-6.4 -6.4 0 -6.4Q6.4 -6.4 6.4 -1L5.4 27.5H-5.4Z" fill="${top}"/>
       <path d="M-3.4 27.5H3.4V32H-3.4Z" fill="${shade(skin, -.08)}"/>
       <path d="${ring(0, 38.2, 6.6, 3.7, 90 + side * 18, 36)}" fill="${skin}"/></g>
@@ -201,7 +201,7 @@ function figure(st, o = {}) {
   const beard = o.blank || st.beard === "none" ? "" : `<path d="M45.2 21Q46 31.3 60 31.3Q74 31.3 74.8 21Q71.5 26.4 66 25.4Q60 23.6 54 25.4Q48.5 26.4 45.2 21Z" fill="${hairC}" opacity="${st.beard === "stubble" ? .35 : .95}"/>`
 
   const rightProp = (g === "rest" || g === "point") && st.prop !== "none"
-  const fig = `${legsSvg}${torso}${hairBack}${head}${beard}${FX(face)}${FX(glasses)}${H[st.hair] || ""}${arm(44.2, ang[0], -1, false)}${arm(75.8, ang[1], 1, rightProp)}`
+  const fig = `${legsSvg}${torso}${hairBack}${head}${beard}${FX(face)}${FX(glasses)}${H[st.hair] || ""}${arm(37.85, ang[0], -1, false)}${arm(82.15, ang[1], 1, rightProp)}`
   const vb = o.crop === "bust" ? "0 -20 240 216" : "0 -43 240 300"
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${o.w || 240}" height="${o.h || (o.crop === "bust" ? 216 : 300)}">${defs}<g transform="scale(2)">${fig}</g></svg>`
 }
